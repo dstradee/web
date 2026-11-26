@@ -205,13 +205,15 @@ def run_server(port=8766, bind='0.0.0.0', open_browser=True):
 
 
 if __name__ == '__main__':
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    open_browser = '--no-browser' not in sys.argv
     port = 8766
     bind = '0.0.0.0'
-    if len(sys.argv) > 1:
+    if len(args) > 0:
         try:
-            port = int(sys.argv[1])
+            port = int(args[0])
         except ValueError:
             pass
-    if len(sys.argv) > 2:
-        bind = sys.argv[2]
-    run_server(port, bind)
+    if len(args) > 1:
+        bind = args[1]
+    run_server(port, bind, open_browser=open_browser)

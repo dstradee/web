@@ -5,6 +5,12 @@
 - **Backtest 2026-09-04_T1_T2_T3:** 3 operaciones MES/MNQ del 4 sep 2026 (Absorción PWH/VAH, Absorción PDL/VAL, Rotura Acumulación)
 - **Total trades backtest:** 5 (2 BE + 2 WIN + 1 LOSS)
 
+### Widget Móvil PhoneBox (2026-11-26)
+- Creado [`journal_widget.html`](file:///X:/DSTRADE/journal_widget.html) (modo oscuro `#151B26`, acento `#E06E47`, tabs Real/Backtest, auto-refresco 15s, datos híbridos `/api/tree` + `./manifest.json`).
+- Añadido flag `--no-browser` a [`_scripts/server.py`](file:///X:/DSTRADE/_scripts/server.py) y creado `DSTRADE_Widget_8080.vbs` en `shell:startup` sirviendo en `0.0.0.0:8080` (`http://192.168.0.143:8080/journal_widget.html`).
+- **Verificado 18:09:** Puerto `0.0.0.0:8080` en estado `LISTENING` (PID 12420) y HTTP 200 confirmado en `127.0.0.1:8080` y `192.168.0.143:8080`.
+- **Siguiente paso:** Ejecutar regla de Firewall TCP 8080 como Administrador si PhoneBox no alcanza la IP local.
+
 ### Web Local (v7.4)
 - Puerto actualizado: **8765 → 8766** (cambio por `build_web.py`)
 - URL local: `http://127.0.0.1:8766`

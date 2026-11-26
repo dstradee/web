@@ -39,6 +39,7 @@
 ## Fase 5 — Automatización y Analítica (`_raw_json/`, `_scripts/`)
 
 - [x] 5.2 Web local DSTRADE operativa con rutas corregidas y hash URL persistente
+- [x] 5.4 Widget móvil `journal_widget.html` + servidor silencioso `0.0.0.0:8080` (`shell:startup`) para PhoneBox
 - [ ] 5.1 Script ingesta ATAS/CSV → Markdown: `_scripts/ingest_trades.py`
 - [ ] 5.3 Métricas automáticas: winrate, profit factor, expectancy por setup/sesión/activo
 

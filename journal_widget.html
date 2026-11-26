@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DSTRADE — Journal Widget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #151B26;
+      --card: #1C2333;
+      --card-inner: #121722;
+      --border: rgba(255, 255, 255, 0.08);
+      --fg: #FFFFFF;
+      --muted: #94A3B8;
+      --accent: #E06E47;
+      --accent-dim: rgba(224, 110, 71, 0.16);
+      --win: #2ECC71;
+      --win-dim: rgba(46, 204, 113, 0.15);
+      --loss: #E06E47;
+      --loss-dim: rgba(224, 110, 71, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      padding: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px 4px;
+    }
+
+    .brand {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .brand span { color: var(--accent); }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--win);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .hero-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .winrate-big {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--fg);
+      margin-top: 4px;
+    }
+
+    .winrate-big span {
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    .pnl-block {
+      text-align: right;
+    }
+
+    .pnl-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .pnl-val.pos { color: var(--win); }
+    .pnl-val.neg { color: var(--loss); }
+    .pnl-val.zero { color: var(--fg); }
+
+    .pnl-r {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--fg);
+    }
+
+    .stat-num.win { color: var(--win); }
+    .stat-num.loss { color: var(--loss); }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+      letter-spacing: 0.04em;
+    }
+
+    .list-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .trade-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trade-item {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .trade-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .trade-setup {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trade-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .trade-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .trade-pnl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .trade-pnl.pos { color: var(--win); }
+    .trade-pnl.neg { color: var(--loss); }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 5px;
+      min-width: 42px;
+      text-align: center;
+    }
+
+    .badge.win { background: var(--win-dim); color: var(--win); }
+    .badge.loss { background: var(--loss-dim); color: var(--loss); }
+    .badge.be { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+
+    .empty {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">DS<span>TRADE</span> · JOURNAL</div>
+      <div class="sync-status">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Cargando...</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="btnReal" data-mode="real">REAL</button>
+      <button class="tab-btn" id="btnBacktest" data-mode="backtest">BACKTEST</button>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-label">Win Rate</div>
+          <div class="winrate-big" id="winrateVal">0<span>%</span></div>
+        </div>
+        <div class="pnl-block">
+          <div class="hero-label">PnL Acumulado</div>
+          <div class="pnl-val zero" id="pnlVal">$0</div>
+          <div class="pnl-r" id="rVal">0.0R</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num" id="totalTrades">0</div>
+          <div class="stat-lbl">Trades</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num win" id="winCount">0</div>
+          <div class="stat-lbl">Wins</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num loss" id="lossCount">0</div>
+          <div class="stat-lbl">Loss</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="beCount">0</div>
+          <div class="stat-lbl">BE</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="list-card">
+      <div class="list-title" id="listTitle">Últimas Operaciones · Real</div>
+      <div class="trade-list" id="tradeList">
+        <div class="empty">Cargando operaciones...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var activeMode = 'real';
+      var dataByMode = { real: [], backtest: [] };
+
+      var btnReal = document.getElementById('btnReal');
+      var btnBacktest = document.getElementById('btnBacktest');
+      var syncText = document.getElementById('syncText');
+      var syncDot = document.getElementById('syncDot');
+      var winrateVal = document.getElementById('winrateVal');
+      var pnlVal = document.getElementById('pnlVal');
+      var rVal = document.getElementById('rVal');
+      var totalTrades = document.getElementById('totalTrades');
+      var winCount = document.getElementById('winCount');
+      var lossCount = document.getElementById('lossCount');
+      var beCount = document.getElementById('beCount');
+      var listTitle = document.getElementById('listTitle');
+      var tradeList = document.getElementById('tradeList');
+
+      function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text == null ? '' : String(text);
+        return div.innerHTML;
+      }
+
+      function parseNum(v, fallback) {
+        if (v === undefined || v === null || v === '') return fallback;
+        var n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+        return isNaN(n) ? fallback : n;
+      }
+
+      function collectPaths(node, prefix, out) {
+        if (!node) return;
+        if (node.type === 'file') {
+          var p = String(node.path || '').replace(/\\/g, '/');
+          if (p.indexOf(prefix + '/') === 0 && p.endsWith('.md')) {
+            var name = p.split('/').pop();
+            if (name.indexOf('00_RESUMEN') !== 0 && name.indexOf('Template_') !== 0) {
+              out.push(p);
+            }
+          }
+        } else if (node.children) {
+          for (var i = 0; i < node.children.length; i++) {
+            collectPaths(node.children[i], prefix, out);
+          }
+        }
+      }
+
+      function normalizeTrade(path, fm) {
+        fm = fm || {};
+        return {
+          path: path,
+          fecha: String(fm.fecha || '').slice(0, 10),
+          hora: String(fm.hora || '00:00'),
+          sesion: fm.sesion || fm['sesión'] || 'NY',
+          activo: fm.activo || 'NQ',
+          setup: fm.setup || 'Setup',
+          resTipo: String(fm.resultado_tipo || 'BE').toUpperCase(),
+          rNum: parseNum(fm.resultado_r_num, 0),
+          pnl: parseNum(fm.pnl_usd, 0)
+        };
+      }
+
+      async function fetchFromApi() {
+        var res = await fetch('/api/tree', { cache: 'no-store' });
+        if (!res.ok) throw new Error('API unavailable');
+        var ctype = res.headers.get('content-type') || '';
+        if (ctype.indexOf('application/json') === -1) throw new Error('Not JSON');
+        var tree = await res.json();
+
+        var realPaths = [];
+        var btPaths = [];
+        collectPaths(tree, '05_JOURNAL_REAL', realPaths);
+        collectPaths(tree, '04_JOURNAL_BACKTEST', btPaths);
+
+        async function loadGroup(paths) {
+          var reqs = paths.map(function (p) {
+            return fetch('/api/file?path=' + encodeURIComponent(p), { cache: 'no-store' }).then(function (r) { return r.json(); });
+          });
+          var items = await Promise.all(reqs);
+          var out = [];
+          for (var i = 0; i < items.length; i++) {
+            if (items[i] && !items[i].error) {
+              out.push(normalizeTrade(paths[i], items[i].frontmatter));
+            }
+          }
+          return out;
+        }
+
+        var loaded = await Promise.all([loadGroup(realPaths), loadGroup(btPaths)]);
+        return { real: loaded[0], backtest: loaded[1] };
+      }
+
+      async function fetchFromManifest() {
+        var res = await fetch('./manifest.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('Manifest unavailable');
+        var manifest = await res.json();
+        var trades = Array.isArray(manifest.trades) ? manifest.trades : [];
+        var real = [];
+        var backtest = [];
+        for (var i = 0; i < trades.length; i++) {
+          var t = trades[i];
+          var item = normalizeTrade(t.path, t.frontmatter);
+          if (t.section === '05_JOURNAL_REAL' || String(t.path).indexOf('05_JOURNAL_REAL/') === 0) {
+            real.push(item);
+          } else if (t.section === '04_JOURNAL_BACKTEST' || String(t.path).indexOf('04_JOURNAL_BACKTEST/') === 0) {
+            backtest.push(item);
+          }
+        }
+        return { real: real, backtest: backtest };
+      }
+
+      async function loadData() {
+        try {
+          var result;
+          try {
+            result = await fetchFromApi();
+          } catch (apiErr) {
+            result = await fetchFromManifest();
+          }
+          dataByMode.real = result.real.sort(sortTrades);
+          dataByMode.backtest = result.backtest.sort(sortTrades);
+
+          var now = new Date();
+          var hh = String(now.getHours()).padStart(2, '0');
+          var mm = String(now.getMinutes()).padStart(2, '0');
+          var ss = String(now.getSeconds()).padStart(2, '0');
+          syncDot.style.background = 'var(--win)';
+          syncText.textContent = hh + ':' + mm + ':' + ss;
+          render();
+        } catch (err) {
+          syncDot.style.background = 'var(--loss)';
+          syncText.textContent = 'Error';
+        }
+      }
+
+      function sortTrades(a, b) {
+        return (a.fecha + ' ' + a.hora).localeCompare(b.fecha + ' ' + b.hora);
+      }
+
+      function render() {
+        var trades = dataByMode[activeMode] || [];
+        var wins = 0, losses = 0, bes = 0, pnl = 0, sumR = 0;
+
+        for (var i = 0; i < trades.length; i++) {
+          var t = trades[i];
+          pnl += t.pnl;
+          sumR += t.rNum;
+          if (t.resTipo === 'WIN' || t.pnl > 0) wins++;
+          else if (t.resTipo === 'LOSS' || t.pnl < 0) losses++;
+          else bes++;
+        }
+
+        var decisive = wins + losses;
+        var wr = decisive > 0 ? Math.round((wins / decisive) * 100) : 0;
+
+        winrateVal.innerHTML = wr + '<span>%</span>';
+        totalTrades.textContent = String(trades.length);
+        winCount.textContent = String(wins);
+        lossCount.textContent = String(losses);
+        beCount.textContent = String(bes);
+
+        pnlVal.className = 'pnl-val ' + (pnl > 0 ? 'pos' : (pnl < 0 ? 'neg' : 'zero'));
+        pnlVal.textContent = (pnl > 0 ? '+' : (pnl < 0 ? '-' : '')) + '$' + Math.abs(pnl).toFixed(0);
+        rVal.textContent = (sumR > 0 ? '+' : '') + sumR.toFixed(1) + 'R acumulado';
+
+        listTitle.textContent = 'Últimas Operaciones · ' + (activeMode === 'real' ? 'Real' : 'Backtest');
+
+        if (trades.length === 0) {
+          tradeList.innerHTML = '<div class="empty">Sin operaciones registradas todavía.</div>';
+          return;
+        }
+
+        var recent = trades.slice(-5).reverse();
+        var html = '';
+        for (var j = 0; j < recent.length; j++) {
+          var tr = recent[j];
+          var badgeCls = tr.resTipo === 'WIN' ? 'win' : (tr.resTipo === 'LOSS' ? 'loss' : 'be');
+          var pnlCls = tr.pnl > 0 ? 'pos' : (tr.pnl < 0 ? 'neg' : '');
+          var pnlTxt = (tr.pnl > 0 ? '+' : (tr.pnl < 0 ? '-' : '')) + '$' + Math.abs(tr.pnl).toFixed(0);
+          var rTxt = (tr.rNum > 0 ? '+' : '') + tr.rNum.toFixed(1) + 'R';
+
+          html += '<div class="trade-item">' +
+            '<div class="trade-left">' +
+            '  <div class="trade-setup">' + escapeHtml(tr.setup) + '</div>' +
+            '  <div class="trade-meta">' + escapeHtml(tr.fecha) + ' · ' + escapeHtml(tr.hora) + ' · ' + escapeHtml(tr.sesion) + ' · ' + escapeHtml(tr.activo) + '</div>' +
+            '</div>' +
+            '<div class="trade-right">' +
+            '  <div class="trade-pnl ' + pnlCls + '">' + pnlTxt + '<div style="font-size:10px;color:var(--muted);font-weight:500;">' + rTxt + '</div></div>' +
+            '  <span class="badge ' + badgeCls + '">' + escapeHtml(tr.resTipo) + '</span>' +
+            '</div>' +
+            '</div>';
+        }
+        tradeList.innerHTML = html;
+      }
+
+      btnReal.addEventListener('click', function () {
+        activeMode = 'real';
+        btnReal.classList.add('active');
+        btnBacktest.classList.remove('active');
+        render();
+      });
+
+      btnBacktest.addEventListener('click', function () {
+        activeMode = 'backtest';
+        btnBacktest.classList.add('active');
+        btnReal.classList.remove('active');
+        render();
+      });
+
+      loadData();
+      setInterval(loadData, 15000);
+    })();
+  </script>
+</body>
+</html>

@@ -331,7 +331,7 @@ El servidor local ahora escucha en **puerto 8766** (cambio de 8765 a 8766 por `b
    ```bash
    git add .
    git commit -m "journal: actualizacion automatica"
-   git push origin main:vercel
+   git push origin main
    # o git push origin main según rama configurada
    ```
    - Vercel despliega automáticamente al recibir el push
@@ -344,4 +344,45 @@ Ver `.gitignore` actualizado. **CRÍTICO:**
 
 ---
 
-**FIN DE REGLAS v7.4 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.4**
+## 18. DESPLIEGUE AUTOMÁTICO VERCEL v7.5 (Cualquier cambio .md/imagen)
+
+### 18.1 Disparador Obligatorio (v7.5)
+A partir de ahora, **CUALQUIER** creación, edición, renombrado o borrado de archivos `.md` o imágenes en todo el proyecto (tanto apuntes y secciones de la wiki como fichas del journal o resúmenes) exige ejecutar automáticamente al terminar:
+
+```bash
+python _scripts/build_web.py
+git add .
+git commit -m "wiki: actualizacion automatica"
+git push origin main
+```
+
+### 18.2 Por qué este disparador (v7.5)
+- La web local (`index.html`) se regenera completamente con `build_web.py` cada vez que cambia el árbol de archivos
+- Los enlaces `[[...]]`, el progreso del roadmap y la navegación lateral dependen del `manifest.json` actualizado
+- Vercel despliega automáticamente al recibir push a `main`, por lo que todo cambio se refleja en producción sin intervención manual
+- **Regla de oro:** Si modificas un `.md` o imagen, los 3 comandos anteriores son obligatorios antes de desconectar la sesión
+
+### 18.3 Ámbito de aplicación
+Este disparador cubre:
+- **Wiki (`01_WIKI/`):** Cualquier nuevo archivo, rename o删除
+- **Journal (`04_JOURNAL_BACKTEST/`, `05_JOURNAL_REAL/`):** Cualquier ficha `.md`, renombrado o borrado
+- **Resúmenes (`00_RESUMEN_BACKTEST.md`, `00_RESUMEN_REAL.md`):** Cualquier cambio
+- **Imágenes (`99_ASSETS/`):** Optimización y movimiento de imágenes
+- **Cualquier otro `.md` o asset** en la raíz del proyecto
+
+### 18.4 Ejemplo de flujo completo
+1. Usuario crea/edita un `.md` en `01_WIKI/Setups/` o `04_JOURNAL_BACKTEST/2026-09/`
+2. Agente termina la tarea actual
+3. **Agente ejecuta automáticamente:**
+   - `python _scripts/build_web.py` (regenera `manifest.json`)
+   - `git add .` (stages todos los cambios)
+   - `git commit -m "wiki: actualizacion automatica"` (commit con mensaje estándar)
+   - `git push origin main` (despliega a Vercel)
+
+### 18.5 Excepciones
+- Solo se omite este flujo si el agente está seguro (mediante `verify-and-stop`) de que los cambios **no** afectan la estructura visible de la web (ej. solo cambios de metadatos internos, comentarios, formateo sin alterar contenido ni estructura)
+- En caso de duda, **ejecutar siempre** los 3 comandos
+
+---
+
+**FIN DE REGLAS v7.5 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5**

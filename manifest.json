@@ -504,6 +504,11 @@
                 "name": "2026-09-04_T3_NY_Rotura-Acumulacion_LOSS.md",
                 "type": "file",
                 "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-04_T3_NY_Rotura-Acumulacion_LOSS.md"
+              },
+              {
+                "name": "2026-09-09_T1_NY_Diver-VWAP-Stacked_WIN.md",
+                "type": "file",
+                "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-09_T1_NY_Diver-VWAP-Stacked_WIN.md"
               }
             ]
           },
@@ -700,6 +705,27 @@
         "bias_dia": "NEUTRAL-BAJISTA",
         "resultado": "LOSS",
         "tags": "[\"sobreoperativa\", \"acumulacion\", \"MNQ\", \"divergencia_cvd\", \"vwap\"]"
+      }
+    },
+    {
+      "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-09_T1_NY_Diver-VWAP-Stacked_WIN.md",
+      "name": "2026-09-09_T1_NY_Diver-VWAP-Stacked_WIN.md",
+      "section": "04_JOURNAL_BACKTEST",
+      "frontmatter": {
+        "fecha": "2026-09-09",
+        "hora": "10:05",
+        "sesion": "NY",
+        "tipo": "Backtest",
+        "activo": "MNQ",
+        "contratos": "3",
+        "puntos_sl": "12.50",
+        "riesgo_usd": "75.00",
+        "resultado_r_num": "5.11",
+        "pnl_usd": "383.50",
+        "setup": "Divergencia intermercado (ES vs NQ) + Rechazo VWAP Semanal/Diario + Retest Stacked Imbalance (con piramidación)",
+        "bias_dia": "BEARISH",
+        "resultado": "+5.11R",
+        "tags": "[\"divergencia\", \"intermercado\", \"MNQ\", \"VWAP\", \"Stacked_Imbalance\", \"piramide\", \"short\"]"
       }
     },
     {

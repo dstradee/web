@@ -1039,7 +1039,7 @@
         staticTrades = [];
         try {
           var res = await fetch('/api/tree');
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (!res.ok) throw new Error('No local API');
           var ctype = res.headers.get('content-type') || '';
           if (ctype.indexOf('application/json') === -1) throw new Error('Not JSON');
           fileTree = await res.json();

@@ -1,0 +1,736 @@
+{
+  "tree": {
+    "name": "DSTRADE",
+    "type": "folder",
+    "path": "",
+    "children": [
+      {
+        "name": "00_ROADMAP.md",
+        "type": "file",
+        "path": "00_ROADMAP.md"
+      },
+      {
+        "name": "00_HOME.md",
+        "type": "file",
+        "path": "00_HOME.md"
+      },
+      {
+        "name": "ESTADO_PROYECTO.md",
+        "type": "file",
+        "path": "ESTADO_PROYECTO.md"
+      },
+      {
+        "name": ".kilocoderules",
+        "type": "file",
+        "path": ".kilocoderules"
+      },
+      {
+        "name": "01_WIKI",
+        "type": "folder",
+        "path": "01_WIKI",
+        "children": [
+          {
+            "name": "Apuntes_Curso",
+            "type": "folder",
+            "path": "01_WIKI/Apuntes_Curso",
+            "children": [
+              {
+                "name": "00_Indice_Apuntes.md",
+                "type": "file",
+                "path": "01_WIKI/Apuntes_Curso/00_Indice_Apuntes.md"
+              },
+              {
+                "name": "Apuntes_Completos_Curso.md",
+                "type": "file",
+                "path": "01_WIKI/Apuntes_Curso/Apuntes_Completos_Curso.md"
+              }
+            ]
+          },
+          {
+            "name": "Macroeconomia",
+            "type": "folder",
+            "path": "01_WIKI/Macroeconomia",
+            "children": [
+              {
+                "name": "00_Indice_Macro.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/00_Indice_Macro.md"
+              },
+              {
+                "name": "Banco_Central_FED.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Banco_Central_FED.md"
+              },
+              {
+                "name": "Consumo_Ventas_Minoristas_Confianza.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Consumo_Ventas_Minoristas_Confianza.md"
+              },
+              {
+                "name": "Correlacion_Renta_Variable_NQ_ES.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Correlacion_Renta_Variable_NQ_ES.md"
+              },
+              {
+                "name": "Dinamicas_Risk_On_Risk_Off.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Dinamicas_Risk_On_Risk_Off.md"
+              },
+              {
+                "name": "DXY_Indice_Dolar.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/DXY_Indice_Dolar.md"
+              },
+              {
+                "name": "Empleo_NFP_Salarios.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Empleo_NFP_Salarios.md"
+              },
+              {
+                "name": "Expectativas_CME_FedWatch_DotPlot.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Expectativas_CME_FedWatch_DotPlot.md"
+              },
+              {
+                "name": "Inflacion_IPC_CPI.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Inflacion_IPC_CPI.md"
+              },
+              {
+                "name": "LEI_Leading_Economic_Indicator.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/LEI_Leading_Economic_Indicator.md"
+              },
+              {
+                "name": "Oro_XAUUSD_Activo_Refugio.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Oro_XAUUSD_Activo_Refugio.md"
+              },
+              {
+                "name": "Petroleo_Crudo_WTI_OPEC.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Petroleo_Crudo_WTI_OPEC.md"
+              },
+              {
+                "name": "PIB_Crecimiento_Economico.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/PIB_Crecimiento_Economico.md"
+              },
+              {
+                "name": "PMI_Manufacturero_Servicios_ISM.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/PMI_Manufacturero_Servicios_ISM.md"
+              },
+              {
+                "name": "Politica_Monetaria_Tipos_Interes.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Politica_Monetaria_Tipos_Interes.md"
+              },
+              {
+                "name": "Renta_Fija_Bonos_Rendimientos.md",
+                "type": "file",
+                "path": "01_WIKI/Macroeconomia/Renta_Fija_Bonos_Rendimientos.md"
+              }
+            ]
+          },
+          {
+            "name": "Order_Flow",
+            "type": "folder",
+            "path": "01_WIKI/Order_Flow",
+            "children": [
+              {
+                "name": "Bias_Zonas",
+                "type": "folder",
+                "path": "01_WIKI/Order_Flow/Bias_Zonas",
+                "children": [
+                  {
+                    "name": "Como_Determinar_Bias_Diario.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Bias_Zonas/Como_Determinar_Bias_Diario.md"
+                  },
+                  {
+                    "name": "Como_Marcar_Zonas.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Bias_Zonas/Como_Marcar_Zonas.md"
+                  },
+                  {
+                    "name": "Initial_Balance_IB.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Bias_Zonas/Initial_Balance_IB.md"
+                  },
+                  {
+                    "name": "Operar_Rangos.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Bias_Zonas/Operar_Rangos.md"
+                  },
+                  {
+                    "name": "Operar_Rupturas.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Bias_Zonas/Operar_Rupturas.md"
+                  }
+                ]
+              },
+              {
+                "name": "Fundamentos",
+                "type": "folder",
+                "path": "01_WIKI/Order_Flow/Fundamentos",
+                "children": [
+                  {
+                    "name": "Absorcion_Agotamiento.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Fundamentos/Absorcion_Agotamiento.md"
+                  },
+                  {
+                    "name": "Auction_Market_Theory.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Fundamentos/Auction_Market_Theory.md"
+                  },
+                  {
+                    "name": "Por_Que_Order_Flow.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Fundamentos/Por_Que_Order_Flow.md"
+                  },
+                  {
+                    "name": "Que_Es_Liquidez.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Fundamentos/Que_Es_Liquidez.md"
+                  }
+                ]
+              },
+              {
+                "name": "Herramientas",
+                "type": "folder",
+                "path": "01_WIKI/Order_Flow/Herramientas",
+                "children": [
+                  {
+                    "name": "Bookmap.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Herramientas/Bookmap.md"
+                  },
+                  {
+                    "name": "Deepcharts.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Herramientas/Deepcharts.md"
+                  },
+                  {
+                    "name": "Footprint_Charts.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Herramientas/Footprint_Charts.md"
+                  },
+                  {
+                    "name": "Icebergs.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Herramientas/Icebergs.md"
+                  },
+                  {
+                    "name": "Spoofing.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Herramientas/Spoofing.md"
+                  }
+                ]
+              },
+              {
+                "name": "Perfiles_Metricas",
+                "type": "folder",
+                "path": "01_WIKI/Order_Flow/Perfiles_Metricas",
+                "children": [
+                  {
+                    "name": "Big_Trades.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Perfiles_Metricas/Big_Trades.md"
+                  },
+                  {
+                    "name": "COT_Commitment_Of_Traders.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Perfiles_Metricas/COT_Commitment_Of_Traders.md"
+                  },
+                  {
+                    "name": "CVD_Divergencias_Absorciones.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Perfiles_Metricas/CVD_Divergencias_Absorciones.md"
+                  },
+                  {
+                    "name": "DOM_TS_Speed_of_Tape.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Perfiles_Metricas/DOM_TS_Speed_of_Tape.md"
+                  },
+                  {
+                    "name": "Perfil_Delta.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Perfiles_Metricas/Perfil_Delta.md"
+                  },
+                  {
+                    "name": "Perfil_TPO.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Perfiles_Metricas/Perfil_TPO.md"
+                  },
+                  {
+                    "name": "Perfiles_Volumen.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Perfiles_Metricas/Perfiles_Volumen.md"
+                  },
+                  {
+                    "name": "Price_Limit.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Perfiles_Metricas/Price_Limit.md"
+                  },
+                  {
+                    "name": "Stacked_Imbalances.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Perfiles_Metricas/Stacked_Imbalances.md"
+                  },
+                  {
+                    "name": "VWAP.md",
+                    "type": "file",
+                    "path": "01_WIKI/Order_Flow/Perfiles_Metricas/VWAP.md"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Psicologia_Gestion",
+            "type": "folder",
+            "path": "01_WIKI/Psicologia_Gestion",
+            "children": [
+              {
+                "name": "Control_Emocional_Tilt.md",
+                "type": "file",
+                "path": "01_WIKI/Psicologia_Gestion/Control_Emocional_Tilt.md"
+              },
+              {
+                "name": "Gestion_Riesgo_Fondeo.md",
+                "type": "file",
+                "path": "01_WIKI/Psicologia_Gestion/Gestion_Riesgo_Fondeo.md"
+              },
+              {
+                "name": "Journaling_Estructurado.md",
+                "type": "file",
+                "path": "01_WIKI/Psicologia_Gestion/Journaling_Estructurado.md"
+              },
+              {
+                "name": "Plan_Trading_Diario.md",
+                "type": "file",
+                "path": "01_WIKI/Psicologia_Gestion/Plan_Trading_Diario.md"
+              }
+            ]
+          },
+          {
+            "name": "Setups",
+            "type": "folder",
+            "path": "01_WIKI/Setups",
+            "children": [
+              {
+                "name": "Los_Tres_Pilares_CZC.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Los_Tres_Pilares_CZC.md"
+              },
+              {
+                "name": "Setup_Breakout_POC.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_Breakout_POC.md"
+              },
+              {
+                "name": "Setup_Failed_Auction.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_Failed_Auction.md"
+              },
+              {
+                "name": "Setup_Gap_and_Go.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_Gap_and_Go.md"
+              },
+              {
+                "name": "Setup_Gap_Fill.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_Gap_Fill.md"
+              },
+              {
+                "name": "Setup_HL_Sweep_Absorption.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_HL_Sweep_Absorption.md"
+              },
+              {
+                "name": "Setup_IB_Breakout_Continuation.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_IB_Breakout_Continuation.md"
+              },
+              {
+                "name": "Setup_IB_Reject_Absorption.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_IB_Reject_Absorption.md"
+              },
+              {
+                "name": "Setup_ILVN_Reversal.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_ILVN_Reversal.md"
+              },
+              {
+                "name": "Setup_LVN_Continuation.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_LVN_Continuation.md"
+              },
+              {
+                "name": "Setup_Momentum_Continuation.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_Momentum_Continuation.md"
+              },
+              {
+                "name": "Setup_Protective_Delta_Continuation.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_Protective_Delta_Continuation.md"
+              },
+              {
+                "name": "Setup_Pullback_VWAP.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_Pullback_VWAP.md"
+              },
+              {
+                "name": "Setup_Reversal_Exhaustion.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_Reversal_Exhaustion.md"
+              },
+              {
+                "name": "Setup_VAH_VAL_Breakout_Continuation.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_VAH_VAL_Breakout_Continuation.md"
+              },
+              {
+                "name": "Setup_VAH_VAL_Reject_Absorption.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_VAH_VAL_Reject_Absorption.md"
+              },
+              {
+                "name": "Setup_VWAP_Reject_Reclaim.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Setup_VWAP_Reject_Reclaim.md"
+              },
+              {
+                "name": "Template_Setup.md",
+                "type": "file",
+                "path": "01_WIKI/Setups/Template_Setup.md"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "02_BIAS_MENTOR",
+        "type": "folder",
+        "path": "02_BIAS_MENTOR",
+        "children": [
+          {
+            "name": "Analisis_Semanales",
+            "type": "folder",
+            "path": "02_BIAS_MENTOR/Analisis_Semanales",
+            "children": [
+              {
+                "name": "2026-10-30_Analisis_Semanal.md",
+                "type": "file",
+                "path": "02_BIAS_MENTOR/Analisis_Semanales/2026-10-30_Analisis_Semanal.md"
+              },
+              {
+                "name": "2026-11-09_Analisis_Semanal.md",
+                "type": "file",
+                "path": "02_BIAS_MENTOR/Analisis_Semanales/2026-11-09_Analisis_Semanal.md"
+              },
+              {
+                "name": "2026-11-16_Analisis_Semanal.md",
+                "type": "file",
+                "path": "02_BIAS_MENTOR/Analisis_Semanales/2026-11-16_Analisis_Semanal.md"
+              },
+              {
+                "name": "2026-11-23_Analisis_Semanal.md",
+                "type": "file",
+                "path": "02_BIAS_MENTOR/Analisis_Semanales/2026-11-23_Analisis_Semanal.md"
+              }
+            ]
+          },
+          {
+            "name": "Template_Bias_Diario.md",
+            "type": "file",
+            "path": "02_BIAS_MENTOR/Template_Bias_Diario.md"
+          }
+        ]
+      },
+      {
+        "name": "03_TRADES_MENTOR",
+        "type": "folder",
+        "path": "03_TRADES_MENTOR",
+        "children": [
+          {
+            "name": "Template_Trade_Mentor.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/Template_Trade_Mentor.md"
+          }
+        ]
+      },
+      {
+        "name": "04_JOURNAL_BACKTEST",
+        "type": "folder",
+        "path": "04_JOURNAL_BACKTEST",
+        "children": [
+          {
+            "name": "2026-09",
+            "type": "folder",
+            "path": "04_JOURNAL_BACKTEST/2026-09",
+            "children": [
+              {
+                "name": "2026-09-02_T3_NY_VWAP-Absorcion_VAH_LOSS.md",
+                "type": "file",
+                "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-02_T3_NY_VWAP-Absorcion_VAH_LOSS.md"
+              },
+              {
+                "name": "2026-09-02_VWAP_Absorcion_Composite_BE.md",
+                "type": "file",
+                "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-02_VWAP_Absorcion_Composite_BE.md"
+              },
+              {
+                "name": "2026-09-02_VWAP_Absorcion_VAH_BE.md",
+                "type": "file",
+                "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-02_VWAP_Absorcion_VAH_BE.md"
+              },
+              {
+                "name": "2026-09-04_T1_NY_Absorcion-PWH-VAH_WIN.md",
+                "type": "file",
+                "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-04_T1_NY_Absorcion-PWH-VAH_WIN.md"
+              },
+              {
+                "name": "2026-09-04_T2_NY_Absorcion-PDL-VAL_Divergencia_LOSS.md",
+                "type": "file",
+                "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-04_T2_NY_Absorcion-PDL-VAL_Divergencia_LOSS.md"
+              },
+              {
+                "name": "2026-09-04_T3_NY_Rotura-Acumulacion_LOSS.md",
+                "type": "file",
+                "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-04_T3_NY_Rotura-Acumulacion_LOSS.md"
+              }
+            ]
+          },
+          {
+            "name": "2026-11",
+            "type": "folder",
+            "path": "04_JOURNAL_BACKTEST/2026-11",
+            "children": []
+          },
+          {
+            "name": "00_RESUMEN_BACKTEST.md",
+            "type": "file",
+            "path": "04_JOURNAL_BACKTEST/00_RESUMEN_BACKTEST.md"
+          },
+          {
+            "name": "Template_Journal_Backtest.md",
+            "type": "file",
+            "path": "04_JOURNAL_BACKTEST/Template_Journal_Backtest.md"
+          }
+        ]
+      },
+      {
+        "name": "05_JOURNAL_REAL",
+        "type": "folder",
+        "path": "05_JOURNAL_REAL",
+        "children": [
+          {
+            "name": "2026-09",
+            "type": "folder",
+            "path": "05_JOURNAL_REAL/2026-09",
+            "children": []
+          },
+          {
+            "name": "2026-11",
+            "type": "folder",
+            "path": "05_JOURNAL_REAL/2026-11",
+            "children": [
+              {
+                "name": "2026-11-25_T1_NY_VWAP-Pullback_BE.md",
+                "type": "file",
+                "path": "05_JOURNAL_REAL/2026-11/2026-11-25_T1_NY_VWAP-Pullback_BE.md"
+              }
+            ]
+          },
+          {
+            "name": "00_RESUMEN_REAL.md",
+            "type": "file",
+            "path": "05_JOURNAL_REAL/00_RESUMEN_REAL.md"
+          },
+          {
+            "name": "Template_Journal_Real.md",
+            "type": "file",
+            "path": "05_JOURNAL_REAL/Template_Journal_Real.md"
+          }
+        ]
+      }
+    ]
+  },
+  "trades": [
+    {
+      "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-02_T3_NY_VWAP-Absorcion_VAH_LOSS.md",
+      "name": "2026-09-02_T3_NY_VWAP-Absorcion_VAH_LOSS.md",
+      "section": "04_JOURNAL_BACKTEST",
+      "frontmatter": {
+        "fecha": "2026-09-02",
+        "hora": "15:17",
+        "sesion": "NY",
+        "tipo": "backtest",
+        "activo": "NQ",
+        "setup": "VWAP Absorción VAH",
+        "bias_dia": "NEUTRAL",
+        "resultado_r": "-1.0R",
+        "resultado_tipo": "LOSS",
+        "autor": "DSTRADE",
+        "contratos": "1",
+        "puntos_sl": "15",
+        "riesgo_usd": "75",
+        "resultado_r_num": "-1.0",
+        "pnl_usd": "-30",
+        "tags": "[backtest, \"vwap\", \"absorcion\"]",
+        "imagenes": [
+          "/99_ASSETS/backtest/2026-09-02_1517_01.webp",
+          "/99_ASSETS/backtest/2026-09-02_1517_02.webp",
+          "/99_ASSETS/backtest/2026-09-02_1517_03.webp"
+        ]
+      }
+    },
+    {
+      "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-02_VWAP_Absorcion_Composite_BE.md",
+      "name": "2026-09-02_VWAP_Absorcion_Composite_BE.md",
+      "section": "04_JOURNAL_BACKTEST",
+      "frontmatter": {
+        "fecha": "2026-09-02",
+        "activo": "NQ",
+        "tipo": "backtest",
+        "sesión": "NY",
+        "setup": "VWAP Absorción Composite",
+        "bias_dia": "NEUTRAL",
+        "resultado_r": "0R (BE)",
+        "resultado_tipo": "BE",
+        "autor": "DSTRADE",
+        "tags": "[\"backtest\", \"vwap\", \"absorcion\", \"composite\", \"break-even\"]",
+        "imagen": "/99_ASSETS/backtest/20261125_115115_c8125d03.webp",
+        "imagen_footprint": "/99_ASSETS/backtest/20261125_115123_a5a8ab31.webp",
+        "contratos": "1",
+        "puntos_sl": "15",
+        "riesgo_usd": "75",
+        "resultado_r_num": "0",
+        "pnl_usd": "0"
+      }
+    },
+    {
+      "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-02_VWAP_Absorcion_VAH_BE.md",
+      "name": "2026-09-02_VWAP_Absorcion_VAH_BE.md",
+      "section": "04_JOURNAL_BACKTEST",
+      "frontmatter": {
+        "fecha": "2026-09-02",
+        "activo": "NQ",
+        "tipo": "backtest",
+        "sesión": "NY",
+        "setup": "VWAP Absorción VAH",
+        "bias_dia": "NEUTRAL",
+        "resultado_r": "0R (BE)",
+        "resultado_tipo": "BE",
+        "autor": "DSTRADE",
+        "tags": "[\"backtest\", \"vwap\", \"absorcion\", \"vah\", \"break-even\"]",
+        "imagen": "/99_ASSETS/backtest/20261125_115053_24f7b8be.webp",
+        "imagen_footprint": "/99_ASSETS/backtest/20261125_115100_563750a5.webp",
+        "contratos": "1",
+        "puntos_sl": "15",
+        "riesgo_usd": "75",
+        "resultado_r_num": "0",
+        "pnl_usd": "30"
+      }
+    },
+    {
+      "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-04_T1_NY_Absorcion-PWH-VAH_WIN.md",
+      "name": "2026-09-04_T1_NY_Absorcion-PWH-VAH_WIN.md",
+      "section": "04_JOURNAL_BACKTEST",
+      "frontmatter": {
+        "fecha": "2026-09-04",
+        "hora": "09:45",
+        "sesion": "NY",
+        "tipo": "Backtest",
+        "activo": "MES",
+        "contratos": "7",
+        "puntos_sl": "3.75",
+        "riesgo_usd": "93.75",
+        "resultado_r_num": "3.41",
+        "pnl_usd": "320.00",
+        "setup": "Absorción en PWH / VAH semanal + Rotura ON VAL a LVN + Retest Big Trade y 2ª Desv. VWAP (con piramidación)",
+        "bias_dia": "NEUTRAL-BAJISTA",
+        "resultado": "+3.41R",
+        "tags": "[\"absorcion\", \"PWH\", \"VAH\", \"ON_VAL\", \"LVN\", \"VWAP\", \"piramidacion\", \"big_trade\", \"delta\"]"
+      }
+    },
+    {
+      "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-04_T2_NY_Absorcion-PDL-VAL_Divergencia_LOSS.md",
+      "name": "2026-09-04_T2_NY_Absorcion-PDL-VAL_Divergencia_LOSS.md",
+      "section": "04_JOURNAL_BACKTEST",
+      "frontmatter": {
+        "fecha": "2026-09-04",
+        "hora": "10:16",
+        "sesion": "NY",
+        "tipo": "Backtest",
+        "activo": "MES",
+        "contratos": "6",
+        "puntos_sl": "5.00",
+        "riesgo_usd": "150.00",
+        "resultado_r_num": "-1.00",
+        "pnl_usd": "-150.00",
+        "setup": "Absorción en PDL / VAL previo + Divergencia CVD + Rotura de acumulación (Contratendencia / Retroceso)",
+        "bias_dia": "NEUTRAL-BAJISTA",
+        "resultado": "-1.00R",
+        "tags": "[\"absorcion\", \"PDL\", \"VAL\", \"divergencia_cvd\", \"contratendencia\", \"retroceso\", \"big_trade\"]"
+      }
+    },
+    {
+      "path": "04_JOURNAL_BACKTEST/2026-09/2026-09-04_T3_NY_Rotura-Acumulacion_LOSS.md",
+      "name": "2026-09-04_T3_NY_Rotura-Acumulacion_LOSS.md",
+      "section": "04_JOURNAL_BACKTEST",
+      "frontmatter": {
+        "fecha": "2026-09-04",
+        "hora": "11:00",
+        "sesion": "NY",
+        "tipo": "Backtest",
+        "activo": "MNQ",
+        "contratos": "2",
+        "puntos_sl": "18.5",
+        "riesgo_usd": "74.00",
+        "resultado_r_num": "-0.81",
+        "pnl_usd": "-60.00",
+        "setup": "Rotura de acumulación + Divergencia/Agresión en CVD + Confluencia 1ª Desviación VWAP en ES",
+        "bias_dia": "NEUTRAL-BAJISTA",
+        "resultado": "LOSS",
+        "tags": "[\"sobreoperativa\", \"acumulacion\", \"MNQ\", \"divergencia_cvd\", \"vwap\"]"
+      }
+    },
+    {
+      "path": "05_JOURNAL_REAL/2026-11/2026-11-25_T1_NY_VWAP-Pullback_BE.md",
+      "name": "2026-11-25_T1_NY_VWAP-Pullback_BE.md",
+      "section": "05_JOURNAL_REAL",
+      "frontmatter": {
+        "fecha": "2026-11-25",
+        "hora": "17:03",
+        "sesion": "NY",
+        "tipo": "real",
+        "activo": "NQ",
+        "setup": "VWAP Pullback",
+        "bias_dia": "NEUTRAL",
+        "resultado_r": "+0.0R",
+        "resultado_tipo": "BE",
+        "autor": "DSTRADE",
+        "contratos": "1",
+        "puntos_sl": "50",
+        "riesgo_usd": "50",
+        "resultado_r_num": "0.0",
+        "pnl_usd": "0",
+        "tags": "[real, \"vwap\", \"absorcion\"]",
+        "imagenes": [
+          "/99_ASSETS/real/2026-11-25_1703_01.webp",
+          "/99_ASSETS/real/2026-11-25_1703_02.webp",
+          "/99_ASSETS/real/2026-11-25_1703_03.webp",
+          "/99_ASSETS/real/2026-11-25_1703_04.webp",
+          "/99_ASSETS/real/2026-11-25_1703_05.webp"
+        ]
+      }
+    }
+  ]
+}

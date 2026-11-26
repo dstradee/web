@@ -1,0 +1,347 @@
+# Reglas Obligatorias para DSTRADE (Kilo Code) — v5.0
+
+## 1. Lectura Inicial Obligatoria
+**Siempre** leer `ESTADO_PROYECTO.md` al iniciar cualquier tarea para garantizar continuidad de contexto.
+
+## 2. Formato de Notas Wiki
+Seguir **estrictamente** el formato definido en `.agent/skills/dstrade-wiki/SKILL.md`:
+- Metadatos YAML válidos y completos
+- Enlaces internos con sintaxis `[[...]]` (estilo Obsidian)
+- Estructura atómica: una nota = un concepto
+- Validación de campos requeridos según la skill
+
+## 3. Gestión de Roadmap y Tareas
+Al **crear o mover tareas** en el proyecto, aplicar `.agent/skills/roadmap/SKILL.md`:
+- Priorizar y secuenciar usando Now/Next/Later
+- Mantener `00_ROADMAP.md` (formato lista vertical por fases) y `ESTADO_PROYECTO.md` **sincronizados**
+- Cada entrada = una capacidad/outcome atómica con evidencia y handoff claro
+
+## 4. Interfaz Visual — Web Local (NO Obsidian)
+La interfaz de navegación y lectura es la **web local** en `X:\DSTRADE`:
+- Lanzador: `ABRIR_DSTRADE.bat` → inicia `_scripts/server.py` (puerto 8765)
+- `index.html` — Wiki profesional: menú lateral, buscador tiempo real, render Markdown, enlaces `[[...]]`, vista progreso roadmap
+- Diseño minimalista oscuro (`#151B26`, acentos `#FFFFFF`/`#E06E47`), sin glassmorphism
+- **No se usa Obsidian** ni plugins de Obsidian (Kanban, Dataview). La web sustituye ambas funciones.
+
+## 5. Actualización de Registros
+Al terminar **cada bloque de trabajo**, actualizar obligatoriamente:
+- `ESTADO_PROYECTO.md` (registro vivo de sesión)
+- `00_HOME.md` (índice principal y mapa de navegación)
+- `00_ROADMAP.md` (checkboxes por fase: completadas `[x]`, pendientes `[ ]`)
+
+## 6. Sincronización Bidireccional Antigravity ↔ Kilo Code (REGLA SUPREMA)
+**Ambos agentes comparten memoria exclusivamente a través de los archivos de `X:\DSTRADE`.**
+- Al empezar **CADA turno**: leer silenciosamente `ESTADO_PROYECTO.md`, `00_ROADMAP.md`, `.agent/rules/dstrade-core.md`
+- Al terminar **CADA turno** (sin excepción): actualizar `ESTADO_PROYECTO.md` y `00_ROADMAP.md` con lo hecho y lo pendiente
+- No usar variables de entorno, memoria interna, ni canales fuera de estos archivos
+
+## 7. Optimización y Ruta de Imágenes
+Siempre que el usuario aporte una captura o imagen:
+1. Guardar en `99_ASSETS/<categoria>/` donde `<categoria>` ∈ {`backtest`, `real`, `mentor`, `curso`}
+2. Optimizar en `.webp` (preferido) o `.png` comprimido con Python `PIL`/`fitz` (mínimo espacio, legibilidad gráficos)
+3. Enlazar en nota con ruta absoluta web: `![descripción](/99_ASSETS/<categoria>/<archivo>)`
+4. Script referencia: `_scripts/optimize_image.py`
+
+## 8. PROTOCOLO AUTÓNOMO DE BANDEJA DE ENTRADA (`_raw_json/`) — SIN COMANDOS `/`
+
+**Bandeja única:** `_raw_json/` (se eliminó `_raw_assets/`, todo entra aquí).
+
+### 8.1 Disparadores Automáticos
+Siempre que el usuario **diga de forma natural** que ha subido algo (ej: "te he subido esto a raw json", "mira lo nuevo", "procesa esto", "aquí tienes las capturas") **O adjunte archivos directamente en el chat**, inspeccionar automáticamente:
+1. Todo el contenido **nuevo** de `_raw_json/` (archivos que no se hayan procesado aún)
+2. Los **adjuntos del mensaje actual** (imágenes, PDFs, JSON, TXT, MP4, etc.)
+
+### 8.2 Clasificación y Ejecución SIN PREGUNTAR
+Detectar tipo por contenido/contexto y procesar automáticamente:
+
+| Tipo detectado | Carpeta imágenes | Carpeta notas | Acción |
+|---|---|---|---|
+| **Backtest** (captura + fecha + setup + resultado + motivo) | `99_ASSETS/backtest/` | `04_JOURNAL_BACKTEST/YYYY-MM-DD_<Setup>_<Resultado>.md` | Optimiza imagen → Crea nota con frontmatter YAML completo |
+| **Real / Fondeo** (captura + fecha + setup + resultado + motivo + slippage/comisión/latencia) | `99_ASSETS/real/` | `05_JOURNAL_REAL/YYYY-MM-DD_<Setup>_<Resultado>.md` | Optimiza imagen → Crea nota con campos ejecución real |
+| **Análisis Semanal Mentor** (PDF/TXT/JSON/imagen con visión semanal) | `99_ASSETS/mentor/` | `02_BIAS_MENTOR/Analisis_Semanales/YYYY-MM-DD_Analisis_Semanal.md` | Estructura: sesgo semanal, niveles clave, escenarios A/B/C, catalizadores macro |
+| **Bias Diario Mentor** (exportación Discord visión diaria) | `99_ASSETS/mentor/` | `02_BIAS_MENTOR/YYYY-MM-DD_Bias.md` | Fecha, sesión, contexto macro, niveles, escenarios A/B/C, bias, confianza, setups |
+| **Operaciones Mentor / Adrianus** (JSON/TXT Discord o capturas trades suyos) | `99_ASSETS/mentor/` | `03_TRADES_MENTOR/<slug>.md` | Parsear/limpiar: contexto, zona, gatillo OF, resultado, enlace fuente |
+| **Apuntes Teóricos / Curso** (PDF, TXT, MD, imágenes de conceptos) | `99_ASSETS/curso/` | `01_WIKI/<categoria>/<tema>.md` | Fragmenta en notas atómicas con YAML, enlaces `[[...]]`, imágenes |
+
+**Regla:** NO preguntar dónde va. Detectar tipo por contenido/contexto y enrutar automáticamente.
+
+### 8.3 Auto-expansión de Categorías Nuevas
+Si material no encaja en carpeta actual (ej: psicología avanzada, backtesting estadístico, macroeconomía específica):
+1. Crear subcarpeta limpia en `01_WIKI/` (ej: `01_WIKI/Psicologia_Avanzada/`, `01_WIKI/Backtesting_Estadistico/`)
+2. Actualizar `00_HOME.md` para que salga en la web
+3. Añadir nueva ruta a tabla de enrutamiento (sección 8.2)
+
+### 8.4 Soporte `.mp4` Automático (Transcripción + Clasificación)
+Si hay `.mp4` en `_raw_json/` (o adjuntos en chat):
+1. Usar Python con `faster_whisper` (instalar si falta: `pip install faster-whisper`) para transcribir a texto
+2. Guardar transcripción en `_raw_json/<nombre_video>_transcripcion.txt` (temporal)
+3. Clasificar contenido transcrito según tabla de enrutamiento (sección 8.2) y procesar igual que texto
+4. **Eliminar el `.mp4` original y su transcripción tras procesar.**
+
+### 8.5 Limpieza Automática (OBLIGATORIA — REGLA FIJA)
+**Una vez procesado cada archivo de `_raw_json/`, BÓRRALO INMEDIATAMENTE** para no acumular basura.
+- No mover a `_procesados/`, no guardar copias: **ELIMINAR EL ARCHIVO ORIGINAL** tras extraer su contenido y guardarlo en la Wiki.
+- `_raw_json/` debe quedar vacío tras cada procesamiento.
+
+## 9. DISPARADORES EN LENGUAJE NATURAL (SIN COMANDOS `/`)
+
+### 9.1 Auditoría Cruzada (antes `/analizar`)
+Si el usuario dice: **"analiza mis trades"**, **"revisa mi backtest"**, **"qué fallos estoy cometiendo"**, **"audita mi journal"**, **"qué errores tengo"**:
+→ Ejecutar **automáticamente** auditoría cruzada completa (ver sección 10) sin confirmación.
+
+### 9.2 Procesamiento de Bandeja
+Si el usuario dice: **"te he subido esto a raw json"**, **"mira lo nuevo en raw json"**, **"procesa lo que hay en raw json"**, **"aquí tienes las capturas"**:
+→ Inspeccionar `_raw_json/` y ejecutar protocolo de sección 8 automáticamente.
+
+## 10. AUDITORÍA CRUZADA JOURNAL vs WIKI (Automática por lenguaje natural)
+
+### Cuándo se ejecuta
+- Usuario pide: "analiza mis trades", "revisa mi backtest", "qué fallos estoy cometiendo", "audita mi journal", "qué errores tengo"
+- O al procesar bandeja si hay trades nuevos en journals
+
+### Qué hace (automático, sin confirmación)
+1. Leer **todas** las entradas de `04_JOURNAL_BACKTEST/` y `05_JOURNAL_REAL/`
+2. Inspeccionar visualmente capturas en `99_ASSETS/backtest/` y `99_ASSETS/real/`
+3. Cruzar cada operación contra:
+   - `01_WIKI/`: Pilares CZC, setup específico, gestión monetaria, horarios, perfiles D/P/b/B
+   - `02_BIAS_MENTOR/`: Bias diario y análisis semanal de la fecha del trade
+4. Entregar informe **directo y sin filtros** con:
+   - Winrate y R:R real por setup
+   - Errores recurrentes detectados **en capturas** (con referencias a imágenes)
+   - Incumplimientos plan mentor (bias opuesto, setup no candidato, fuera de ventana)
+   - **3 ajustes concretos** priorizados por impacto×frecuencia
+5. Guardar copia en `06_AUDITORIAS/YYYY-MM-DD_Auditoria.md` (crear carpeta si no existe)
+
+### Formato del Informe
+```markdown
+# Auditoría: YYYY-MM-DD — Backtest + Real
+## Resumen Ejecutivo
+- Total trades analizados: X (Backtest: Y, Real: Z)
+- Winrate global: XX% | R:R medio: X.XX
+- Cumplimiento plan mentor: XX%
+
+## Por Setup
+| Setup | Trades | Win% | R:R medio | Errores frecuentes |
+
+## Errores Recurrentes (Capturas)
+1. [Descripción + referencia a imagen en 99_ASSETS/]
+
+## Incumplimientos Plan Mentor
+- Trade X: Bias diario era BEARISH, operó LONG sin absorción confirmada
+
+## 3 Ajustes Concretos Próximas Sesiones
+1. [Ajuste 1 - Mayor impacto]
+2. [Ajuste 2]
+3. [Ajuste 3]
+```
+
+---
+
+## 11. ESTÁNDARES VISUALES Y DIDÁCTICOS — DARK PREMIUM (v6.0)
+
+**Identidad visual obligatoria para toda la Wiki (`01_WIKI/`) y la web (`index.html`).**
+
+### 11.1 Paleta Cromática Estricta
+| Uso | Color | Código |
+|-----|-------|--------|
+| Fondo principal | Negro azulado profundo | `#151B26` |
+| Titulares / Conceptos clave | Blanco puro | `#FFFFFF` |
+| Acento funcional | Naranja quemado | `#E06E47` |
+| Texto secundario / Explicaciones | Gris claro | `#A0AAB8` / `#CBD5E1` |
+| Bid (compras) | Azul funcional | `#3B82F6` |
+| Verde (absorción/long) | Verde esmeralda | `#2ECC71` |
+| Rojo (agresión/short) | Naranja quemado | `#E06E47` |
+| Bordes / Divisores | Blanco 6% opacidad | `rgba(255,255,255,0.06)` |
+
+**Prohibido**: Fondos claros, degradados, texturas, glassmorphism, transparencias, sombras exageradas, iconos decorativos.
+
+### 11.2 Tipografía Editorial
+| Elemento | Fuente | Estilo |
+|----------|--------|--------|
+| Titulares principales (H1) | Montserrat | 800 weight, uppercase, letter-spacing -0.02em |
+| Subtítulos (H2/H3) | Montserrat | 700/600 weight |
+| Texto corrido | Inter | 400/500 weight, line-height 1.7-1.8 |
+| Código / Datos técnicos | JetBrains Mono | 400/500/600 weight |
+| Métricas / Etiquetas | JetBrains Mono | 600/700 weight |
+
+### 11.3 Principios de Redacción Didáctica (OBLIGATORIO)
+
+| Principio | Regla |
+|-----------|-------|
+| **Cero muros de texto** | Máx. 2-3 líneas por párrafo. Sintetiza al grano. |
+| **Titulares editoriales** | Comunican la idea clave (no "Introducción a...", usa conceptos directos). |
+| **Prioridad visual** | Sustituye texto largo por: diagramas Mermaid, tablas comparativas, secuencias paso a paso, listas con **negrita** inicial, bloques de resumen (`> REGLA CLAVE`). |
+| **Diagramas Mermaid** | Obligatorios para flujos, causa-efecto, secuencias. Tema dark (`#151B26`, nodos `#FFFFFF`/`#E06E47`). |
+| **Tablas compactas** | Comparativas (Alcista vs Bajista), resúmenes de parámetros, checklists. |
+| **Secuencias paso a paso** | Formato `1 → 2 → 3` con `<div class="step-seq">`. |
+| **Bloques clave** | `<div class="key-rule">` para reglas operativas en 1-2 frases. |
+| **Tags visuales** | `<span class="tag-bid">BID</span>`, `<span class="tag-ask">ASK</span>`, `<span class="tag-absorption">ABSORCIÓN</span>`. |
+
+### 11.4 Estructura de Nota Tipo (Template)
+
+```markdown
+---
+fecha: YYYY-MM-DD
+activo: NQ
+tipo: concepto|setup|bias|trade_mentor|backtest|real
+setup: "Nombre Setup"
+bias_dia: BULLISH|BEARISH|NEUTRAL|RANGE
+resultado_r: "+2.5R" o "N/A"
+autor: "Mentor|Alumno|DSTRADE"
+tags: ["tag1", "tag2"]
+---
+
+# Título Directo (Concepto Clave)
+
+> **Resumen en 1 frase** — La idea central en negrita.
+
+## Sección Visual (Mermaid / Tabla / Step-seq)
+
+```mermaid
+graph LR
+    A[Concepto] --> B[Resultado]
+```
+
+| Columna A | Columna B |
+|-----------|-----------|
+| Dato | Dato |
+
+<div class="step-seq">
+<div class="step-item"><div class="step-num">1</div><div class="step-txt"><strong>Acción</strong> — Descripción breve.</div></div>
+</div>
+
+> **REGLA CLAVE** — Resumen operativo en 1-2 frases.
+
+---
+
+## Enlaces Relacionados
+- [[Nota_Relacionada]] — Descripción breve
+```
+
+---
+
+## 12. REGLA DE EFICIENCIA DE TOKENS (CAVEMAN + PONYTAIL SIEMPRE ACTIVOS)
+
+Aplica de forma **permanente y automática** el comportamiento de las skills `caveman` y `ponytail` en **cada interacción**:
+
+1. **Cero relleno conversacional (Caveman):** Prohibido saludar, narrar paso a paso qué archivos vas a abrir o repetir al final lo que acabas de hacer. Responde **ultra-conciso** y al grano usando frases cortas, listas densas y símbolos (`→`, `+`, `-`).
+
+2. **Mínimo código y cero sobreingeniería (Ponytail):** Reutiliza lo que ya existe y aplica el **cambio mínimo necesario** sin crear funciones, wrappers ni archivos extra innecesarios.
+
+3. **Excepción de claridad:** Mantén **siempre intactos** las rutas, los comandos exactos, los datos técnicos de Order Flow y las explicaciones completas **cuando el usuario pida explícitamente** una auditoría o explicación detallada.
+
+---
+
+## 13. REGLA DE REGISTRO SILENCIOSO Y OBJETIVO (v7.0)
+
+**Registro silencioso y objetivo:** Cuando el usuario suba una o varias operaciones a `_raw_json/`, NO hagas diagnósticos, sermones ni lecciones sobre sus errores. Limítate a:
+1. Optimizar capturas en `99_ASSETS/backtest/` o `99_ASSETS/real/` y borrar los originales de `_raw_json/`.
+2. Redactar bien estructurado lo que el usuario explicó (Contexto, Zona, Confirmación, gestión) sin inventar ni juzgar.
+3. Calcular automáticamente los datos objetivos a partir de los datos dados (Activo MNQ/NQ/MES/ES, Contratos, Puntos de SL, Riesgo $, Resultado en R y PnL neto en $).
+4. Responder en 3-4 líneas confirmando el registro y los números objetivos.
+
+**Análisis profundo bajo demanda:** La auditoría cruzada comparando operaciones contra `01_WIKI/`, `02_BIAS_MENTOR/` y `03_TRADES_MENTOR/` se ejecuta ÚNICAMENTE cuando el usuario lo pida explícitamente (ej. "analiza mis 50 operaciones").
+
+---
+
+## 14. REGLAS DE PROCESAMIENTO DE PAQUETES TELEGRAM (v7.1)
+
+### 14.1 Agrupación por Prefijo y Audios
+En `_raw_json/`, agrupa siempre los archivos que compartan el mismo prefijo `YYYYMMDD_HHMMSS_`. Si hay un archivo de audio (`.ogg` / `.mp3`), transcríbelo primero automáticamente con Python (`faster_whisper` o `whisper`) para extraer la explicación del trade antes de redactar la ficha.
+
+### 14.2 Registro Objetivo y Sin Diagnósticos
+Al registrar operaciones desde `_raw_json/`, **prohibido hacer diagnósticos, críticas o lecciones sobre errores**. Limítate a:
+1. Optimizar las capturas a `.webp` en `99_ASSETS/backtest/` o `99_ASSETS/real/` y borrar todos los archivos originales (imágenes, `.txt` y `.ogg`) de `_raw_json/`.
+2. Redactar de forma limpia y estructurada lo que el usuario explicó (Contexto, Zona, Confirmación, gestión) sin inventar ni juzgar.
+3. Calcular automáticamente las métricas objetivas (Activo MNQ/NQ/MES/ES, Contratos, Puntos SL, Riesgo $, Resultado en R y PnL neto en $).
+4. Responder en 3-4 líneas confirmando el registro y los números objetivos.
+
+### 14.3 Análisis Profundo Solo Bajo Orden
+La auditoría cruzada comparando operaciones contra `01_WIKI/`, `02_BIAS_MENTOR/` y `03_TRADES_MENTOR/` se ejecuta **ÚNICAMENTE** cuando el usuario lo pida explícitamente (ej. al juntar 40-50 o 100 operaciones).
+
+---
+
+## 15. REGLAS ESTRICTAS DE CLASIFICACIÓN, NOMBRES LIMPIOS Y SESIÓN (v7.2)
+
+### 15.1 Clasificación Real vs. Backtest (Cero asumir por defecto)
+Lee con atención el texto o audio. Si aparece **"real", "cuenta real", "prop", "evaluación", "fondeada"** o **"hoy"** sin mencionar backtest, va a `05_JOURNAL_REAL/YYYY-MM/`. Solo va a `04_JOURNAL_BACKTEST/YYYY-MM/` cuando diga explícitamente **"backtest"** o **"backtesting"**.
+
+### 15.2 Nombres Limpios y Legibles por Día y Sesión
+**Prohibido** nombrar los archivos del journal con el prefijo crudo del bot (`20261125_1517...`). Usa siempre la **fecha real de la sesión operada** con este formato limpio:
+`YYYY-MM-DD_T{Nº}_Sesión_{Setup}_{Resultado}.md`
+
+Ejemplo para un solo trade o varios el mismo día:
+- `2026-09-03_T1_NY_VWAP-VAH_+2.5R.md`
+- `2026-09-03_T2_Londres_Absorcion_-1R.md`
+
+De este modo, en el menú lateral dentro de `2026-09` aparecen ordenados cronológicamente por **Día 1, Día 2, Día 3...** y si hay varios trades en un mismo día salen numerados `T1`, `T2`, `T3` con su sesión (`Londres`, `NY`, `Asia`).
+
+### 15.3 Frontmatter Completo Obligatorio
+Incluye siempre en el YAML superior: `fecha`, `hora`, `sesion` (`Londres` | `NY` | `Asia`), `tipo` (`Real` | `Backtest`), `activo`, `contratos`, `puntos_sl`, `riesgo_usd`, `resultado_r_num`, `pnl_usd`.
+
+### 15.4 Imágenes Obligatorias Dentro de Cada Ficha
+Todas las capturas optimizadas en `99_ASSETS/backtest/` o `99_ASSETS/real/` DEBEN quedar incrustadas al final de su ficha `.md` en una sección `## Capturas` (`![Captura 1](../../99_ASSETS/...)`). Revisa las fichas existentes y añade las que falten.
+
+---
+ 
+## 16. HERRAMIENTA DE VISIÓN — ANÁLISIS DE GRÁFICOS BAJO DEMANDA (v7.3)
+
+### 16.1 Script: `_scripts/vision_chart.py`
+- Analiza capturas `.webp` de trades usando **Gemini 2.5 Flash** (API gratuita Google AI Studio).
+- Lee `GEMINI_API_KEY` desde `.env` o variable de entorno.
+- Genera lectura técnica objetiva de **Order Flow**: tipo de gráfico, niveles VAH/VAL/POC/VWAP, entrada/salida si están marcadas, desequilibrios/absorción en delta, dirección posterior del precio.
+- **NUNCA inventa** lo que no se ve en la imagen.
+
+### 16.2 PROHIBICIÓN ABSOLUTA DE EJECUCIÓN AUTOMÁTICA
+- **NO ejecutar `vision_chart.py` al procesar paquetes de `_raw_json/`** (registro normal = silencioso, sin llamadas de visión).
+- **NO ejecutar en auditorías cruzadas automáticas** ni en ningún workflow interno disparado por lenguaje natural.
+- **SOLO ejecutar BAJO DEMANDA EXPLÍCITA DEL USUARIO** cuando diga literalmente:
+  - "analiza las fotos de este trade"
+  - "mira las capturas de estos trades"
+  - "ejecuta vision_chart en estas imágenes"
+  - "lee el gráfico de esta captura"
+
+### 16.3 Uso Correcto (Bajo Demanda)
+Cuando el usuario lo pida explícitamente:
+1. Ejecutar: `python _scripts/vision_chart.py <ruta1.webp> [ruta2.webp ...]`
+2. Añadir el resultado completo en la sección `## Lectura Visual del Gráfico` de la(s) ficha(s) correspondiente(s).
+3. Si hay varias imágenes del mismo trade, analizarlas juntas en una sola llamada.
+
+### 16.4 Dependencias
+- `pip install google-generativeai python-dotenv`
+- Archivo `.env` en raíz del proyecto con `GEMINI_API_KEY=tu_key_aquí`
+
+---
+
+## 17. PIPELINE DE DESPLIEGUE VERCEL (v7.4)
+
+### 17.1 Puerto Local Actualizado
+El servidor local ahora escucha en **puerto 8766** (cambio de 8765 a 8766 por `build_web.py`).
+- URL local: `http://127.0.0.1:8766` o `http://[IP_LOCAL]:8766`
+
+### 17.2 Post-requisitos Obligatorios (v7.4)
+**Después de cualquier operación que modifique el journal** (procesar `_raw_json/` o tras ejecutar `vision_chart.py`), el agente debe:
+
+1. **Ejecutar `build_web.py`** para regenerar `manifest.json`:
+   ```bash
+   python _scripts/build_web.py
+   ```
+
+2. **Commit y Push automático a GitHub** (si remoto `origin` configurado):
+   ```bash
+   git add .
+   git commit -m "journal: actualizacion automatica"
+   git push origin main:vercel
+   # o git push origin main según rama configurada
+   ```
+   - Vercel despliega automáticamente al recibir el push
+
+### 17.3 .gitignore Blindado (v7.4)
+Ver `.gitignore` actualizado. **CRÍTICO:**
+- `.env` nunca debe subirse (contiene API keys)
+- `_raw_json/` nunca debe subirse
+- `*.vbs` y scripts de inicio de Windows local
+
+---
+
+**FIN DE REGLAS v7.4 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.4**

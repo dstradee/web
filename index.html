@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSTRADE — Wiki &amp; Trading Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0F141D;
+      --bg-card: #151B26;
+      --bg-hover: #1B2332;
+      --border: #222B3A;
+      --fg: #F1F5F9;
+      --fg-muted: #8B97AB;
+      --blue: #2D8CFF;
+      --blue-dim: rgba(45, 140, 255, 0.14);
+      --red: #EF4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --green: #22C55E;
+      --green-dim: rgba(34, 197, 94, 0.14);
+      --amber: #F59E0B;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      line-height: 1.6;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 310px;
+      min-width: 310px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sidebar-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--fg);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-title span {
+      color: var(--blue);
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px 9px 34px;
+      color: var(--fg);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      stroke: var(--fg-muted);
+      pointer-events: none;
+    }
+
+    .nav-tree {
+      flex: 1;
+      padding: 10px 8px;
+      overflow-y: auto;
+    }
+
+    .nav-folder { margin-bottom: 2px; }
+
+    .folder-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      color: var(--fg-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .folder-toggle:hover {
+      background: var(--bg-hover);
+      color: var(--fg);
+    }
+
+    .folder-toggle svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .folder-toggle[aria-expanded="true"] svg {
+      transform: rotate(90deg);
+    }
+
+    .folder-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--fg-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .folder-content {
+      display: none;
+      padding-left: 12px;
+    }
+
+    .folder-content.open {
+      display: block;
+    }
+
+    .nav-file {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px 6px 14px;
+      color: var(--fg-muted);
+      font-size: 12px;
+      text-decoration: none;
+      border-radius: 5px;
+      margin: 1px 2px;
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-file:hover {
+      color: var(--fg);
+      background: var(--bg-hover);
+    }
+
+    .nav-file.active {
+      color: var(--blue);
+      background: var(--blue-dim);
+      font-weight: 600;
+    }
+
+    .nav-file-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .nav-pill.win { background: var(--blue-dim); color: var(--blue); }
+    .nav-pill.loss { background: var(--red-dim); color: var(--red); }
+    .nav-pill.be { background: var(--bg); color: var(--fg-muted); border: 1px solid var(--border); }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      margin-left: 310px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--fg-muted);
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb a {
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover { color: var(--blue); }
+    .breadcrumb .sep { color: var(--border); }
+    .breadcrumb .current { color: var(--blue); font-weight: 600; }
+
+    .content {
+      flex: 1;
+      padding: 28px 36px;
+      max-width: 1220px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .content-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      text-align: center;
+      color: var(--fg-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 32px;
+    }
+
+    /* Frontmatter */
+    .frontmatter {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+    }
+
+    .frontmatter-item .key { color: var(--blue); font-weight: 600; }
+    .frontmatter-item .value { color: var(--fg); }
+
+    /* Markdown Rendering */
+    .markdown-body {
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .markdown-body h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      margin: 24px 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--fg);
+      letter-spacing: -0.02em;
+    }
+
+    .markdown-body h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin: 24px 0 10px;
+      color: var(--fg);
+    }
+
+    .markdown-body h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 20px 0 8px;
+      color: var(--fg-muted);
+    }
+
+    .markdown-body p { margin: 12px 0; color: var(--fg); }
+
+    .markdown-body a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .markdown-body a:hover { text-decoration: underline; }
+    .markdown-body a.internal-link { border-bottom: 1px dashed var(--blue); }
+
+    .markdown-body code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+      background: var(--bg-card);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--blue);
+      border: 1px solid var(--border);
+    }
+
+    .markdown-body pre {
+      background: #0B0F17;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+
+    .markdown-body pre code {
+      background: transparent;
+      padding: 0;
+      border: none;
+      color: var(--fg);
+      font-size: 13px;
+    }
+
+    .markdown-body blockquote {
+      border-left: 3px solid var(--blue);
+      padding: 8px 16px;
+      margin: 16px 0;
+      background: var(--bg-card);
+      border-radius: 0 6px 6px 0;
+      color: var(--fg-muted);
+    }
+
+    .markdown-body ul, .markdown-body ol {
+      margin: 10px 0;
+      padding-left: 24px;
+    }
+
+    .markdown-body li { margin: 5px 0; }
+    .markdown-body li::marker { color: var(--blue); }
+
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 13px;
+      background: var(--bg-card);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .markdown-body th, .markdown-body td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .markdown-body th {
+      background: var(--bg);
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .markdown-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    .markdown-body img {
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin: 10px 0;
+      cursor: zoom-in;
+      display: block;
+      background: #0B0F17;
+    }
+
+    .markdown-body img:hover {
+      border-color: var(--blue);
+    }
+
+    /* Roadmap */
+    .roadmap-progress {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+
+    .phase-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phase-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+    }
+
+    .phase-progress {
+      flex: 1;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .phase-progress-bar {
+      height: 100%;
+      background: var(--blue);
+    }
+
+    .phase-stats {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .roadmap-task {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .roadmap-task:last-child { border-bottom: none; }
+    .roadmap-task.completed { color: var(--fg-muted); text-decoration: line-through; }
+
+    /* ===== DASHBOARD ===== */
+    .dash-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .dash-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .dash-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .dash-subtitle {
+      font-size: 13px;
+      color: var(--fg-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .dash-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .dash-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 16px;
+    }
+
+    .dash-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dash-card-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--fg-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--fg-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--fg);
+    }
+
+    .kpi-val.blue { color: var(--blue); }
+    .kpi-val.red { color: var(--red); }
+
+    .bicolor-bar {
+      height: 6px;
+      background: var(--red);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bicolor-bar-fill {
+      height: 100%;
+      background: var(--blue);
+    }
+
+    .perf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .perf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    .perf-row .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+    }
+
+    /* Calendar */
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cal-nav-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+
+    .cal-nav-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+    .cal-month-label {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: capitalize;
+    }
+
+    .cal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cal-badge {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--fg-muted);
+    }
+
+    .cal-badge strong { color: var(--fg); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+    }
+
+    .cal-head {
+      text-align: center;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--fg-muted);
+      padding: 4px 0;
+      font-weight: 600;
+    }
+
+    .cal-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      min-height: 58px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .cal-cell.traded { cursor: pointer; }
+    .cal-cell.traded:hover { border-color: var(--blue); }
+    .cal-cell.pos { border-color: var(--blue); background: var(--blue-dim); }
+    .cal-cell.neg { border-color: var(--red); background: var(--red-dim); }
+    .cal-cell.selected { outline: 2px solid var(--fg); }
+
+    .cal-cell.week-total {
+      background: #111722;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .cal-day-num { color: var(--fg-muted); font-size: 10px; }
+    .cal-day-pnl { font-weight: 700; font-size: 11px; }
+    .cal-day-r { font-size: 10px; color: var(--fg-muted); }
+
+    /* Trade Table */
+    .trade-table-wrap {
+      overflow-x: auto;
+    }
+
+    .trade-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .trade-table th, .trade-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .trade-table th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      background: var(--bg);
+    }
+
+    .trade-table tbody tr {
+      cursor: pointer;
+    }
+
+    .trade-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .badge-res {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-res.win { background: var(--blue-dim); color: var(--blue); }
+    .badge-res.loss { background: var(--red-dim); color: var(--red); }
+    .badge-res.be { background: var(--bg); color: var(--fg-muted); border: 1px solid var(--border); }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .btn-clear-filter {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--blue);
+      border-radius: 5px;
+      padding: 3px 9px;
+      cursor: pointer;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 11, 16, 0.96);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-toolbar {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 10001;
+    }
+
+    .lb-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .lb-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+    .lightbox-stage {
+      max-width: 92vw;
+      max-height: 84vh;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 82vh;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease;
+      transform-origin: center center;
+    }
+
+    .lightbox-img.zoomed {
+      max-width: none;
+      max-height: none;
+      transform: scale(1.65);
+      cursor: zoom-out;
+    }
+
+    .lightbox-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10001;
+    }
+
+    .lightbox-arrow:hover { border-color: var(--blue); color: var(--blue); }
+    .lightbox-arrow.prev { left: 18px; }
+    .lightbox-arrow.next { right: 18px; }
+
+    .lightbox-caption {
+      margin-top: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    /* Mobile */
+    .mobile-toggle {
+      display: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1100px) {
+      .dash-row-3 { grid-template-columns: 1fr; }
+      .dash-row-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .mobile-toggle { display: inline-flex; }
+      .content { padding: 20px 16px; }
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="sidebar-title">DS<span>TRADE</span></div>
+      </div>
+      <div class="search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Buscar notas o trades..." aria-label="Buscar">
+      </div>
+    </div>
+    <nav class="nav-tree" id="navTree"></nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <nav class="breadcrumb" id="breadcrumb">
+        <a href="#" data-path="00_HOME.md">Inicio</a>
+      </nav>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Menú">☰</button>
+    </header>
+    <div class="content" id="content">
+      <div class="content-empty">Cargando DSTRADE...</div>
+    </div>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-toolbar">
+      <button class="lb-btn" id="lbZoomBtn">Zoom</button>
+      <button class="lb-btn" id="lbCloseBtn">Cerrar (ESC)</button>
+    </div>
+    <button class="lightbox-arrow prev" id="lbPrevBtn" aria-label="Anterior">&#8592;</button>
+    <div class="lightbox-stage">
+      <img class="lightbox-img" id="lbImg" src="" alt="">
+    </div>
+    <button class="lightbox-arrow next" id="lbNextBtn" aria-label="Siguiente">&#8594;</button>
+    <div class="lightbox-caption" id="lbCaption"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var fileTree = { children: [] };
+      var allFilesIndex = [];
+      var currentFile = null;
+      var searchQuery = '';
+      var isStaticMode = false;
+      var staticTrades = [];
+
+      // Lightbox state
+      var lbImages = [];
+      var lbIndex = 0;
+      var lbZoomed = false;
+
+      // Dashboard state
+      var dashState = {
+        trades: [],
+        sectionDir: '',
+        title: '',
+        calYear: 2026,
+        calMonth: 10,
+        selectedDay: null
+      };
+
+      var navTree = document.getElementById('navTree');
+      var content = document.getElementById('content');
+      var searchInput = document.getElementById('searchInput');
+      var breadcrumb = document.getElementById('breadcrumb');
+      var sidebar = document.getElementById('sidebar');
+      var mobileToggle = document.getElementById('mobileToggle');
+
+      var lightbox = document.getElementById('lightbox');
+      var lbImg = document.getElementById('lbImg');
+      var lbCaption = document.getElementById('lbCaption');
+      var lbZoomBtn = document.getElementById('lbZoomBtn');
+      var lbCloseBtn = document.getElementById('lbCloseBtn');
+      var lbPrevBtn = document.getElementById('lbPrevBtn');
+      var lbNextBtn = document.getElementById('lbNextBtn');
+
+      function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text == null ? '' : String(text);
+        return div.innerHTML;
+      }
+
+      function normalizePath(p) {
+        return String(p || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      }
+
+      function normalizeAssetUrl(src) {
+        var clean = String(src || '').trim().replace(/\\/g, '/');
+        var idx = clean.indexOf('99_ASSETS/');
+        if (idx !== -1) {
+          return './' + clean.slice(idx);
+        }
+        if (clean.startsWith('http://') || clean.startsWith('https://')) {
+          return clean;
+        }
+        if (clean.startsWith('/')) {
+          return '.' + clean;
+        }
+        return './' + clean.replace(/^(\.\.\/)+/, '');
+      }
+
+      function formatSidebarTrade(fileName, filePath) {
+        var isJournal = filePath.indexOf('04_JOURNAL_BACKTEST/') === 0 || filePath.indexOf('05_JOURNAL_REAL/') === 0;
+        if (!isJournal) return { label: fileName, pill: null };
+        if (fileName.indexOf('00_RESUMEN') === 0 || fileName.indexOf('Template_') === 0) {
+          return { label: fileName.replace('.md', ''), pill: null };
+        }
+        var m = fileName.match(/^(\d{4})-(\d{2})-(\d{2})_(?:(T\d+)_)?(?:(NY|Londres|Asia)_)?.*?(WIN|LOSS|BE)\.md$/i);
+        if (m) {
+          var day = m[3];
+          var turn = m[4] || 'T1';
+          var sess = m[5] || 'NY';
+          var res = m[6].toUpperCase();
+          return {
+            label: 'Día ' + day + ' · ' + turn + ' · ' + sess,
+            pill: res
+          };
+        }
+        return { label: fileName.replace('.md', ''), pill: null };
+      }
+
+      function flattenTree(node) {
+        if (!node) return;
+        if (node.type === 'file') {
+          allFilesIndex.push(normalizePath(node.path));
+        } else if (node.children) {
+          for (var i = 0; i < node.children.length; i++) {
+            flattenTree(node.children[i]);
+          }
+        }
+      }
+
+      function countFiles(node) {
+        if (node.type === 'file') return 1;
+        if (!node.children) return 0;
+        var sum = 0;
+        for (var i = 0; i < node.children.length; i++) {
+          sum += countFiles(node.children[i]);
+        }
+        return sum;
+      }
+
+      async function loadFileTree() {
+        isStaticMode = false;
+        staticTrades = [];
+        try {
+          var res = await fetch('/api/tree');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var ctype = res.headers.get('content-type') || '';
+          if (ctype.indexOf('application/json') === -1) throw new Error('Not JSON');
+          fileTree = await res.json();
+          if (!fileTree || !Array.isArray(fileTree.children)) throw new Error('Invalid tree');
+        } catch (e) {
+          try {
+            var mRes = await fetch('./manifest.json');
+            if (!mRes.ok) throw new Error('HTTP ' + mRes.status);
+            var manifest = await mRes.json();
+            isStaticMode = true;
+            fileTree = manifest.tree || { name: 'DSTRADE', type: 'folder', path: '', children: [] };
+            staticTrades = Array.isArray(manifest.trades) ? manifest.trades : [];
+          } catch (mErr) {
+            fileTree = { name: 'DSTRADE', type: 'folder', path: '', children: [] };
+          }
+        }
+        allFilesIndex = [];
+        flattenTree(fileTree);
+      }
+
+      function renderFileItem(file) {
+        var normPath = normalizePath(file.path);
+        var info = formatSidebarTrade(file.name, normPath);
+        var a = document.createElement('a');
+        a.className = 'nav-file';
+        a.href = '#' + encodeURIComponent(normPath);
+        a.dataset.path = normPath;
+
+        var span = document.createElement('span');
+        span.className = 'nav-file-label';
+        span.textContent = info.label;
+        a.appendChild(span);
+
+        if (info.pill) {
+          var pill = document.createElement('span');
+          pill.className = 'nav-pill ' + info.pill.toLowerCase();
+          pill.textContent = info.pill;
+          a.appendChild(pill);
+        }
+
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          loadFile(normPath);
+          sidebar.classList.remove('open');
+        });
+        return a;
+      }
+
+      function renderFolder(folder) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'nav-folder';
+        var folderPath = normalizePath(folder.path);
+        wrapper.dataset.path = folderPath;
+
+        var toggle = document.createElement('button');
+        toggle.className = 'folder-toggle';
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
+          '<span>' + escapeHtml(folder.name) + '</span>' +
+          '<span class="folder-badge">' + countFiles(folder) + '</span>';
+
+        var box = document.createElement('div');
+        box.className = 'folder-content';
+
+        if (folder.children && folder.children.length > 0) {
+          for (var i = 0; i < folder.children.length; i++) {
+            var child = folder.children[i];
+            if (child.type === 'folder') {
+              box.appendChild(renderFolder(child));
+            } else {
+              box.appendChild(renderFileItem(child));
+            }
+          }
+        }
+
+        toggle.addEventListener('click', function () {
+          var exp = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', String(!exp));
+          box.classList.toggle('open', !exp);
+        });
+
+        wrapper.appendChild(toggle);
+        wrapper.appendChild(box);
+        return wrapper;
+      }
+
+      function renderNavTree() {
+        navTree.innerHTML = '';
+        if (fileTree.children) {
+          for (var i = 0; i < fileTree.children.length; i++) {
+            var child = fileTree.children[i];
+            if (child.type === 'folder') {
+              navTree.appendChild(renderFolder(child));
+            } else {
+              navTree.appendChild(renderFileItem(child));
+            }
+          }
+        }
+        applySearchFilter();
+      }
+
+      function applySearchFilter() {
+        var q = searchQuery.toLowerCase().trim();
+        var files = navTree.querySelectorAll('.nav-file');
+        for (var i = 0; i < files.length; i++) {
+          var el = files[i];
+          var txt = (el.textContent + ' ' + (el.dataset.path || '')).toLowerCase();
+          el.style.display = (!q || txt.indexOf(q) !== -1) ? '' : 'none';
+        }
+        var folders = navTree.querySelectorAll('.nav-folder');
+        for (var j = 0; j < folders.length; j++) {
+          var f = folders[j];
+          if (!q) {
+            f.style.display = '';
+          } else {
+            var visibleInside = false;
+            var inside = f.querySelectorAll('.nav-file');
+            for (var k = 0; k < inside.length; k++) {
+              if (inside[k].style.display !== 'none') {
+                visibleInside = true;
+                break;
+              }
+            }
+            f.style.display = visibleInside ? '' : 'none';
+            if (visibleInside) {
+              var fc = f.querySelector('.folder-content');
+              var ft = f.querySelector('.folder-toggle');
+              if (fc) fc.classList.add('open');
+              if (ft) ft.setAttribute('aria-expanded', 'true');
+            }
+          }
+        }
+      }
+
+      function updateActiveNav(path) {
+        var files = document.querySelectorAll('.nav-file');
+        for (var i = 0; i < files.length; i++) {
+          var isMatch = files[i].dataset.path === path;
+          files[i].classList.toggle('active', isMatch);
+          if (isMatch) {
+            var parent = files[i].parentElement;
+            while (parent && parent !== navTree) {
+              if (parent.classList.contains('folder-content')) {
+                parent.classList.add('open');
+                var prevBtn = parent.previousElementSibling;
+                if (prevBtn && prevBtn.classList.contains('folder-toggle')) {
+                  prevBtn.setAttribute('aria-expanded', 'true');
+                }
+              }
+              parent = parent.parentElement;
+            }
+          }
+        }
+      }
+
+      function updateBreadcrumb(path) {
+        var parts = normalizePath(path).split('/').filter(Boolean);
+        var html = '<a href="#00_HOME.md" data-path="00_HOME.md">Inicio</a>';
+        for (var i = 0; i < parts.length; i++) {
+          html += '<span class="sep">/</span>';
+          if (i === parts.length - 1) {
+            html += '<span class="current">' + escapeHtml(parts[i]) + '</span>';
+          } else {
+            html += '<span>' + escapeHtml(parts[i]) + '</span>';
+          }
+        }
+        breadcrumb.innerHTML = html;
+        var homeLink = breadcrumb.querySelector('a');
+        if (homeLink) {
+          homeLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            loadFile('00_HOME.md');
+          });
+        }
+      }
+
+      function resolveWikiLink(link) {
+        var clean = String(link || '').trim().replace(/\\/g, '/');
+        var withMd = clean.endsWith('.md') || clean.startsWith('.') ? clean : clean + '.md';
+        if (allFilesIndex.indexOf(withMd) !== -1) return withMd;
+        var base = withMd.split('/').pop().toLowerCase();
+        for (var i = 0; i < allFilesIndex.length; i++) {
+          if (allFilesIndex[i].split('/').pop().toLowerCase() === base) {
+            return allFilesIndex[i];
+          }
+        }
+        return withMd;
+      }
+
+      function processInline(text) {
+        var s = escapeHtml(text);
+        // Images first: ![alt](src)
+        s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function (_m, alt, src) {
+          var url = normalizeAssetUrl(src);
+          return '<img src="' + escapeHtml(url) + '" alt="' + alt + '" loading="lazy">';
+        });
+        // Wiki links [[target|label]]
+        s = s.replace(/\[\[([^\]]+)\]\]/g, function (_m, inner) {
+          var parts = inner.split('|');
+          var target = parts[0].trim();
+          var label = (parts[1] || parts[0]).trim();
+          var resolved = resolveWikiLink(target);
+          return '<a href="#' + encodeURIComponent(resolved) + '" class="internal-link" data-target="' + escapeHtml(resolved) + '">' + label + '</a>';
+        });
+        // Markdown links [text](url)
+        s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_m, txt, url) {
+          return '<a href="' + url + '" target="_blank" rel="noopener">' + txt + '</a>';
+        });
+        // Inline code
+        s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+        // Bold & italic
+        s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        return s;
+      }
+
+      function renderMarkdown(md) {
+        var body = String(md || '').replace(/\r\n/g, '\n');
+        var fmMatch = body.match(/^---\n([\s\S]*?)\n---\n?/);
+        if (fmMatch) {
+          body = body.slice(fmMatch[0].length);
+        }
+
+        // Extract code blocks first
+        var codeBlocks = [];
+        body = body.replace(/```(\w*)\n([\s\S]*?)```/g, function (_m, lang, code) {
+          var idx = codeBlocks.length;
+          codeBlocks.push('<pre><code class="language-' + escapeHtml(lang) + '">' + escapeHtml(code.trim()) + '</code></pre>');
+          return '@@CODEBLOCK_' + idx + '@@';
+        });
+
+        var lines = body.split('\n');
+        var out = [];
+        var inList = false;
+        var i = 0;
+
+        while (i < lines.length) {
+          var line = lines[i];
+          var trimmed = line.trim();
+
+          if (trimmed.indexOf('@@CODEBLOCK_') === 0) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            var cbIdx = parseInt(trimmed.replace('@@CODEBLOCK_', '').replace('@@', ''), 10);
+            out.push(codeBlocks[cbIdx] || '');
+            i++;
+            continue;
+          }
+
+          if (!trimmed) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            i++;
+            continue;
+          }
+
+          // Table detection
+          if (trimmed.indexOf('|') === 0 && i + 1 < lines.length && /^\|[\s\-:|]+\|/.test(lines[i + 1].trim())) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            var headers = trimmed.split('|').slice(1, -1).map(function (c) { return c.trim(); });
+            var thHtml = headers.map(function (h) { return '<th>' + processInline(h) + '</th>'; }).join('');
+            i += 2;
+            var rowsHtml = '';
+            while (i < lines.length && lines[i].trim().indexOf('|') === 0) {
+              var cells = lines[i].trim().split('|').slice(1, -1).map(function (c) { return c.trim(); });
+              rowsHtml += '<tr>' + cells.map(function (c) { return '<td>' + processInline(c) + '</td>'; }).join('') + '</tr>';
+              i++;
+            }
+            out.push('<table><thead><tr>' + thHtml + '</tr></thead><tbody>' + rowsHtml + '</tbody></table>');
+            continue;
+          }
+
+          if (trimmed === '---' || trimmed === '***') {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push('<hr>');
+            i++;
+            continue;
+          }
+
+          if (trimmed.indexOf('### ') === 0) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push('<h3>' + processInline(trimmed.slice(4)) + '</h3>');
+            i++;
+            continue;
+          }
+          if (trimmed.indexOf('## ') === 0) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push('<h2>' + processInline(trimmed.slice(3)) + '</h2>');
+            i++;
+            continue;
+          }
+          if (trimmed.indexOf('# ') === 0) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push('<h1>' + processInline(trimmed.slice(2)) + '</h1>');
+            i++;
+            continue;
+          }
+          if (trimmed.indexOf('> ') === 0) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push('<blockquote>' + processInline(trimmed.slice(2)) + '</blockquote>');
+            i++;
+            continue;
+          }
+          if (/^- \[([ xX])\] /.test(trimmed)) {
+            if (!inList) { out.push('<ul>'); inList = true; }
+            var chk = trimmed.charAt(3).toLowerCase() === 'x';
+            out.push('<li style="list-style:none;"><input type="checkbox" ' + (chk ? 'checked' : '') + ' disabled style="margin-right:8px;">' + processInline(trimmed.slice(6)) + '</li>');
+            i++;
+            continue;
+          }
+          if (trimmed.indexOf('- ') === 0 || /^\d+\.\s/.test(trimmed)) {
+            if (!inList) { out.push('<ul>'); inList = true; }
+            var itemTxt = trimmed.indexOf('- ') === 0 ? trimmed.slice(2) : trimmed.replace(/^\d+\.\s/, '');
+            out.push('<li>' + processInline(itemTxt) + '</li>');
+            i++;
+            continue;
+          }
+
+          if (inList) { out.push('</ul>'); inList = false; }
+          out.push('<p>' + processInline(trimmed) + '</p>');
+          i++;
+        }
+
+        if (inList) out.push('</ul>');
+        return out.join('\n');
+      }
+
+      function renderRoadmapMarkdown(md) {
+        var lines = String(md || '').split('\n');
+        var html = '';
+        var currentPhase = null;
+        var tasks = [];
+        var doneCount = 0;
+
+        function flush() {
+          if (!currentPhase) return;
+          var total = tasks.length;
+          var pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+          html += '<div class="roadmap-progress">' +
+            '<div class="phase-header">' +
+            '<span class="phase-title">' + escapeHtml(currentPhase) + '</span>' +
+            '<div class="phase-progress"><div class="phase-progress-bar" style="width:' + pct + '%"></div></div>' +
+            '<span class="phase-stats">' + doneCount + '/' + total + '</span>' +
+            '</div>' + tasks.join('') + '</div>';
+          currentPhase = null;
+          tasks = [];
+          doneCount = 0;
+        }
+
+        for (var i = 0; i < lines.length; i++) {
+          var t = lines[i].trim();
+          if (t.indexOf('## ') === 0) {
+            flush();
+            currentPhase = t.slice(3);
+          } else {
+            var m = t.match(/^- \[([ xX])\] (.+)$/);
+            if (m && currentPhase) {
+              var isDone = m[1].toLowerCase() === 'x';
+              if (isDone) doneCount++;
+              tasks.push('<div class="roadmap-task ' + (isDone ? 'completed' : '') + '">' +
+                '<input type="checkbox" ' + (isDone ? 'checked' : '') + ' disabled>' +
+                '<span>' + processInline(m[2]) + '</span></div>');
+            }
+          }
+        }
+        flush();
+        return html || renderMarkdown(md);
+      }
+
+      function renderStandardNote(md, frontmatter, path) {
+        var html = '';
+        if (frontmatter && Object.keys(frontmatter).length > 0) {
+          html += '<div class="frontmatter">';
+          var keys = Object.keys(frontmatter);
+          for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            if (k === 'imagenes') continue;
+            html += '<div class="frontmatter-item"><span class="key">' + escapeHtml(k) + ':</span> <span class="value">' + escapeHtml(frontmatter[k]) + '</span></div>';
+          }
+          html += '</div>';
+        }
+
+        var isRoadmap = path === '00_ROADMAP.md';
+        var rendered = isRoadmap ? renderRoadmapMarkdown(md) : renderMarkdown(md);
+        html += '<div class="markdown-body">' + rendered + '</div>';
+        content.innerHTML = html;
+
+        // Bind internal wiki links
+        var links = content.querySelectorAll('a.internal-link');
+        for (var j = 0; j < links.length; j++) {
+          links[j].addEventListener('click', function (e) {
+            e.preventDefault();
+            var target = this.dataset.target;
+            if (target) loadFile(target);
+          });
+        }
+
+        // Bind lightbox to all images
+        setupLightboxForContent();
+      }
+
+      // ===== LIGHTBOX =====
+      function setupLightboxForContent() {
+        var imgs = content.querySelectorAll('.markdown-body img');
+        lbImages = [];
+        for (var i = 0; i < imgs.length; i++) {
+          (function (imgEl, idx) {
+            lbImages.push({ src: imgEl.src, alt: imgEl.alt || ('Captura ' + (idx + 1)) });
+            imgEl.addEventListener('click', function () {
+              openLightbox(idx);
+            });
+          })(imgs[i], i);
+        }
+      }
+
+      function openLightbox(idx) {
+        if (!lbImages.length) return;
+        lbIndex = (idx + lbImages.length) % lbImages.length;
+        lbZoomed = false;
+        updateLightboxView();
+        lightbox.classList.add('open');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lbZoomed = false;
+        lbImg.classList.remove('zoomed');
+      }
+
+      function updateLightboxView() {
+        var item = lbImages[lbIndex];
+        lbImg.src = item.src;
+        lbImg.alt = item.alt;
+        lbImg.classList.toggle('zoomed', lbZoomed);
+        lbZoomBtn.textContent = lbZoomed ? 'Ajustar' : 'Zoom';
+        lbCaption.textContent = item.alt + ' (' + (lbIndex + 1) + ' / ' + lbImages.length + ')';
+      }
+
+      // ===== DASHBOARD (RESUMEN BACKTEST / REAL) =====
+      function parseNum(v, fallback) {
+        if (v === undefined || v === null || v === '') return fallback;
+        var n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+        return isNaN(n) ? fallback : n;
+      }
+
+      function getTradeListFromTree(sectionPrefix) {
+        var list = [];
+        for (var i = 0; i < allFilesIndex.length; i++) {
+          var p = allFilesIndex[i];
+          if (p.indexOf(sectionPrefix + '/') === 0 && p.endsWith('.md')) {
+            var name = p.split('/').pop();
+            if (name.indexOf('00_RESUMEN') === 0 || name.indexOf('Template_') === 0) continue;
+            list.push(p);
+          }
+        }
+        return list.sort();
+      }
+
+      async function renderDashboard(path) {
+        var isReal = path.indexOf('00_RESUMEN_REAL.md') !== -1;
+        var sectionPrefix = isReal ? '05_JOURNAL_REAL' : '04_JOURNAL_BACKTEST';
+        dashState.sectionDir = sectionPrefix;
+        dashState.title = isReal ? 'Dashboard Cuenta Real' : 'Dashboard Backtest';
+        dashState.selectedDay = null;
+
+        content.innerHTML = '<div class="content-empty">Cargando métricas de ' + escapeHtml(sectionPrefix) + '...</div>';
+
+        var results = [];
+        if (isStaticMode) {
+          for (var s = 0; s < staticTrades.length; s++) {
+            var st = staticTrades[s];
+            if (st && st.path && st.path.indexOf(sectionPrefix + '/') === 0) {
+              results.push({
+                path: st.path,
+                name: st.name || st.path.split('/').pop(),
+                frontmatter: st.frontmatter || {}
+              });
+            }
+          }
+        } else {
+          var tradePaths = getTradeListFromTree(sectionPrefix);
+          var requests = tradePaths.map(function (tp) {
+            return fetch('/api/file?path=' + encodeURIComponent(tp)).then(function (r) { return r.json(); });
+          });
+          var fetched = await Promise.all(requests);
+          for (var f = 0; f < fetched.length; f++) {
+            if (fetched[f] && !fetched[f].error) {
+              fetched[f].path = tradePaths[f];
+              results.push(fetched[f]);
+            }
+          }
+        }
+
+        var trades = [];
+        for (var i = 0; i < results.length; i++) {
+          var d = results[i];
+          var fm = d.frontmatter || {};
+          var fecha = String(fm.fecha || '').slice(0, 10);
+          var hora = String(fm.hora || '00:00');
+          var sesion = fm.sesion || fm['sesión'] || 'NY';
+          var setup = fm.setup || 'Setup';
+          var resTipo = String(fm.resultado_tipo || 'BE').toUpperCase();
+          var rNum = parseNum(fm.resultado_r_num, 0);
+          var pnl = parseNum(fm.pnl_usd, 0);
+          var sl = parseNum(fm.puntos_sl, 0);
+          var riesgo = parseNum(fm.riesgo_usd, 0);
+          trades.push({
+            path: d.path,
+            name: d.name,
+            fecha: fecha,
+            hora: hora,
+            sesion: sesion,
+            setup: setup,
+            resTipo: resTipo,
+            rNum: rNum,
+            pnl: pnl,
+            sl: sl,
+            riesgo: riesgo
+          });
+        }
+
+        trades.sort(function (a, b) {
+          return (a.fecha + ' ' + a.hora).localeCompare(b.fecha + ' ' + b.hora);
+        });
+        dashState.trades = trades;
+
+        if (trades.length > 0) {
+          var lastDate = trades[trades.length - 1].fecha.split('-');
+          if (lastDate.length === 3) {
+            dashState.calYear = parseInt(lastDate[0], 10);
+            dashState.calMonth = parseInt(lastDate[1], 10) - 1;
+          }
+        }
+
+        drawDashboard();
+      }
+
+      function computeMetrics(trades) {
+        var total = trades.length;
+        var wins = 0, losses = 0, bes = 0;
+        var grossWin = 0, grossLoss = 0, netPnl = 0;
+        var sumR = 0, maxWin = 0, maxLoss = 0;
+        var equity = [0];
+        var peak = 0, maxDD = 0;
+        var curTradeStreak = 0, maxTradeStreak = 0;
+        var dayMap = {};
+        var londonPnl = 0, londonCnt = 0, nyPnl = 0, nyCnt = 0;
+        var slValid = 0;
+
+        for (var i = 0; i < trades.length; i++) {
+          var t = trades[i];
+          netPnl += t.pnl;
+          sumR += t.rNum;
+          equity.push(netPnl);
+          if (netPnl > peak) peak = netPnl;
+          var dd = peak - netPnl;
+          if (dd > maxDD) maxDD = dd;
+
+          if (t.sl > 0 && t.riesgo > 0) slValid++;
+
+          if (t.resTipo === 'WIN' || t.pnl > 0) {
+            wins++;
+            grossWin += Math.max(0, t.pnl);
+            if (t.pnl > maxWin) maxWin = t.pnl;
+            curTradeStreak++;
+            if (curTradeStreak > maxTradeStreak) maxTradeStreak = curTradeStreak;
+          } else if (t.resTipo === 'LOSS' || t.pnl < 0) {
+            losses++;
+            grossLoss += Math.abs(Math.min(0, t.pnl));
+            if (t.pnl < maxLoss) maxLoss = t.pnl;
+            curTradeStreak = 0;
+          } else {
+            bes++;
+          }
+
+          if (!dayMap[t.fecha]) dayMap[t.fecha] = { pnl: 0, r: 0, trades: [] };
+          dayMap[t.fecha].pnl += t.pnl;
+          dayMap[t.fecha].r += t.rNum;
+          dayMap[t.fecha].trades.push(t);
+
+          if (String(t.sesion).toLowerCase().indexOf('londres') !== -1) {
+            londonPnl += t.pnl;
+            londonCnt++;
+          } else {
+            nyPnl += t.pnl;
+            nyCnt++;
+          }
+        }
+
+        // Day winstreak
+        var dayKeys = Object.keys(dayMap).sort();
+        var curDayStreak = 0, maxDayStreak = 0;
+        for (var d = 0; d < dayKeys.length; d++) {
+          if (dayMap[dayKeys[d]].pnl > 0) {
+            curDayStreak++;
+            if (curDayStreak > maxDayStreak) maxDayStreak = curDayStreak;
+          } else if (dayMap[dayKeys[d]].pnl < 0) {
+            curDayStreak = 0;
+          }
+        }
+
+        var decisive = wins + losses;
+        var winrate = decisive > 0 ? Math.round((wins / decisive) * 100) : 0;
+        var avgWin = wins > 0 ? grossWin / wins : 0;
+        var avgLoss = losses > 0 ? grossLoss / losses : 0;
+        var pf = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? 3.0 : 0);
+        var avgR = total > 0 ? (sumR / total) : 0;
+
+        // Radar scores 0-100
+        var sWinrate = Math.min(100, winrate);
+        var sRR = Math.min(100, Math.max(0, Math.round((avgR + 1) * 33)));
+        var sPF = Math.min(100, Math.round((pf / 3) * 100));
+        var sConsist = total > 0 ? Math.min(100, Math.round(((wins + bes) / total) * 100)) : 0;
+        var sSL = total > 0 ? Math.round((slValid / total) * 100) : 0;
+        var radarAvg = Math.round((sWinrate + sRR + sPF + sConsist + sSL) / 5);
+
+        return {
+          total: total, wins: wins, losses: losses, bes: bes,
+          winrate: winrate, avgWin: avgWin, avgLoss: avgLoss,
+          netPnl: netPnl, maxDD: maxDD, maxWin: maxWin, maxLoss: maxLoss,
+          pf: pf, avgR: avgR, equity: equity, dayMap: dayMap,
+          maxTradeStreak: maxTradeStreak, maxDayStreak: maxDayStreak,
+          londonPnl: londonPnl, londonCnt: londonCnt,
+          nyPnl: nyPnl, nyCnt: nyCnt,
+          radar: [
+            { label: 'Winrate', val: sWinrate },
+            { label: 'R:R Medio', val: sRR },
+            { label: 'Profit Factor', val: sPF },
+            { label: 'Consistencia', val: sConsist },
+            { label: 'Gestión SL', val: sSL }
+          ],
+          radarAvg: radarAvg
+        };
+      }
+
+      function buildMiniBarsSvg(trades) {
+        var pts = trades.slice(-10);
+        if (!pts.length) {
+          return '<svg width="80" height="26" viewBox="0 0 80 26"><line x1="0" y1="24" x2="80" y2="24" stroke="#222B3A" stroke-width="2"/></svg>';
+        }
+        var bars = '';
+        var w = 6;
+        var gap = 2;
+        for (var i = 0; i < pts.length; i++) {
+          var x = i * (w + gap);
+          var h = Math.max(4, Math.min(24, Math.abs(pts[i].rNum) * 8 + 6));
+          var col = pts[i].pnl < 0 ? '#EF4444' : '#2D8CFF';
+          bars += '<rect x="' + x + '" y="' + (26 - h) + '" width="' + w + '" height="' + h + '" rx="1" fill="' + col + '"/>';
+        }
+        return '<svg width="80" height="26" viewBox="0 0 80 26">' + bars + '</svg>';
+      }
+
+      function buildWinrateArcSvg(pct) {
+        var r = 34;
+        var cx = 44;
+        var cy = 42;
+        var circ = Math.PI * r;
+        var blueLen = (pct / 100) * circ;
+        return '<svg width="88" height="50" viewBox="0 0 88 50">' +
+          '<path d="M 10 42 A 34 34 0 0 1 78 42" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>' +
+          '<path d="M 10 42 A 34 34 0 0 1 78 42" fill="none" stroke="#2D8CFF" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + blueLen.toFixed(1) + ' ' + circ.toFixed(1) + '"/>' +
+          '<text x="44" y="40" text-anchor="middle" fill="#F1F5F9" font-family="JetBrains Mono" font-size="13" font-weight="700">' + pct + '%</text>' +
+          '</svg>';
+      }
+
+      function buildRadarSvg(axes, score) {
+        var cx = 130, cy = 105, maxR = 72;
+        var rings = [0.33, 0.66, 1.0];
+        var svg = '';
+
+        for (var r = 0; r < rings.length; r++) {
+          var pts = [];
+          for (var a = 0; a < 5; a++) {
+            var ang = (Math.PI * 2 * a / 5) - Math.PI / 2;
+            pts.push((cx + Math.cos(ang) * maxR * rings[r]).toFixed(1) + ',' + (cy + Math.sin(ang) * maxR * rings[r]).toFixed(1));
+          }
+          svg += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="#222B3A" stroke-width="1"/>';
+        }
+
+        var polyPts = [];
+        for (var i = 0; i < 5; i++) {
+          var angle = (Math.PI * 2 * i / 5) - Math.PI / 2;
+          var xEnd = cx + Math.cos(angle) * maxR;
+          var yEnd = cy + Math.sin(angle) * maxR;
+          svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + xEnd.toFixed(1) + '" y2="' + yEnd.toFixed(1) + '" stroke="#222B3A" stroke-width="1"/>';
+
+          var ratio = Math.max(0.08, axes[i].val / 100);
+          polyPts.push((cx + Math.cos(angle) * maxR * ratio).toFixed(1) + ',' + (cy + Math.sin(angle) * maxR * ratio).toFixed(1));
+
+          var lx = cx + Math.cos(angle) * (maxR + 18);
+          var ly = cy + Math.sin(angle) * (maxR + 14);
+          svg += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle" fill="#8B97AB" font-family="Inter" font-size="10" font-weight="600">' + escapeHtml(axes[i].label) + '</text>';
+        }
+
+        svg += '<polygon points="' + polyPts.join(' ') + '" fill="rgba(45,140,255,0.22)" stroke="#2D8CFF" stroke-width="2"/>';
+        svg += '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" fill="#F1F5F9" font-family="JetBrains Mono" font-size="20" font-weight="700">' + score + '</text>';
+
+        return '<svg width="100%" height="210" viewBox="0 0 260 210">' + svg + '</svg>';
+      }
+
+      function buildEquitySvg(equity) {
+        var w = 320, h = 130, pad = 12;
+        if (equity.length < 2) equity = [0, 0];
+        var minV = Math.min.apply(null, equity);
+        var maxV = Math.max.apply(null, equity);
+        if (minV === maxV) { minV -= 50; maxV += 50; }
+        var span = maxV - minV;
+
+        var pts = [];
+        for (var i = 0; i < equity.length; i++) {
+          var x = pad + (i / (equity.length - 1)) * (w - pad * 2);
+          var y = pad + (1 - (equity[i] - minV) / span) * (h - pad * 2);
+          pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+        }
+
+        var areaPts = pad + ',' + (h - pad) + ' ' + pts.join(' ') + ' ' + (w - pad) + ',' + (h - pad);
+        var zeroY = pad + (1 - (0 - minV) / span) * (h - pad * 2);
+
+        return '<svg width="100%" height="130" viewBox="0 0 ' + w + ' ' + h + '">' +
+          '<line x1="' + pad + '" y1="' + zeroY.toFixed(1) + '" x2="' + (w - pad) + '" y2="' + zeroY.toFixed(1) + '" stroke="#222B3A" stroke-dasharray="3 3"/>' +
+          '<polygon points="' + areaPts + '" fill="rgba(45,140,255,0.16)"/>' +
+          '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2D8CFF" stroke-width="2.5" stroke-linejoin="round"/>' +
+          '</svg>';
+      }
+
+      function buildCalendarHtml(m) {
+        var year = dashState.calYear;
+        var month = dashState.calMonth;
+        var monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        var monthStr = String(month + 1).padStart(2, '0');
+        var prefix = year + '-' + monthStr;
+
+        // Month stats
+        var mTrades = 0, mWins = 0, mPnl = 0, mLosses = 0;
+        var keys = Object.keys(m.dayMap);
+        for (var k = 0; k < keys.length; k++) {
+          if (keys[k].indexOf(prefix) === 0) {
+            var dInfo = m.dayMap[keys[k]];
+            mPnl += dInfo.pnl;
+            for (var t = 0; t < dInfo.trades.length; t++) {
+              mTrades++;
+              if (dInfo.trades[t].resTipo === 'WIN' || dInfo.trades[t].pnl > 0) mWins++;
+              else if (dInfo.trades[t].resTipo === 'LOSS' || dInfo.trades[t].pnl < 0) mLosses++;
+            }
+          }
+        }
+        var mPct = (mWins + mLosses) > 0 ? Math.round((mWins / (mWins + mLosses)) * 100) : 0;
+
+        var firstDay = new Date(year, month, 1);
+        var startCol = (firstDay.getDay() + 6) % 7; // Monday = 0
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        var heads = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom', 'Total'];
+        var gridHtml = heads.map(function (h) { return '<div class="cal-head">' + h + '</div>'; }).join('');
+
+        var col = 0;
+        var weekPnl = 0;
+        var weekR = 0;
+        var weekTraded = false;
+
+        for (var e = 0; e < startCol; e++) {
+          gridHtml += '<div class="cal-cell empty"></div>';
+          col++;
+        }
+
+        for (var day = 1; day <= daysInMonth; day++) {
+          var dayKey = prefix + '-' + String(day).padStart(2, '0');
+          var info = m.dayMap[dayKey];
+          var cls = 'cal-cell';
+          var body = '<span class="cal-day-num">' + day + '</span>';
+
+          if (info) {
+            weekTraded = true;
+            weekPnl += info.pnl;
+            weekR += info.r;
+            cls += ' traded ' + (info.pnl < 0 ? 'neg' : 'pos');
+            if (dashState.selectedDay === dayKey) cls += ' selected';
+            var sign = info.pnl > 0 ? '+' : '';
+            var rSign = info.r > 0 ? '+' : '';
+            body += '<span class="cal-day-pnl" style="color:' + (info.pnl < 0 ? 'var(--red)' : 'var(--blue)') + '">' + sign + '$' + info.pnl.toFixed(0) + '</span>' +
+              '<span class="cal-day-r">' + rSign + info.r.toFixed(1) + 'R</span>';
+          }
+
+          gridHtml += '<div class="' + cls + '" data-day="' + (info ? dayKey : '') + '">' + body + '</div>';
+          col++;
+
+          if (col === 7) {
+            gridHtml += '<div class="cal-cell week-total">' +
+              (weekTraded ? '<span class="cal-day-pnl" style="color:' + (weekPnl < 0 ? 'var(--red)' : 'var(--blue)') + '">' + (weekPnl > 0 ? '+' : '') + '$' + weekPnl.toFixed(0) + '</span><span class="cal-day-r">' + weekR.toFixed(1) + 'R</span>' : '<span class="cal-day-r">—</span>') +
+              '</div>';
+            col = 0;
+            weekPnl = 0;
+            weekR = 0;
+            weekTraded = false;
+          }
+        }
+
+        if (col > 0) {
+          while (col < 7) {
+            gridHtml += '<div class="cal-cell empty"></div>';
+            col++;
+          }
+          gridHtml += '<div class="cal-cell week-total">' +
+            (weekTraded ? '<span class="cal-day-pnl" style="color:' + (weekPnl < 0 ? 'var(--red)' : 'var(--blue)') + '">' + (weekPnl > 0 ? '+' : '') + '$' + weekPnl.toFixed(0) + '</span><span class="cal-day-r">' + weekR.toFixed(1) + 'R</span>' : '<span class="cal-day-r">—</span>') +
+            '</div>';
+        }
+
+        return '<div class="cal-controls">' +
+          '<button class="cal-nav-btn" id="calPrevBtn">&lt;</button>' +
+          '<div class="cal-month-label">' + monthNames[month] + ' ' + year + '</div>' +
+          '<button class="cal-nav-btn" id="calNextBtn">&gt;</button>' +
+          '</div>' +
+          '<div class="cal-badges">' +
+          '<span class="cal-badge">Trades: <strong>' + mTrades + '</strong></span>' +
+          '<span class="cal-badge">Wins: <strong>' + mWins + '</strong></span>' +
+          '<span class="cal-badge">Profits: <strong style="color:' + (mPnl < 0 ? 'var(--red)' : 'var(--blue)') + '">$' + mPnl.toFixed(0) + '</strong></span>' +
+          '<span class="cal-badge">Percent: <strong>' + mPct + '%</strong></span>' +
+          '</div>' +
+          '<div class="cal-grid">' + gridHtml + '</div>';
+      }
+
+      function drawDashboard() {
+        var m = computeMetrics(dashState.trades);
+        var avgTotal = m.avgWin + m.avgLoss;
+        var avgWinPct = avgTotal > 0 ? Math.round((m.avgWin / avgTotal) * 100) : 50;
+        var pnlSign = m.netPnl > 0 ? '+' : '';
+
+        var filteredTrades = dashState.selectedDay
+          ? dashState.trades.filter(function (t) { return t.fecha === dashState.selectedDay; })
+          : dashState.trades;
+
+        var rowsHtml = '';
+        for (var i = filteredTrades.length - 1; i >= 0; i--) {
+          var tr = filteredTrades[i];
+          var cls = tr.resTipo === 'WIN' ? 'win' : (tr.resTipo === 'LOSS' ? 'loss' : 'be');
+          rowsHtml += '<tr data-path="' + escapeHtml(tr.path) + '">' +
+            '<td>' + escapeHtml(tr.fecha) + '</td>' +
+            '<td>' + escapeHtml(tr.hora) + '</td>' +
+            '<td>' + escapeHtml(tr.sesion) + '</td>' +
+            '<td>' + escapeHtml(tr.setup) + '</td>' +
+            '<td><span class="badge-res ' + cls + '">' + escapeHtml(tr.resTipo) + '</span></td>' +
+            '<td style="font-family:JetBrains Mono;">' + tr.rNum.toFixed(1) + 'R</td>' +
+            '<td style="font-family:JetBrains Mono;color:' + (tr.pnl < 0 ? 'var(--red)' : 'var(--blue)') + ';">' + (tr.pnl > 0 ? '+' : '') + '$' + tr.pnl.toFixed(0) + '</td>' +
+            '</tr>';
+        }
+
+        if (!rowsHtml) {
+          rowsHtml = '<tr><td colspan="7" style="text-align:center;color:var(--fg-muted);">Sin operaciones registradas aún.</td></tr>';
+        }
+
+        var filterNotice = dashState.selectedDay
+          ? '<div class="filter-bar"><span>Filtrado: <strong>' + escapeHtml(dashState.selectedDay) + '</strong></span><button class="btn-clear-filter" id="clearDayFilter">Ver todos</button></div>'
+          : '';
+
+        content.innerHTML =
+          '<div class="dash-wrap">' +
+          '  <div class="dash-header">' +
+          '    <div>' +
+          '      <div class="dash-title">' + escapeHtml(dashState.title) + '</div>' +
+          '      <div class="dash-subtitle">' + escapeHtml(dashState.sectionDir) + ' · ' + m.total + ' operaciones</div>' +
+          '    </div>' +
+          '  </div>' +
+          '  <div class="dash-row-3">' +
+          '    <div class="dash-card">' +
+          '      <div class="dash-card-title"><span>KPIs Clave</span></div>' +
+          '      <div class="kpi-grid">' +
+          '        <div class="kpi-box"><div class="kpi-label">Trade Count</div><div style="display:flex;align-items:center;justify-content:space-between;"><span class="kpi-val">' + m.total + '</span>' + buildMiniBarsSvg(dashState.trades) + '</div></div>' +
+          '        <div class="kpi-box"><div class="kpi-label">Winrate</div><div style="display:flex;justify-content:center;">' + buildWinrateArcSvg(m.winrate) + '</div></div>' +
+          '        <div class="kpi-box"><div class="kpi-label">Avg Win / Loss</div><div style="font-family:JetBrains Mono;font-size:12px;"><span style="color:var(--blue)">+$' + m.avgWin.toFixed(0) + '</span> / <span style="color:var(--red)">-$' + m.avgLoss.toFixed(0) + '</span></div><div class="bicolor-bar"><div class="bicolor-bar-fill" style="width:' + avgWinPct + '%"></div></div></div>' +
+          '        <div class="kpi-box"><div class="kpi-label">Winstreak</div><div class="kpi-val blue" style="font-size:15px;">' + m.maxDayStreak + 'd · ' + m.maxTradeStreak + 't</div></div>' +
+          '      </div>' +
+          '    </div>' +
+          '    <div class="dash-card">' +
+          '      <div class="dash-card-title"><span>Radar de Ejecución</span><span>0–100</span></div>' +
+          '      <div>' + buildRadarSvg(m.radar, m.radarAvg) + '</div>' +
+          '    </div>' +
+          '    <div class="dash-card">' +
+          '      <div class="dash-card-title"><span>Curva de Equity</span><span>PnL Acumulado</span></div>' +
+          '      <div class="kpi-val ' + (m.netPnl < 0 ? 'red' : 'blue') + '" style="font-size:28px;">' + pnlSign + '$' + m.netPnl.toFixed(0) + '</div>' +
+          '      <div>' + buildEquitySvg(m.equity) + '</div>' +
+          '    </div>' +
+          '  </div>' +
+          '  <div class="dash-row-2">' +
+          '    <div class="dash-card">' +
+          '      <div class="dash-card-title"><span>Performance &amp; Risk</span></div>' +
+          '      <div class="perf-list">' +
+          '        <div class="perf-row"><span>NET P&amp;L</span><span class="val" style="color:' + (m.netPnl < 0 ? 'var(--red)' : 'var(--blue)') + '">' + pnlSign + '$' + m.netPnl.toFixed(0) + '</span></div>' +
+          '        <div class="perf-row"><span>Max Drawdown</span><span class="val" style="color:var(--red)">-$' + m.maxDD.toFixed(0) + '</span></div>' +
+          '        <div class="perf-row"><span>Mayor Ganancia</span><span class="val" style="color:var(--blue)">+$' + m.maxWin.toFixed(0) + '</span></div>' +
+          '        <div class="perf-row"><span>Mayor Pérdida</span><span class="val" style="color:var(--red)">$' + m.maxLoss.toFixed(0) + '</span></div>' +
+          '        <div class="perf-row"><span>Sesión Londres (' + m.londonCnt + ')</span><span class="val" style="color:' + (m.londonPnl < 0 ? 'var(--red)' : 'var(--blue)') + '">$' + m.londonPnl.toFixed(0) + '</span></div>' +
+          '        <div class="perf-row"><span>Sesión NY (' + m.nyCnt + ')</span><span class="val" style="color:' + (m.nyPnl < 0 ? 'var(--red)' : 'var(--blue)') + '">$' + m.nyPnl.toFixed(0) + '</span></div>' +
+          '      </div>' +
+          '    </div>' +
+          '    <div class="dash-card">' +
+          '      <div class="dash-card-title"><span>Calendario Mensual de PnL</span></div>' +
+          '      <div id="calendarMount">' + buildCalendarHtml(m) + '</div>' +
+          '    </div>' +
+          '  </div>' +
+          '  <div class="dash-card">' +
+          '    <div class="dash-card-title"><span>Tabla Maestra de Operaciones</span>' + filterNotice + '</div>' +
+          '    <div class="trade-table-wrap">' +
+          '      <table class="trade-table">' +
+          '        <thead><tr><th>Fecha</th><th>Hora</th><th>Sesión</th><th>Setup</th><th>Resultado</th><th>R</th><th>PnL $</th></tr></thead>' +
+          '        <tbody>' + rowsHtml + '</tbody>' +
+          '      </table>' +
+          '    </div>' +
+          '  </div>' +
+          '</div>';
+
+        // Calendar navigation
+        var prevBtn = document.getElementById('calPrevBtn');
+        var nextBtn = document.getElementById('calNextBtn');
+        if (prevBtn) {
+          prevBtn.addEventListener('click', function () {
+            dashState.calMonth--;
+            if (dashState.calMonth < 0) { dashState.calMonth = 11; dashState.calYear--; }
+            drawDashboard();
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener('click', function () {
+            dashState.calMonth++;
+            if (dashState.calMonth > 11) { dashState.calMonth = 0; dashState.calYear++; }
+            drawDashboard();
+          });
+        }
+
+        // Day click filter
+        var dayCells = content.querySelectorAll('.cal-cell.traded');
+        for (var c = 0; c < dayCells.length; c++) {
+          dayCells[c].addEventListener('click', function () {
+            var dk = this.dataset.day;
+            if (!dk) return;
+            dashState.selectedDay = dashState.selectedDay === dk ? null : dk;
+            drawDashboard();
+          });
+        }
+
+        var clrBtn = document.getElementById('clearDayFilter');
+        if (clrBtn) {
+          clrBtn.addEventListener('click', function () {
+            dashState.selectedDay = null;
+            drawDashboard();
+          });
+        }
+
+        // Row click opens trade note
+        var trRows = content.querySelectorAll('.trade-table tbody tr[data-path]');
+        for (var r = 0; r < trRows.length; r++) {
+          trRows[r].addEventListener('click', function () {
+            var tp = this.dataset.path;
+            if (tp) loadFile(tp);
+          });
+        }
+      }
+
+      function extractFrontmatterFromText(content) {
+        var norm = String(content || '').replace(/\r\n/g, '\n');
+        if (norm.indexOf('---') !== 0) return null;
+        var lines = norm.split('\n');
+        var result = {};
+        var hasData = false;
+        for (var i = 1; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (line === '---') return hasData ? result : null;
+          if (!line || line.indexOf('#') === 0) continue;
+          var idx = line.indexOf(':');
+          if (idx !== -1) {
+            var key = line.slice(0, idx).trim();
+            var val = line.slice(idx + 1).trim();
+            if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+              val = val.slice(1, -1);
+            }
+            if (val !== '') {
+              result[key] = val;
+              hasData = true;
+            }
+          }
+        }
+        return null;
+      }
+
+      // ===== FILE LOADING =====
+      async function loadFile(path) {
+        if (!path) return;
+        path = normalizePath(path);
+        currentFile = path;
+        updateActiveNav(path);
+        updateBreadcrumb(path);
+        window.location.hash = encodeURIComponent(path);
+
+        if (path.endsWith('00_RESUMEN_BACKTEST.md') || path.endsWith('00_RESUMEN_REAL.md')) {
+          await renderDashboard(path);
+          return;
+        }
+
+        try {
+          if (isStaticMode) {
+            var sRes = await fetch('./' + encodeURI(path));
+            if (!sRes.ok) throw new Error('HTTP ' + sRes.status);
+            var mdText = await sRes.text();
+            var fm = path.endsWith('.md') ? extractFrontmatterFromText(mdText) : null;
+            renderStandardNote(mdText, fm, path);
+            return;
+          }
+
+          var res = await fetch('/api/file?path=' + encodeURIComponent(path));
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var data = await res.json();
+          if (data.error) {
+            content.innerHTML = '<div class="content-empty"><h2 style="color:var(--red);margin-bottom:8px;">Error al abrir la nota</h2><p>' + escapeHtml(data.error) + '</p><p style="font-size:12px;margin-top:6px;">' + escapeHtml(path) + '</p></div>';
+            return;
+          }
+          renderStandardNote(data.content, data.frontmatter, path);
+        } catch (e) {
+          content.innerHTML = '<div class="content-empty"><h2 style="color:var(--red);margin-bottom:8px;">Error de conexión</h2><p>' + escapeHtml(e.message) + '</p></div>';
+        }
+      }
+
+      function setupEventListeners() {
+        searchInput.addEventListener('input', function (e) {
+          searchQuery = e.target.value;
+          applySearchFilter();
+        });
+
+        mobileToggle.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+
+        lbCloseBtn.addEventListener('click', closeLightbox);
+        lbZoomBtn.addEventListener('click', function () {
+          lbZoomed = !lbZoomed;
+          updateLightboxView();
+        });
+        lbImg.addEventListener('click', function () {
+          lbZoomed = !lbZoomed;
+          updateLightboxView();
+        });
+        lbPrevBtn.addEventListener('click', function () {
+          lbZoomed = false;
+          openLightbox(lbIndex - 1);
+        });
+        lbNextBtn.addEventListener('click', function () {
+          lbZoomed = false;
+          openLightbox(lbIndex + 1);
+        });
+        lightbox.addEventListener('click', function (e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (!lightbox.classList.contains('open')) return;
+          if (e.key === 'Escape') closeLightbox();
+          else if (e.key === 'ArrowLeft') { lbZoomed = false; openLightbox(lbIndex - 1); }
+          else if (e.key === 'ArrowRight') { lbZoomed = false; openLightbox(lbIndex + 1); }
+        });
+
+        window.addEventListener('hashchange', function () {
+          var h = decodeURIComponent(window.location.hash.slice(1));
+          if (h && normalizePath(h) !== currentFile) {
+            loadFile(h);
+          }
+        });
+      }
+
+      async function init() {
+        await loadFileTree();
+        renderNavTree();
+        setupEventListeners();
+        var hash = decodeURIComponent(window.location.hash.slice(1));
+        await loadFile(hash || '00_HOME.md');
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

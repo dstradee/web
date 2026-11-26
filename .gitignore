@@ -1,0 +1,67 @@
+# DSTRADE - Git Ignore
+# ============================================================
+# IMPORTANTE: Este archivo es crítico. NO editar sin coordinar.
+# ============================================================
+
+# ===== API KEYS Y SENSIBLES =====
+.env
+.env.*
+*.key
+*.secret
+
+# ===== JOURNAL DE TRADES =====
+_raw_json/
+_raw_assets/
+
+# ===== LOGS Y ARCHIVOS DE CONTROL =====
+*.log
+_scripts/*.log
+_scripts/.tg_offset
+_scripts/bridge.log
+_scripts/bridge.pid
+*.pid
+
+# ===== VBS / SCRIPTS DE INICIO =====
+*.vbs
+*.bat
+!ABRIR_DSTRADE.bat
+
+# ===== PYTHON =====
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+.tox/
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ===== ARCHIVOS TEMPORALES =====
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ===== IDE =====
+.vscode/
+.idea/
+
+# ===== OBSEDIAN (no usar en DSTRADE) =====
+.obsidian/
+!index.html
+
+# ===== VERCEL / DESPLIEGUE =====
+.vercel/
+.vercelignore
+out/
+
+# ===== BACKUP =====
+*.bak
+backup/
+ backups/

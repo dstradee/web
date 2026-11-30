@@ -56,3 +56,9 @@ tags: ["reclaim", "VWAP", "absorcion", "big_trade", "MES", "long", "monthly_clos
 - Día de cierre mensual (Monthly Close) = rangos extremos, poca continuidad direccional
 - La absorción en VWAP era sólida pero el contexto macro (cierre mes) limitó el movimiento
 - En futuro: evitar setups direccionales agresivos en días de cierre mensual salvo confirmación muy fuerte
+
+## Análisis Adicional (Post-Sesión)
+- **Contexto AMT**: Hoy era día de **acumulación y consolidación —último día del mes—**, tal como apunta Fabio Valentini. En un contexto de **balance en precio justo** según Auction Market Theory (AMT), la entrada en sí no ha sido mala: el setup tenía fundamento, con **retesteo de un big trade**, **absorción de vendedores** y **divergencia con el CVD**, aunque ubicada en la **mitad del rango** y algo más cerca del **VAH que del VAL**.
+- **Error estratégico**: En días de **absorción y consolidación** no conviene buscar entradas tan agresivas o de expansión, sino operar con la **lógica propia de la consolidación** (rotar en los extremos, vendiendo en VAH y comprando en VAL).
+- **Sesgo macro**: Aunque pensaba que podía arrancar el rally de diciembre y los datos negativos del crudo apuntaban a positividad en índices, debí tener **más discreción** y no dejarme frenar por el miedo al no buscar reentradas o compras en el **VAL donde hubo varias absorciones claras**.
+- **Gestión de riesgo**: Hoy no fui full port —arriesgué **$90 frente a los $155 habituales**—, por lo que tenía margen para otro trade en VAL, pero el **miedo y una salida anticipada cerca de 7335** me hicieron desaprovecharlo.

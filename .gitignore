@@ -26,6 +26,11 @@ _scripts/bridge.pid
 *.bat
 !ABRIR_DSTRADE.bat
 
+# ===== MEMORIA DEL BOT TELEGRAM =====
+memoria_bot.json
+
+# ===== PYTHON =====
+
 # ===== PYTHON =====
 __pycache__/
 *.pyc

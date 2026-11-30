@@ -550,6 +550,11 @@
                 "name": "2026-11-25_T1_NY_VWAP-Pullback_BE.md",
                 "type": "file",
                 "path": "05_JOURNAL_REAL/2026-11/2026-11-25_T1_NY_VWAP-Pullback_BE.md"
+              },
+              {
+                "name": "2026-11-30_T1_NY_Reclaim-VWAP_Absorcion_BigTrade_LOSS.md",
+                "type": "file",
+                "path": "05_JOURNAL_REAL/2026-11/2026-11-30_T1_NY_Reclaim-VWAP_Absorcion_BigTrade_LOSS.md"
               }
             ]
           },
@@ -756,6 +761,27 @@
           "/99_ASSETS/real/2026-11-25_1703_04.webp",
           "/99_ASSETS/real/2026-11-25_1703_05.webp"
         ]
+      }
+    },
+    {
+      "path": "05_JOURNAL_REAL/2026-11/2026-11-30_T1_NY_Reclaim-VWAP_Absorcion_BigTrade_LOSS.md",
+      "name": "2026-11-30_T1_NY_Reclaim-VWAP_Absorcion_BigTrade_LOSS.md",
+      "section": "05_JOURNAL_REAL",
+      "frontmatter": {
+        "fecha": "2026-11-30",
+        "hora": "16:30",
+        "sesion": "NY",
+        "tipo": "Real",
+        "activo": "MES",
+        "contratos": "2",
+        "puntos_sl": "9.50",
+        "riesgo_usd": "95.00",
+        "resultado_r_num": "-1.00",
+        "pnl_usd": "-95.00",
+        "setup": "Reclaim de VWAP diario + Absorción vendedora en Footprint + Big Trade comprador reactivo (424 contratos)",
+        "bias_dia": "NEUTRAL",
+        "resultado": "-1.00R",
+        "tags": "[\"reclaim\", \"VWAP\", \"absorcion\", \"big_trade\", \"MES\", \"long\", \"monthly_close\"]"
       }
     }
   ]

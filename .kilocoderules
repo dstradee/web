@@ -384,5 +384,75 @@ Este disparador cubre:
 - En caso de duda, **ejecutar siempre** los 3 comandos
 
 ---
+ 
+## 19. ESTRUCTURA OBLIGATORIA FICHAS TRADE (v7.6)
+ 
+A partir de ahora, **cada nuevo trade** procesado desde `_raw_json/` debe generar su ficha `.md` con esta estructura exacta e inmutable:
+ 
+### 19.1 Frontmatter YAML (arriba)
+Datos objetivos obligatorios: `fecha`, `hora`, `sesion` (`Londres`|`NY`|`Asia`), `tipo` (`Real`|`Backtest`), `activo`, `contratos`, `puntos_sl`, `riesgo_usd`, `resultado_r_num`, `pnl_usd`, `setup`, `bias_dia`, `resultado`, `tags`.
+ 
+### 19.2 ## Descripción del trade (obligatorio, literal)
+**Conservación literal de la explicación del usuario.**
+- Se copia y pega **tal cual** la transcripción/texto original enviado por el usuario.
+- **Prohibido parafrasear**, traducir términos, resumir o alterar expresiones.
+- Solo corrección mínima de comas/faltas obvias de dictado por voz.
+- Esta sección va **inmediatamente después del frontmatter**, antes de cualquier análisis técnico.
+ 
+### 19.3 ## Datos y Estructura Técnica
+Datos ordenados de forma limpia:
+- **Contexto y Zona**: VAH/VAL/POC/VWAP, perfil, niveles clave
+- **Gatillo / Confirmación**: Big Trade, absorción, CVD, divergencia, retesteo
+- **Gestión**: Entrada, SL, TP, parciales, pirámide, runner
+ 
+### 19.4 ## Análisis / Conclusiones
+Desglose técnico y observaciones sobre la ejecución (lo que el agente aporta).
+ 
+### 19.5 ## Capturas
+Imágenes `.webp` incrustadas con rutas absolutas web (`/99_ASSETS/...`).
+ 
+### 19.6 Resumen del orden obligatorio en la ficha
+```markdown
+---
+frontmatter...
+---
+# Título
+ 
+## Descripción del trade
+[Texto literal del usuario]
+ 
+## Datos y Estructura Técnica
+[Datos estructurados]
+ 
+## Análisis / Conclusiones
+[Análisis del agente]
+ 
+## Capturas
+![...](/99_ASSETS/...)
+```
+ 
+---
+ 
+## 20. BACKTESTING POR CUENTAS — 5x 50k FLEX (v7.7)
+ 
+### 20.1 Flujo de Registro Trade a Trade vía `_raw_json/`
+Cada vez que el usuario suba capturas a `_raw_json/` y envíe texto/descripción de un trade indicando a qué cuenta pertenece (`Cuenta 1`–`Cuenta 5`):
+ 
+1. **Crea ficha independiente** en `04_JOURNAL_BACKTEST/YYYY-MM/` con formato `YYYY-MM-DD_C1_...md` (prefijo `C1`–`C5` según cuenta) e incluye `cuenta: "Cuenta X"` en el frontmatter YAML. Si no indica cuenta → `cuenta: "General"`.
+2. **Conserva literal** la explicación del usuario bajo `## Descripción del trade` (regla v7.6).
+3. **Recalcula automáticamente** el estado de las 5 evaluaciones 50k Flex en `04_JOURNAL_BACKTEST/00_RESUMEN_BACKTEST.md`:
+   - Balance inicial: **$50,000** | Target: **+$3,000** | DLL: **-$1,200** | MLL EOD: **$2,000** con **bloqueo en $52,000** al llegar a $52,000 (MLL fijo en $50,000) | Consistencia: **50%** (ningún día >50% del beneficio total).
+4. **Ejecuta siempre al terminar:**
+   ```bash
+   python _scripts/build_web.py
+   git add . && git commit -m "journal: nuevo trade backtest" && git push origin main
+   ```
+   Para actualización instantánea en Vercel.
+ 
+### 20.2 Apartado en `00_RESUMEN_BACKTEST.md`
+- Trades antiguos sin cuenta → `cuenta: "General"` (histórico legado).
+- Sección **`## Backtesting por Cuentas (Evaluaciones 50k Flex)`** arriba con tabla de estado de **Cuenta 1–5** (Balance, Suelo Drawdown EOD, Distancia al Target, Consistencia %, Estado: Activa/Aprobada/Suspendida) + **Histórico General (Legado)** abajo.
+ 
+---
 
-**FIN DE REGLAS v7.5 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5**
+**FIN DE REGLAS v7.7 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5 + ESTRUCTURA TRADE v7.6 + CUENTAS 50k v7.7**

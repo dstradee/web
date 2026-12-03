@@ -9,6 +9,7 @@ resultado_r: "0R (BE)"
 resultado_tipo: "BE"
 autor: "DSTRADE"
 tags: ["backtest", "vwap", "absorcion", "vah", "break-even"]
+cuenta: "General"
 imagen: "/99_ASSETS/backtest/20261125_115053_24f7b8be.webp"
 imagen_footprint: "/99_ASSETS/backtest/20261125_115100_563750a5.webp"
 contratos: 1

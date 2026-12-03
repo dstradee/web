@@ -594,6 +594,7 @@
         "resultado_r_num": "-1.0",
         "pnl_usd": "-30",
         "tags": "[backtest, \"vwap\", \"absorcion\"]",
+        "cuenta": "General",
         "imagenes": [
           "/99_ASSETS/backtest/2026-09-02_1517_01.webp",
           "/99_ASSETS/backtest/2026-09-02_1517_02.webp",
@@ -616,6 +617,7 @@
         "resultado_tipo": "BE",
         "autor": "DSTRADE",
         "tags": "[\"backtest\", \"vwap\", \"absorcion\", \"composite\", \"break-even\"]",
+        "cuenta": "General",
         "imagen": "/99_ASSETS/backtest/20261125_115115_c8125d03.webp",
         "imagen_footprint": "/99_ASSETS/backtest/20261125_115123_a5a8ab31.webp",
         "contratos": "1",
@@ -640,6 +642,7 @@
         "resultado_tipo": "BE",
         "autor": "DSTRADE",
         "tags": "[\"backtest\", \"vwap\", \"absorcion\", \"vah\", \"break-even\"]",
+        "cuenta": "General",
         "imagen": "/99_ASSETS/backtest/20261125_115053_24f7b8be.webp",
         "imagen_footprint": "/99_ASSETS/backtest/20261125_115100_563750a5.webp",
         "contratos": "1",
@@ -667,7 +670,8 @@
         "setup": "Absorción en PWH / VAH semanal + Rotura ON VAL a LVN + Retest Big Trade y 2ª Desv. VWAP (con piramidación)",
         "bias_dia": "NEUTRAL-BAJISTA",
         "resultado": "+3.41R",
-        "tags": "[\"absorcion\", \"PWH\", \"VAH\", \"ON_VAL\", \"LVN\", \"VWAP\", \"piramidacion\", \"big_trade\", \"delta\"]"
+        "tags": "[\"absorcion\", \"PWH\", \"VAH\", \"ON_VAL\", \"LVN\", \"VWAP\", \"piramidacion\", \"big_trade\", \"delta\"]",
+        "cuenta": "General"
       }
     },
     {
@@ -688,7 +692,8 @@
         "setup": "Absorción en PDL / VAL previo + Divergencia CVD + Rotura de acumulación (Contratendencia / Retroceso)",
         "bias_dia": "NEUTRAL-BAJISTA",
         "resultado": "-1.00R",
-        "tags": "[\"absorcion\", \"PDL\", \"VAL\", \"divergencia_cvd\", \"contratendencia\", \"retroceso\", \"big_trade\"]"
+        "tags": "[\"absorcion\", \"PDL\", \"VAL\", \"divergencia_cvd\", \"contratendencia\", \"retroceso\", \"big_trade\"]",
+        "cuenta": "General"
       }
     },
     {
@@ -709,7 +714,8 @@
         "setup": "Rotura de acumulación + Divergencia/Agresión en CVD + Confluencia 1ª Desviación VWAP en ES",
         "bias_dia": "NEUTRAL-BAJISTA",
         "resultado": "LOSS",
-        "tags": "[\"sobreoperativa\", \"acumulacion\", \"MNQ\", \"divergencia_cvd\", \"vwap\"]"
+        "tags": "[\"sobreoperativa\", \"acumulacion\", \"MNQ\", \"divergencia_cvd\", \"vwap\"]",
+        "cuenta": "General"
       }
     },
     {
@@ -730,7 +736,8 @@
         "setup": "Divergencia intermercado (ES vs NQ) + Rechazo VWAP Semanal/Diario + Retest Stacked Imbalance (con piramidación)",
         "bias_dia": "BEARISH",
         "resultado": "+5.11R",
-        "tags": "[\"divergencia\", \"intermercado\", \"MNQ\", \"VWAP\", \"Stacked_Imbalance\", \"piramide\", \"short\"]"
+        "tags": "[\"divergencia\", \"intermercado\", \"MNQ\", \"VWAP\", \"Stacked_Imbalance\", \"piramide\", \"short\"]",
+        "cuenta": "General"
       }
     },
     {

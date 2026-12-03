@@ -13,6 +13,7 @@ setup: "Rotura de acumulación + Divergencia/Agresión en CVD + Confluencia 1ª 
 bias_dia: NEUTRAL-BAJISTA
 resultado: "LOSS"
 tags: ["sobreoperativa", "acumulacion", "MNQ", "divergencia_cvd", "vwap"]
+cuenta: "General"
 ---
 
 # Backtest: Rotura de Acumulación en MNQ (T3) — -0.81R (LOSS)

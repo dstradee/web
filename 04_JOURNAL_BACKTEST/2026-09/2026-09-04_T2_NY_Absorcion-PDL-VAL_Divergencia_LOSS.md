@@ -13,6 +13,7 @@ setup: "Absorción en PDL / VAL previo + Divergencia CVD + Rotura de acumulació
 bias_dia: NEUTRAL-BAJISTA
 resultado: "-1.00R"
 tags: ["absorcion", "PDL", "VAL", "divergencia_cvd", "contratendencia", "retroceso", "big_trade"]
+cuenta: "General"
 ---
 
 # Backtest: Absorción en PDL/VAL + Divergencia CVD → Long MES -1.00R

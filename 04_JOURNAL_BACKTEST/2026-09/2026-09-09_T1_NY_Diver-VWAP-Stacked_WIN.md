@@ -13,6 +13,7 @@ setup: "Divergencia intermercado (ES vs NQ) + Rechazo VWAP Semanal/Diario + Rete
 bias_dia: BEARISH
 resultado: "+5.11R"
 tags: ["divergencia", "intermercado", "MNQ", "VWAP", "Stacked_Imbalance", "piramide", "short"]
+cuenta: "General"
 ---
 
 # Backtest: Divergencia intermercado ES vs NQ + VWAP + Stacked Imbalance → Short MNQ +5.11R

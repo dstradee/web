@@ -13,6 +13,7 @@ setup: "Absorción en PWH / VAH semanal + Rotura ON VAL a LVN + Retest Big Trade
 bias_dia: NEUTRAL-BAJISTA
 resultado: "+3.41R"
 tags: ["absorcion", "PWH", "VAH", "ON_VAL", "LVN", "VWAP", "piramidacion", "big_trade", "delta"]
+cuenta: "General"
 ---
 
 # Backtest: Absorción en PWH/VAH Semanal → Short MES +3.41R

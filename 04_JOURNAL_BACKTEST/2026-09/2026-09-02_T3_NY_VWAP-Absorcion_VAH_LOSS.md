@@ -15,6 +15,7 @@ riesgo_usd: 75
 resultado_r_num: -1.0
 pnl_usd: -30
 tags: [backtest, "vwap", "absorcion"]
+cuenta: "General"
 imagenes:
   - "/99_ASSETS/backtest/2026-09-02_1517_01.webp"
   - "/99_ASSETS/backtest/2026-09-02_1517_02.webp"

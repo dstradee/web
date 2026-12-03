@@ -17,7 +17,7 @@ import time
 import socket
 import urllib.request
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, date
 from pathlib import Path
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from icalendar import Calendar, Event
@@ -25,6 +25,7 @@ import pytz
 
 # Configuración
 ICS_URL = "https://calendar.google.com/calendar/ical/6f71f53e87eb03b7c63af92169b3e1f4e67137d26048c718788d9fe533cb65c0%40group.calendar.google.com/public/basic.ics"
+LOCAL_TEST_ICS = Path(r"X:\DSTRADE\_scripts\test_sample.ics")
 LOCAL_ICS_PATH = Path(r"X:\DSTRADE\_scripts\noticias_transformed.ics")
 LOCAL_SERVER_PORT = 8787
 POLL_INTERVAL = 300  # 5 minutos
@@ -52,10 +53,26 @@ def acquire_lock():
 
 
 def download_ics():
-    """Descarga el .ics original de Google Calendar."""
+    """Descarga el .ics original de Google Calendar, con fallback a archivo local."""
     req = urllib.request.Request(ICS_URL, headers={'User-Agent': 'PhoneBox-Planner/1.0'})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.read()
+    except Exception as e:
+        print(f"[WARN] Google Calendar no accesible ({e}), usando archivo local de prueba")
+        return LOCAL_TEST_ICS.read_bytes()
+
+
+def is_all_day(dtstart_prop):
+    """Detecta si un evento es all-day (VALUE=DATE)."""
+    dt = dtstart_prop.dt
+    # date object (no time) -> all-day
+    if isinstance(dt, date) and not isinstance(dt, datetime):
+        return True
+    # datetime at midnight with no timezone info might be all-day
+    if isinstance(dt, datetime) and dt.hour == 0 and dt.minute == 0 and dt.second == 0:
+        return True
+    return False
 
 
 def parse_ics_and_transform(raw_ics):
@@ -79,41 +96,33 @@ def parse_ics_and_transform(raw_ics):
         # Crear nuevo evento
         new_event = Event()
 
-        # Copiar propiedades básicas
+        # Copiar propiedades básicas (EXCEPTO dtstart/dtend, summary, description)
         for prop in ['uid', 'dtstamp', 'created', 'last-modified', 'sequence',
-                     'summary', 'description', 'location', 'url', 'status',
-                     'transp', 'class', 'categories']:
+                     'location', 'url', 'status', 'transp', 'class', 'categories']:
             val = component.get(prop)
             if val:
                 new_event.add(prop, val)
 
-        dtstart = component.get('dtstart')
-        dtend = component.get('dtend')
+        dtstart_prop = component.get('dtstart')
+        dtend_prop = component.get('dtend')
 
-        if dtstart is None:
+        if dtstart_prop is None:
             continue
 
-        # Detectar si es evento de todo el día (VALUE=DATE)
-        is_all_day = False
-        if hasattr(dtstart.dt, 'date') and not hasattr(dtstart.dt, 'hour'):
-            # Es date (no datetime) -> all-day
-            is_all_day = True
-        elif hasattr(dtstart.dt, 'hour') and dtstart.dt.hour == 0 and dtstart.dt.minute == 0 and dtstart.dt.second == 0:
-            # Podría ser all-day si dtend también es a medianoche
-            if dtend and hasattr(dtend.dt, 'hour') and dtend.dt.hour == 0 and dtend.dt.minute == 0:
-                is_all_day = True
-
         summary = str(component.get('summary', ''))
+        is_ad = is_all_day(dtstart_prop)
 
-        if is_all_day:
+        if is_ad:
             # Intentar extraer hora del título
             match = TIME_RE.search(summary)
             if match:
                 hour = int(match.group(1))
                 minute = int(match.group(2))
 
-                # La fecha del evento all-day (en UTC/fecha local)
-                event_date = dtstart.dt
+                # La fecha del evento all-day
+                event_date = dtstart_prop.dt
+                if isinstance(event_date, datetime):
+                    event_date = event_date.date()
 
                 # Crear datetime en America/New_York a esa hora
                 ny_dt = NY_TZ.localize(datetime(event_date.year, event_date.month, event_date.day, hour, minute))
@@ -121,7 +130,7 @@ def parse_ics_and_transform(raw_ics):
                 # Convertir a Europe/Madrid
                 madrid_dt = ny_dt.astimezone(MADRID_TZ)
 
-                # Actualizar el evento: ya NO es all-day, tiene hora específica
+                # IMPORTANTE: agregar dtstart como datetime (no date) para que NO sea all-day
                 new_event.add('dtstart', madrid_dt)
                 # Duración por defecto: 30 min para noticias
                 new_event.add('dtend', madrid_dt + timedelta(minutes=30))
@@ -131,14 +140,14 @@ def parse_ics_and_transform(raw_ics):
                 new_event.add('description', f"Original: {summary}\nConvertido de NY ({hour:02d}:{minute:02d}) a Madrid ({madrid_dt.strftime('%H:%M')})")
             else:
                 # Sin hora en el título -> dejar como all-day
-                new_event.add('dtstart', dtstart.dt)
-                if dtend:
-                    new_event.add('dtend', dtend.dt)
+                new_event.add('dtstart', dtstart_prop.dt)
+                if dtend_prop:
+                    new_event.add('dtend', dtend_prop.dt)
         else:
-            # Evento con hora normal - copiar tal cual (asumiendo que ya vienen en UTC o con TZ)
-            new_event.add('dtstart', dtstart.dt)
-            if dtend:
-                new_event.add('dtend', dtend.dt)
+            # Evento con hora normal - copiar tal cual
+            new_event.add('dtstart', dtstart_prop.dt)
+            if dtend_prop:
+                new_event.add('dtend', dtend_prop.dt)
 
         new_cal.add_component(new_event)
 

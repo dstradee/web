@@ -880,6 +880,131 @@
       .content { padding: 20px 16px; }
     }
 
+    /* Account Selector & 50k Flex Evaluation */
+    .dash-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .account-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .account-tab {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--fg-muted);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .account-tab:hover {
+      border-color: var(--blue);
+      color: var(--fg);
+    }
+
+    .account-tab.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .fullscreen-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fullscreen-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    body.fullscreen-dash .sidebar,
+    body.fullscreen-dash .topbar {
+      display: none;
+    }
+
+    body.fullscreen-dash .main {
+      margin-left: 0;
+    }
+
+    body.fullscreen-dash .content {
+      max-width: 100%;
+      padding: 18px 24px;
+    }
+
+    .flex-eval-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+
+    .flex-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .flex-lbl {
+      font-size: 11px;
+      color: var(--fg-muted);
+      margin-bottom: 4px;
+    }
+
+    .flex-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--fg);
+    }
+
+    .flex-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--fg-muted);
+      margin-top: 2px;
+    }
+
+    .eval-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .eval-badge.green { background: var(--green-dim); color: var(--green); }
+    .eval-badge.red { background: var(--red-dim); color: var(--red); }
+    .eval-badge.amber { background: var(--amber-dim); color: var(--amber); }
+    .eval-badge.blue { background: var(--blue-dim); color: var(--blue); }
+
+    @media (max-width: 1100px) {
+      .flex-eval-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
@@ -950,7 +1075,9 @@
         title: '',
         calYear: 2026,
         calMonth: 10,
-        selectedDay: null
+        selectedDay: null,
+        accountFilter: 'all',
+        isFullscreen: false
       };
 
       var navTree = document.getElementById('navTree');
@@ -1544,6 +1671,7 @@
           var pnl = parseNum(fm.pnl_usd, 0);
           var sl = parseNum(fm.puntos_sl, 0);
           var riesgo = parseNum(fm.riesgo_usd, 0);
+          var cuentas = normalizeAccounts(fm);
           trades.push({
             path: d.path,
             name: d.name,
@@ -1555,7 +1683,8 @@
             rNum: rNum,
             pnl: pnl,
             sl: sl,
-            riesgo: riesgo
+            riesgo: riesgo,
+            cuentas: cuentas
           });
         }
 
@@ -1859,15 +1988,179 @@
           '<div class="cal-grid">' + gridHtml + '</div>';
       }
 
+      var ACCOUNTS_LIST = ['Cuenta 1', 'Cuenta 2', 'Cuenta 3', 'Cuenta 4', 'Cuenta 5'];
+
+      function normalizeSingleAccount(raw) {
+        var s = String(raw || '').trim();
+        var m = s.match(/([1-5])/);
+        if (m) return 'Cuenta ' + m[1];
+        return null;
+      }
+
+      function normalizeAccounts(fm) {
+        var raw = fm.cuentas || fm.cuenta;
+        var out = [];
+        if (Array.isArray(raw)) {
+          for (var i = 0; i < raw.length; i++) {
+            var c = normalizeSingleAccount(raw[i]);
+            if (c && out.indexOf(c) === -1) out.push(c);
+          }
+        } else if (raw) {
+          var parts = String(raw).replace(/[\[\]"']/g, '').split(',');
+          for (var j = 0; j < parts.length; j++) {
+            var c2 = normalizeSingleAccount(parts[j]);
+            if (c2 && out.indexOf(c2) === -1) out.push(c2);
+          }
+        }
+        return out.length ? out : ['Cuenta 1'];
+      }
+
+      function evaluate50kFlex(trades) {
+        var ordered = trades.slice().sort(function (a, b) {
+          return (a.fecha + ' ' + a.hora).localeCompare(b.fecha + ' ' + b.hora);
+        });
+
+        var dayGroups = {};
+        var dayOrder = [];
+        for (var i = 0; i < ordered.length; i++) {
+          var t = ordered[i];
+          var dKey = t.fecha || '0000-00-00';
+          if (!dayGroups[dKey]) {
+            dayGroups[dKey] = [];
+            dayOrder.push(dKey);
+          }
+          dayGroups[dKey].push(t);
+        }
+        dayOrder.sort();
+
+        var balance = 50000;
+        var highWaterMarkEOD = 50000;
+        var sueloEOD = 48000;
+        var suspensaDLL = false;
+        var suspensaMLL = false;
+        var beneficiosPorDia = [];
+
+        for (var d = 0; d < dayOrder.length; d++) {
+          var dTrades = dayGroups[dayOrder[d]];
+          var pnlDia = 0;
+          var sueloDelDia = sueloEOD;
+
+          for (var k = 0; k < dTrades.length; k++) {
+            pnlDia += dTrades[k].pnl;
+            balance += dTrades[k].pnl;
+            if (balance < sueloDelDia) {
+              suspensaMLL = true;
+            }
+          }
+
+          if (pnlDia <= -1200) {
+            suspensaDLL = true;
+          }
+          beneficiosPorDia.push(pnlDia);
+
+          highWaterMarkEOD = Math.max(highWaterMarkEOD, balance);
+          sueloEOD = Math.min(50000, highWaterMarkEOD - 2000);
+        }
+
+        var beneficioTotal = balance - 50000;
+        var mejorDia = beneficiosPorDia.length > 0 ? Math.max.apply(null, beneficiosPorDia) : 0;
+        var consistenciaPct = beneficioTotal > 0 ? (mejorDia / beneficioTotal) * 100 : 0;
+        var distanciaTarget = 53000 - balance;
+        var distanciaSuelo = balance - sueloEOD;
+        var maxDiarioPermitido = beneficioTotal > 0 ? beneficioTotal * 0.5 : 1500;
+
+        var estado = 'ACTIVA';
+        var estadoTone = 'blue';
+        if (suspensaDLL || suspensaMLL) {
+          estado = suspensaDLL && suspensaMLL ? 'SUSPENSA (DLL + MLL)' : (suspensaDLL ? 'SUSPENSA (DLL)' : 'SUSPENSA (MLL)');
+          estadoTone = 'red';
+        } else if (balance >= 53000 && consistenciaPct <= 50) {
+          estado = 'APROBADA';
+          estadoTone = 'green';
+        } else if (balance >= 53000 && consistenciaPct > 50) {
+          estado = 'ACTIVA (Diluyendo consistencia)';
+          estadoTone = 'amber';
+        }
+
+        return {
+          balance: balance,
+          beneficioTotal: beneficioTotal,
+          highWaterMarkEOD: highWaterMarkEOD,
+          sueloEOD: sueloEOD,
+          distanciaSuelo: distanciaSuelo,
+          distanciaTarget: distanciaTarget,
+          mejorDia: mejorDia,
+          consistenciaPct: consistenciaPct,
+          maxDiarioPermitido: maxDiarioPermitido,
+          estado: estado,
+          estadoTone: estadoTone,
+          tradeCount: ordered.length
+        };
+      }
+
+      function fmtMoney(v) {
+        var abs = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        return (v < 0 ? '-$' : '$') + abs;
+      }
+
+      function buildFlexBarHtml(ev) {
+        var targetTxt = ev.distanciaTarget > 0
+          ? ('Faltan ' + fmtMoney(ev.distanciaTarget))
+          : ('Excede +' + fmtMoney(Math.abs(ev.distanciaTarget)));
+        var consColor = ev.consistenciaPct > 50 ? 'var(--red)' : 'var(--green)';
+        var balColor = ev.balance >= 50000 ? 'var(--blue)' : 'var(--red)';
+
+        return '<div class="flex-eval-bar">' +
+          '<div class="flex-item"><div class="flex-lbl">Estado 50k Flex</div><span class="eval-badge ' + ev.estadoTone + '">' + escapeHtml(ev.estado) + '</span><div class="flex-sub">DLL: -$1,200 · EOD MLL</div></div>' +
+          '<div class="flex-item"><div class="flex-lbl">Balance Actual</div><div class="flex-val" style="color:' + balColor + '">' + fmtMoney(ev.balance) + '</div><div class="flex-sub">Neto: ' + (ev.beneficioTotal >= 0 ? '+' : '') + fmtMoney(ev.beneficioTotal) + '</div></div>' +
+          '<div class="flex-item"><div class="flex-lbl">Suelo Drawdown EOD</div><div class="flex-val">' + fmtMoney(ev.sueloEOD) + '</div><div class="flex-sub">Margen: ' + fmtMoney(ev.distanciaSuelo) + '</div></div>' +
+          '<div class="flex-item"><div class="flex-lbl">Target (+$3,000 / $53k)</div><div class="flex-val" style="color:' + (ev.distanciaTarget <= 0 ? 'var(--green)' : 'var(--fg)') + '">' + targetTxt + '</div><div class="flex-sub">Objetivo: $53,000</div></div>' +
+          '<div class="flex-item"><div class="flex-lbl">Consistencia (≤ 50%)</div><div class="flex-val" style="color:' + consColor + '">' + ev.consistenciaPct.toFixed(1) + '%</div><div class="flex-sub">Máx/día: ' + fmtMoney(ev.maxDiarioPermitido) + '</div></div>' +
+          '</div>';
+      }
+
+      function buildAccountsSummaryHtml(allTrades) {
+        var rows = '';
+        for (var i = 0; i < ACCOUNTS_LIST.length; i++) {
+          var acc = ACCOUNTS_LIST[i];
+          var accTrades = allTrades.filter(function (t) { return t.cuentas.indexOf(acc) !== -1; });
+          var ev = evaluate50kFlex(accTrades);
+          var targetTxt = ev.distanciaTarget > 0 ? fmtMoney(ev.distanciaTarget) : ('+' + fmtMoney(Math.abs(ev.distanciaTarget)));
+          rows += '<tr data-acc="' + escapeHtml(acc) + '">' +
+            '<td><strong>' + escapeHtml(acc) + '</strong></td>' +
+            '<td><span class="eval-badge ' + ev.estadoTone + '">' + escapeHtml(ev.estado) + '</span></td>' +
+            '<td style="font-family:JetBrains Mono;">' + ev.tradeCount + '</td>' +
+            '<td style="font-family:JetBrains Mono;color:' + (ev.balance >= 50000 ? 'var(--blue)' : 'var(--red)') + ';">' + fmtMoney(ev.balance) + '</td>' +
+            '<td style="font-family:JetBrains Mono;">' + fmtMoney(ev.sueloEOD) + ' <span style="color:var(--fg-muted);font-size:11px;">(' + fmtMoney(ev.distanciaSuelo) + ')</span></td>' +
+            '<td style="font-family:JetBrains Mono;">' + targetTxt + '</td>' +
+            '<td style="font-family:JetBrains Mono;color:' + (ev.consistenciaPct > 50 ? 'var(--red)' : 'var(--green)') + ';">' + ev.consistenciaPct.toFixed(1) + '%</td>' +
+            '</tr>';
+        }
+        return '<div class="dash-card">' +
+          '  <div class="dash-card-title"><span>Resumen Global — Reglas 50k Flex (Cuentas 1–5)</span><span>Clic en una cuenta para filtrar</span></div>' +
+          '  <div class="trade-table-wrap">' +
+          '    <table class="trade-table accounts-summary-table">' +
+          '      <thead><tr><th>Cuenta</th><th>Estado</th><th>Trades</th><th>Balance</th><th>Suelo EOD (Margen)</th><th>Target ($53k)</th><th>Consistencia</th></tr></thead>' +
+          '      <tbody>' + rows + '</tbody>' +
+          '    </table>' +
+          '  </div>' +
+          '</div>';
+      }
+
       function drawDashboard() {
-        var m = computeMetrics(dashState.trades);
+        var activeAccount = dashState.accountFilter || 'all';
+        var scopedTrades = activeAccount === 'all'
+          ? dashState.trades
+          : dashState.trades.filter(function (t) { return t.cuentas.indexOf(activeAccount) !== -1; });
+
+        var m = computeMetrics(scopedTrades);
         var avgTotal = m.avgWin + m.avgLoss;
         var avgWinPct = avgTotal > 0 ? Math.round((m.avgWin / avgTotal) * 100) : 50;
         var pnlSign = m.netPnl > 0 ? '+' : '';
 
         var filteredTrades = dashState.selectedDay
-          ? dashState.trades.filter(function (t) { return t.fecha === dashState.selectedDay; })
-          : dashState.trades;
+          ? scopedTrades.filter(function (t) { return t.fecha === dashState.selectedDay; })
+          : scopedTrades;
 
         var rowsHtml = '';
         for (var i = filteredTrades.length - 1; i >= 0; i--) {
@@ -1892,19 +2185,36 @@
           ? '<div class="filter-bar"><span>Filtrado: <strong>' + escapeHtml(dashState.selectedDay) + '</strong></span><button class="btn-clear-filter" id="clearDayFilter">Ver todos</button></div>'
           : '';
 
+        var accTabsHtml = '<button class="account-tab' + (activeAccount === 'all' ? ' active' : '') + '" data-acc="all">Resumen Global</button>';
+        for (var a = 0; a < ACCOUNTS_LIST.length; a++) {
+          var accName = ACCOUNTS_LIST[a];
+          accTabsHtml += '<button class="account-tab' + (activeAccount === accName ? ' active' : '') + '" data-acc="' + escapeHtml(accName) + '">' + escapeHtml(accName) + '</button>';
+        }
+
+        var evalSectionHtml = activeAccount === 'all'
+          ? buildAccountsSummaryHtml(dashState.trades)
+          : buildFlexBarHtml(evaluate50kFlex(scopedTrades));
+
+        var fsBtnLabel = dashState.isFullscreen ? '[ ✕ Salir Pantalla Completa ]' : '[ ⛶ Pantalla Completa ]';
+
         content.innerHTML =
           '<div class="dash-wrap">' +
           '  <div class="dash-header">' +
           '    <div>' +
-          '      <div class="dash-title">' + escapeHtml(dashState.title) + '</div>' +
+          '      <div class="dash-title">' + escapeHtml(dashState.title) + (activeAccount !== 'all' ? ' · ' + escapeHtml(activeAccount) : '') + '</div>' +
           '      <div class="dash-subtitle">' + escapeHtml(dashState.sectionDir) + ' · ' + m.total + ' operaciones</div>' +
           '    </div>' +
+          '    <button class="fullscreen-btn" id="fullscreenToggleBtn">' + fsBtnLabel + '</button>' +
           '  </div>' +
+          '  <div class="dash-actions">' +
+          '    <div class="account-tabs">' + accTabsHtml + '</div>' +
+          '  </div>' +
+          evalSectionHtml +
           '  <div class="dash-row-3">' +
           '    <div class="dash-card">' +
           '      <div class="dash-card-title"><span>KPIs Clave</span></div>' +
           '      <div class="kpi-grid">' +
-          '        <div class="kpi-box"><div class="kpi-label">Trade Count</div><div style="display:flex;align-items:center;justify-content:space-between;"><span class="kpi-val">' + m.total + '</span>' + buildMiniBarsSvg(dashState.trades) + '</div></div>' +
+          '        <div class="kpi-box"><div class="kpi-label">Trade Count</div><div style="display:flex;align-items:center;justify-content:space-between;"><span class="kpi-val">' + m.total + '</span>' + buildMiniBarsSvg(scopedTrades) + '</div></div>' +
           '        <div class="kpi-box"><div class="kpi-label">Winrate</div><div style="display:flex;justify-content:center;">' + buildWinrateArcSvg(m.winrate) + '</div></div>' +
           '        <div class="kpi-box"><div class="kpi-label">Avg Win / Loss</div><div style="font-family:JetBrains Mono;font-size:12px;"><span style="color:var(--blue)">+$' + m.avgWin.toFixed(0) + '</span> / <span style="color:var(--red)">-$' + m.avgLoss.toFixed(0) + '</span></div><div class="bicolor-bar"><div class="bicolor-bar-fill" style="width:' + avgWinPct + '%"></div></div></div>' +
           '        <div class="kpi-box"><div class="kpi-label">Winstreak</div><div class="kpi-val blue" style="font-size:15px;">' + m.maxDayStreak + 'd · ' + m.maxTradeStreak + 't</div></div>' +
@@ -1991,6 +2301,31 @@
           trRows[r].addEventListener('click', function () {
             var tp = this.dataset.path;
             if (tp) loadFile(tp);
+          });
+        }
+
+        // Account tabs & summary rows
+        var accBtns = content.querySelectorAll('.account-tab, .accounts-summary-table tbody tr[data-acc]');
+        for (var ab = 0; ab < accBtns.length; ab++) {
+          accBtns[ab].addEventListener('click', function () {
+            dashState.accountFilter = this.dataset.acc || 'all';
+            dashState.selectedDay = null;
+            drawDashboard();
+          });
+        }
+
+        // Fullscreen toggle
+        var fsBtn = document.getElementById('fullscreenToggleBtn');
+        if (fsBtn) {
+          fsBtn.addEventListener('click', function () {
+            dashState.isFullscreen = !dashState.isFullscreen;
+            document.body.classList.toggle('fullscreen-dash', dashState.isFullscreen);
+            if (dashState.isFullscreen && document.documentElement.requestFullscreen) {
+              document.documentElement.requestFullscreen().catch(function () {});
+            } else if (!dashState.isFullscreen && document.fullscreenElement && document.exitFullscreen) {
+              document.exitFullscreen().catch(function () {});
+            }
+            drawDashboard();
           });
         }
       }
@@ -2090,10 +2425,18 @@
         });
 
         document.addEventListener('keydown', function (e) {
-          if (!lightbox.classList.contains('open')) return;
-          if (e.key === 'Escape') closeLightbox();
-          else if (e.key === 'ArrowLeft') { lbZoomed = false; openLightbox(lbIndex - 1); }
-          else if (e.key === 'ArrowRight') { lbZoomed = false; openLightbox(lbIndex + 1); }
+          if (lightbox.classList.contains('open')) {
+            if (e.key === 'Escape') closeLightbox();
+            else if (e.key === 'ArrowLeft') { lbZoomed = false; openLightbox(lbIndex - 1); }
+            else if (e.key === 'ArrowRight') { lbZoomed = false; openLightbox(lbIndex + 1); }
+          } else if (e.key === 'Escape' && dashState.isFullscreen) {
+            dashState.isFullscreen = false;
+            document.body.classList.remove('fullscreen-dash');
+            if (document.fullscreenElement && document.exitFullscreen) {
+              document.exitFullscreen().catch(function () {});
+            }
+            drawDashboard();
+          }
         });
 
         window.addEventListener('hashchange', function () {

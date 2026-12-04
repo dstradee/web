@@ -459,6 +459,171 @@
         "path": "03_TRADES_MENTOR",
         "children": [
           {
+            "name": "2026-10-07_NQ.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-07_NQ.md"
+          },
+          {
+            "name": "2026-10-08_ES.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-08_ES.md"
+          },
+          {
+            "name": "2026-10-13_ES.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-13_ES.md"
+          },
+          {
+            "name": "2026-10-15_ES.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-15_ES.md"
+          },
+          {
+            "name": "2026-10-16_ES_T1.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-16_ES_T1.md"
+          },
+          {
+            "name": "2026-10-16_ES_T2.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-16_ES_T2.md"
+          },
+          {
+            "name": "2026-10-19_ES.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-19_ES.md"
+          },
+          {
+            "name": "2026-10-20_ES_T1.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-20_ES_T1.md"
+          },
+          {
+            "name": "2026-10-20_ES_T2.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-20_ES_T2.md"
+          },
+          {
+            "name": "2026-10-22_ES_T1.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-22_ES_T1.md"
+          },
+          {
+            "name": "2026-10-22_ES_T2.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-22_ES_T2.md"
+          },
+          {
+            "name": "2026-10-26_ES_T1.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-26_ES_T1.md"
+          },
+          {
+            "name": "2026-10-26_ES_T2.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-26_ES_T2.md"
+          },
+          {
+            "name": "2026-10-26_ES_T3.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-10-26_ES_T3.md"
+          },
+          {
+            "name": "2026-11-02_ES.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-02_ES.md"
+          },
+          {
+            "name": "2026-11-10_ES.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-10_ES.md"
+          },
+          {
+            "name": "2026-11-13_ES.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-13_ES.md"
+          },
+          {
+            "name": "2026-11-16_ES_T1.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-16_ES_T1.md"
+          },
+          {
+            "name": "2026-11-16_ES_T2.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-16_ES_T2.md"
+          },
+          {
+            "name": "2026-11-17_ES_T1.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-17_ES_T1.md"
+          },
+          {
+            "name": "2026-11-17_ES_T2.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-17_ES_T2.md"
+          },
+          {
+            "name": "2026-11-17_ES_T3.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-17_ES_T3.md"
+          },
+          {
+            "name": "2026-11-18_ES.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-18_ES.md"
+          },
+          {
+            "name": "2026-11-19_ES_T1.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-19_ES_T1.md"
+          },
+          {
+            "name": "2026-11-19_ES_T2.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-19_ES_T2.md"
+          },
+          {
+            "name": "2026-11-19_ES_T3.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-19_ES_T3.md"
+          },
+          {
+            "name": "2026-11-24_ES_T1.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-24_ES_T1.md"
+          },
+          {
+            "name": "2026-11-24_ES_T2.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-24_ES_T2.md"
+          },
+          {
+            "name": "2026-11-25_ES.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-11-25_ES.md"
+          },
+          {
+            "name": "2026-12-02_ES_T1.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-12-02_ES_T1.md"
+          },
+          {
+            "name": "2026-12-02_ES_T2.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-12-02_ES_T2.md"
+          },
+          {
+            "name": "2026-12-02_ES_T3.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-12-02_ES_T3.md"
+          },
+          {
+            "name": "2026-12-02_ES_T4.md",
+            "type": "file",
+            "path": "03_TRADES_MENTOR/2026-12-02_ES_T4.md"
+          },
+          {
             "name": "Template_Trade_Mentor.md",
             "type": "file",
             "path": "03_TRADES_MENTOR/Template_Trade_Mentor.md"

@@ -62,7 +62,7 @@ tags: ["trade", "mentor", "real", "operacion"]
 ## Índice de Trades Mentor
 ```yaml
 ---
-fecha: 2026-11-25
+fecha: 2026-12-04
 activo: NQ
 tipo: indice
 ---
@@ -71,9 +71,39 @@ tipo: indice
 
 | Fecha | Activo | Setup | Bias | R Planificado | R Real | Resultado | Sesión | Enlace |
 |---|---|---|---|---|---|---|---|---|
-| 2026-11-22 | NQ | [[Setup_Breakout_POC|Breakout POC]] | BULLISH | +2.0R | +2.5R | +250 | NY | [Vídeo](https://example.com) |
-| 2026-11-23 | ES | [[Setup_Pullback_VWAP|Pullback VWAP]] | BEARISH | -1.5R | -1.8R | -180 | EU | [Nota](01_WIKI/Setups/Setup_Pullback_VWAP.md) |
-| ... | ... | ... | ... | ... | ... | ... | ... | ... |
+| 2026-10-07 | NQ | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-07_NQ.md](03_TRADES_MENTOR/2026-10-07_NQ.md) |
+| 2026-10-08 | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-08_ES.md](03_TRADES_MENTOR/2026-10-08_ES.md) |
+| 2026-10-13 | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-13_ES.md](03_TRADES_MENTOR/2026-10-13_ES.md) |
+| 2026-10-15 | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-15_ES.md](03_TRADES_MENTOR/2026-10-15_ES.md) |
+| 2026-10-16 (T1) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-16_ES_T1.md](03_TRADES_MENTOR/2026-10-16_ES_T1.md) |
+| 2026-10-16 (T2) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-16_ES_T2.md](03_TRADES_MENTOR/2026-10-16_ES_T2.md) |
+| 2026-10-19 | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-19_ES.md](03_TRADES_MENTOR/2026-10-19_ES.md) |
+| 2026-10-20 (T1) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-20_ES_T1.md](03_TRADES_MENTOR/2026-10-20_ES_T1.md) |
+| 2026-10-20 (T2) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-20_ES_T2.md](03_TRADES_MENTOR/2026-10-20_ES_T2.md) |
+| 2026-10-22 (T1) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-22_ES_T1.md](03_TRADES_MENTOR/2026-10-22_ES_T1.md) |
+| 2026-10-22 (T2) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-22_ES_T2.md](03_TRADES_MENTOR/2026-10-22_ES_T2.md) |
+| 2026-10-26 (T1) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-26_ES_T1.md](03_TRADES_MENTOR/2026-10-26_ES_T1.md) |
+| 2026-10-26 (T2) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-26_ES_T2.md](03_TRADES_MENTOR/2026-10-26_ES_T2.md) |
+| 2026-10-26 (T3) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-10-26_ES_T3.md](03_TRADES_MENTOR/2026-10-26_ES_T3.md) |
+| 2026-11-02 | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-02_ES.md](03_TRADES_MENTOR/2026-11-02_ES.md) |
+| 2026-11-10 | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-10_ES.md](03_TRADES_MENTOR/2026-11-10_ES.md) |
+| 2026-11-13 | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-13_ES.md](03_TRADES_MENTOR/2026-11-13_ES.md) |
+| 2026-11-16 (T1) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-16_ES_T1.md](03_TRADES_MENTOR/2026-11-16_ES_T1.md) |
+| 2026-11-16 (T2) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-16_ES_T2.md](03_TRADES_MENTOR/2026-11-16_ES_T2.md) |
+| 2026-11-17 (T1) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-17_ES_T1.md](03_TRADES_MENTOR/2026-11-17_ES_T1.md) |
+| 2026-11-17 (T2) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-17_ES_T2.md](03_TRADES_MENTOR/2026-11-17_ES_T2.md) |
+| 2026-11-17 (T3) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-17_ES_T3.md](03_TRADES_MENTOR/2026-11-17_ES_T3.md) |
+| 2026-11-18 | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-18_ES.md](03_TRADES_MENTOR/2026-11-18_ES.md) |
+| 2026-11-19 (T1) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-19_ES_T1.md](03_TRADES_MENTOR/2026-11-19_ES_T1.md) |
+| 2026-11-19 (T2) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-19_ES_T2.md](03_TRADES_MENTOR/2026-11-19_ES_T2.md) |
+| 2026-11-19 (T3) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-19_ES_T3.md](03_TRADES_MENTOR/2026-11-19_ES_T3.md) |
+| 2026-11-24 (T1) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-24_ES_T1.md](03_TRADES_MENTOR/2026-11-24_ES_T1.md) |
+| 2026-11-24 (T2) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-24_ES_T2.md](03_TRADES_MENTOR/2026-11-24_ES_T2.md) |
+| 2026-11-25 | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-11-25_ES.md](03_TRADES_MENTOR/2026-11-25_ES.md) |
+| 2026-12-02 (T1) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-12-02_ES_T1.md](03_TRADES_MENTOR/2026-12-02_ES_T1.md) |
+| 2026-12-02 (T2) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-12-02_ES_T2.md](03_TRADES_MENTOR/2026-12-02_ES_T2.md) |
+| 2026-12-02 (T3) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-12-02_ES_T3.md](03_TRADES_MENTOR/2026-12-02_ES_T3.md) |
+| 2026-12-02 (T4) | ES | Ver trade | N/A | - | - | - | NY | [03_TRADES_MENTOR/2026-12-02_ES_T4.md](03_TRADES_MENTOR/2026-12-02_ES_T4.md) |
 ```
 
 ---

@@ -1,24 +1,47 @@
 ---
-fecha: ""
-activo: ""
+fecha: "2026-12-07"
+activo: "NQ / ES"
 tipo: "calendario_economico"
 setup: ""
-bias_dia: ""
+bias_dia: "NEUTRAL"
 resultado_r: "N/A"
-autor: ""
-tags: ["macro", "calendario_economico"]
+autor: "DSTRADE"
+tags: ["macro", "calendario_economico", "fomc", "cpi"]
 ---
 
 # Calendario Económico — Semana
 
-> Resumen semanal de eventos económicos y expectativas de volatilidad.
+> Resumen semanal de eventos económicos y expectativas de volatilidad (Hora Española).
 
-## Eventos de la Semana
+## Semana del 7 al 11 de Diciembre de 2026
 
-| Fecha | Evento | Activo | Impacto | Valor Anterior | Consenso | Real |
-|-------|--------|--------|---------|----------------|----------|------|
-|       |        |        |         |                |          |      |
+![Calendario Semanal 7-11 Dic 2026](../99_ASSETS/2026-12-07_calendario-semanal.png)
 
-## Observaciones Previas
+### Lunes 7/12
+- Sin noticias de alto impacto.
+- Digestión del NFP.
 
-- Notas previas al evento y contexto de mercado.
+### Martes 8/12
+- Día Pre-FOMC.
+- Sin datos relevantes.
+- Máxima prudencia.
+
+### Miércoles 9/12 — DÍA REY
+- **16:30** — Inventarios de petróleo crudo (EIA).
+- **20:00** — Decisión de tipos de la Fed (FOMC) + Dot Plot.
+- **20:30** — Rueda de prensa de Kevin Warsh.
+- *Contexto:* la subida de 25 pb ya está descontada; el foco está en el tono para 2027.
+- Resultados de Broadcom tras el cierre del mercado.
+
+### Jueves 10/12
+- **14:30** — CPI (dato clave de inflación tras la Fed).
+- **16:30** — Inventarios de gas natural (EIA).
+- *Advertencia informativa:* Comparecencia del Secretario de Comercio en el Senado por las restricciones a Nvidia en China.
+- *Nota:* Foco en chips: atentos a titulares en el NQ.
+
+### Viernes 11/12
+- **14:30** — Ventas Minoristas (Retail Sales).
+
+## Foco de la Semana
+
+> Lunes y martes limpios antes de que entre toda la volatilidad entre el miércoles tarde (Warsh + cierre con Broadcom) y el jueves a las 14:30 con el CPI.

@@ -5,6 +5,11 @@
 - **Backtest 2026-09-04_T1_T2_T3:** 3 operaciones MES/MNQ del 4 sep 2026 (Absorción PWH/VAH, Absorción PDL/VAL, Rotura Acumulación)
 - **Total trades backtest:** 5 (2 BE + 2 WIN + 1 LOSS)
 
+### Calendario Semanal Macro (2026-12-05)
+- Creado generador reutilizable [`_scripts/render_calendario_semanal.py`](file:///X:/DSTRADE/_scripts/render_calendario_semanal.py) (HTML/CSS fijo + Chrome headless 1920×1080, Montserrat).
+- Generada imagen [`99_ASSETS/2026-12-07_calendario-semanal.png`](file:///X:/DSTRADE/99_ASSETS/2026-12-07_calendario-semanal.png) (7-11 dic 2026) e incrustada en [`06_ANALISIS_MACRO/01_CALENDARIO_ECONOMICO.md`](file:///X:/DSTRADE/06_ANALISIS_MACRO/01_CALENDARIO_ECONOMICO.md).
+- **Siguiente paso:** Ejecutar `render_calendario_semanal.py` cada domingo pasando el JSON de la nueva semana.
+
 ### Widget Móvil PhoneBox (2026-11-26)
 - Creado [`journal_widget.html`](file:///X:/DSTRADE/journal_widget.html) (modo oscuro `#151B26`, acento `#E06E47`, tabs Real/Backtest, auto-refresco 15s, datos híbridos `/api/tree` + `./manifest.json`).
 - Añadido flag `--no-browser` a [`_scripts/server.py`](file:///X:/DSTRADE/_scripts/server.py) y creado `DSTRADE_Widget_8080.vbs` en `shell:startup` sirviendo en `0.0.0.0:8080` (`http://192.168.0.143:8080/journal_widget.html`).

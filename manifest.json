@@ -734,6 +734,39 @@
             "path": "05_JOURNAL_REAL/Template_Journal_Real.md"
           }
         ]
+      },
+      {
+        "name": "06_ANALISIS_MACRO",
+        "type": "folder",
+        "path": "06_ANALISIS_MACRO",
+        "children": [
+          {
+            "name": "historico",
+            "type": "folder",
+            "path": "06_ANALISIS_MACRO/historico",
+            "children": []
+          },
+          {
+            "name": "01_CALENDARIO_ECONOMICO.md",
+            "type": "file",
+            "path": "06_ANALISIS_MACRO/01_CALENDARIO_ECONOMICO.md"
+          },
+          {
+            "name": "02_ANALISIS_SEMANAL.md",
+            "type": "file",
+            "path": "06_ANALISIS_MACRO/02_ANALISIS_SEMANAL.md"
+          },
+          {
+            "name": "03_RESULTADOS_COT.md",
+            "type": "file",
+            "path": "06_ANALISIS_MACRO/03_RESULTADOS_COT.md"
+          },
+          {
+            "name": "04_EARNINGS.md",
+            "type": "file",
+            "path": "06_ANALISIS_MACRO/04_EARNINGS.md"
+          }
+        ]
       }
     ]
   },

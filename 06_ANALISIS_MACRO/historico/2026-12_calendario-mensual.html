@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DSTRADE — Calendario Económico · Diciembre 2026</title>
+    <meta
+      name="description"
+      content="Calendario económico mensual de DSTRADE con eventos macroeconómicos, directos y festivos."
+    />
+    <meta property="og:title" content="DSTRADE — Calendario Económico · Diciembre 2026" />
+    <meta
+      property="og:description"
+      content="Calendario económico mensual de DSTRADE con eventos macroeconómicos, directos y festivos."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-main: #151b26;
+        --bg-outside: #111620;
+        --bg-pause: #19202d;
+        --bg-pause-band: #22232d;
+        --accent-orange: #e06e47;
+        --text-white: #ffffff;
+        --text-secondary: #8e98a8;
+        --text-muted: #5a6475;
+        --grid-line: rgba(255, 255, 255, 0.08);
+        --grid-line-strong: rgba(255, 255, 255, 0.14);
+        --pause-border: rgba(224, 110, 71, 0.42);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background-color: var(--bg-main);
+        color: var(--text-white);
+        font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        user-select: none;
+      }
+
+      /* Full-viewport calendar shell */
+      .calendar-page {
+        width: 100vw;
+        height: 100vh;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        padding: clamp(12px, 1.8vh, 22px) clamp(16px, 2.2vw, 32px) clamp(14px, 2vh, 24px);
+        background-color: var(--bg-main);
+        overflow: hidden;
+      }
+
+      /* Header: Month/Year + DSTRADE watermark */
+      .calendar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-bottom: clamp(10px, 1.4vh, 16px);
+        border-bottom: 1px solid var(--grid-line-strong);
+      }
+
+      .calendar-title-group {
+        display: flex;
+        align-items: baseline;
+        gap: clamp(8px, 0.9vw, 14px);
+      }
+
+      .calendar-kicker {
+        display: inline-block;
+        width: clamp(20px, 1.8vw, 28px);
+        height: 3px;
+        background-color: var(--accent-orange);
+        align-self: center;
+        flex-shrink: 0;
+      }
+
+      .calendar-month {
+        font-size: clamp(1.3rem, 2.5vw, 2.35rem);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-white);
+        line-height: 1;
+      }
+
+      .calendar-year {
+        font-size: clamp(1.3rem, 2.5vw, 2.35rem);
+        font-weight: 400;
+        letter-spacing: 0.06em;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+
+      .brand-watermark {
+        font-size: clamp(0.78rem, 1.05vw, 1.02rem);
+        font-weight: 600;
+        letter-spacing: 0.28em;
+        color: rgba(255, 255, 255, 0.5);
+        text-transform: uppercase;
+        white-space: nowrap;
+        line-height: 1;
+      }
+
+      /* Main 7-column calendar grid (1 header row + 5 week rows) */
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-rows: auto repeat(5, minmax(0, 1fr));
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        border-left: 1px solid var(--grid-line);
+        border-bottom: 1px solid var(--grid-line);
+      }
+
+      /* Weekday headers */
+      .weekday-header {
+        grid-row: 1;
+        padding: clamp(7px, 1vh, 12px) clamp(10px, 1vw, 16px);
+        font-size: clamp(0.64rem, 0.8vw, 0.8rem);
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        border-right: 1px solid var(--grid-line);
+        border-bottom: 1px solid var(--grid-line-strong);
+        background-color: var(--bg-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .weekday-header--weekend {
+        color: var(--text-muted);
+      }
+
+      /* Day cells */
+      .day-cell {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        min-width: 0;
+        min-height: 0;
+        padding: clamp(8px, 1.15vh, 14px) clamp(10px, 1.05vw, 16px);
+        border-right: 1px solid var(--grid-line);
+        border-bottom: 1px solid var(--grid-line);
+        background-color: var(--bg-main);
+        overflow: hidden;
+      }
+
+      .day-cell--outside {
+        background-color: var(--bg-outside);
+      }
+
+      .day-cell--pause {
+        background-color: var(--bg-pause);
+        padding-bottom: clamp(30px, 4vh, 44px);
+      }
+
+      /* Top bar of each cell: Day number */
+      .day-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: clamp(10px, 1.5vh, 18px);
+        flex-shrink: 0;
+      }
+
+      .day-number {
+        font-size: clamp(0.84rem, 1.12vw, 1.15rem);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: rgba(255, 255, 255, 0.88);
+        line-height: 1;
+      }
+
+      .day-cell--weekend .day-number {
+        color: rgba(255, 255, 255, 0.34);
+        font-weight: 500;
+      }
+
+      .day-cell--pause .day-number {
+        color: rgba(255, 255, 255, 0.72);
+      }
+
+      .day-cell--pause.day-cell--weekend .day-number {
+        color: rgba(255, 255, 255, 0.32);
+      }
+
+      /* Events stack inside a day cell */
+      .day-events {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(7px, 1vh, 12px);
+        min-width: 0;
+      }
+
+      .event-time {
+        font-size: clamp(0.62rem, 0.74vw, 0.78rem);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-secondary);
+        letter-spacing: 0.04em;
+        line-height: 1.15;
+      }
+
+      /* 1. DIRECTO: small orange line/highlight directly above "DIRECTO" */
+      .event-directo {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: clamp(4px, 0.5vh, 6px);
+        margin-top: clamp(2px, 0.3vh, 4px);
+        max-width: 100%;
+      }
+
+      .event-directo__bar {
+        display: block;
+        width: clamp(34px, 3vw, 48px);
+        height: 3px;
+        background-color: var(--accent-orange);
+      }
+
+      .event-directo__label {
+        font-size: clamp(0.8rem, 1.05vw, 1.12rem);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--text-white);
+        line-height: 1.1;
+        text-transform: uppercase;
+      }
+
+      /* 2. MACRO NEWS: white "!" with orange underline/highlight + news name */
+      .event-macro {
+        display: flex;
+        align-items: center;
+        gap: clamp(7px, 0.75vw, 11px);
+        min-width: 0;
+      }
+
+      .event-macro__mark {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: clamp(13px, 1.15vw, 18px);
+        padding-bottom: 4px;
+        font-size: clamp(0.95rem, 1.25vw, 1.35rem);
+        font-weight: 800;
+        color: var(--text-white);
+        line-height: 1;
+      }
+
+      .event-macro__mark::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background-color: var(--accent-orange);
+      }
+
+      .event-macro__body {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .event-macro__name {
+        font-size: clamp(0.84rem, 1.1vw, 1.16rem);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: var(--text-white);
+        line-height: 1.15;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* 3. SPECIAL EVENTS & HOLIDAYS (EARLY CLOSE, NAVIDAD) */
+      .event-special {
+        display: flex;
+        align-items: center;
+        gap: clamp(6px, 0.65vw, 9px);
+        min-width: 0;
+      }
+
+      .event-special__icon {
+        width: clamp(13px, 1.05vw, 17px);
+        height: clamp(13px, 1.05vw, 17px);
+        flex-shrink: 0;
+        color: var(--text-secondary);
+      }
+
+      .event-special--holiday .event-special__icon {
+        color: var(--accent-orange);
+      }
+
+      .event-special__body {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .event-special__label {
+        font-size: clamp(0.7rem, 0.88vw, 0.94rem);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: #d6dce6;
+        line-height: 1.15;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .event-special--holiday .event-special__label {
+        color: var(--text-white);
+        font-weight: 700;
+      }
+
+      /* 4. CONTINUOUS CHRISTMAS PAUSE BAND (Dec 21 - Dec 31) */
+      .pause-band {
+        align-self: end;
+        z-index: 2;
+        height: clamp(26px, 3.4vh, 36px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 clamp(10px, 1.1vw, 16px);
+        background-color: var(--bg-pause-band);
+        border-top: 1px solid var(--pause-border);
+        border-bottom: 1px solid var(--pause-border);
+        pointer-events: none;
+      }
+
+      .pause-band--week4 {
+        grid-row: 5;
+        grid-column: 1 / 8;
+        border-left: 3px solid var(--accent-orange);
+        border-right: 1px solid var(--grid-line);
+      }
+
+      .pause-band--week5 {
+        grid-row: 6;
+        grid-column: 1 / 5;
+        border-left: 1px solid var(--grid-line);
+        border-right: 3px solid var(--accent-orange);
+      }
+
+      .pause-band__content {
+        display: flex;
+        align-items: center;
+        gap: clamp(6px, 0.65vw, 10px);
+        min-width: 0;
+      }
+
+      .pause-band__icon {
+        width: clamp(12px, 0.95vw, 16px);
+        height: clamp(12px, 0.95vw, 16px);
+        color: var(--accent-orange);
+        flex-shrink: 0;
+      }
+
+      .pause-band__title {
+        font-size: clamp(0.6rem, 0.76vw, 0.8rem);
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: var(--text-white);
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .pause-band__dates {
+        font-size: clamp(0.56rem, 0.68vw, 0.72rem);
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      /* Explicit grid placement for rows so pause-band overlays align cleanly */
+      .row-1 { grid-row: 2; }
+      .row-2 { grid-row: 3; }
+      .row-3 { grid-row: 4; }
+      .row-4 { grid-row: 5; }
+      .row-5 { grid-row: 6; }
+
+      .col-1 { grid-column: 1; }
+      .col-2 { grid-column: 2; }
+      .col-3 { grid-column: 3; }
+      .col-4 { grid-column: 4; }
+      .col-5 { grid-column: 5; }
+      .col-6 { grid-column: 6; }
+      .col-7 { grid-column: 7; }
+    </style>
+  </head>
+  <body>
+    <main class="calendar-page" aria-label="Calendario Económico Mensual Diciembre 2026">
+      <header class="calendar-header">
+        <div class="calendar-title-group">
+          <span class="calendar-kicker" aria-hidden="true"></span>
+          <h1 class="calendar-month">Diciembre</h1>
+          <span class="calendar-year">2026</span>
+        </div>
+        <span class="brand-watermark">DSTRADE</span>
+      </header>
+
+      <section class="calendar-grid" aria-label="Diciembre 2026">
+        <!-- Weekday Headers -->
+        <div class="weekday-header col-1">Lunes</div>
+        <div class="weekday-header col-2">Martes</div>
+        <div class="weekday-header col-3">Miércoles</div>
+        <div class="weekday-header col-4">Jueves</div>
+        <div class="weekday-header col-5">Viernes</div>
+        <div class="weekday-header weekday-header--weekend col-6">Sábado</div>
+        <div class="weekday-header weekday-header--weekend col-7">Domingo</div>
+
+        <!-- Week 1: Nov 30 (outside) - Dec 6 -->
+        <div class="day-cell day-cell--outside row-1 col-1" aria-hidden="true"></div>
+
+        <article class="day-cell row-1 col-2">
+          <div class="day-top"><span class="day-number">1</span></div>
+          <div class="day-events">
+            <div class="event-directo">
+              <span class="event-directo__bar" aria-hidden="true"></span>
+              <span class="event-directo__label">DIRECTO</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="day-cell row-1 col-3">
+          <div class="day-top"><span class="day-number">2</span></div>
+        </article>
+
+        <article class="day-cell row-1 col-4">
+          <div class="day-top"><span class="day-number">3</span></div>
+        </article>
+
+        <article class="day-cell row-1 col-5">
+          <div class="day-top"><span class="day-number">4</span></div>
+          <div class="day-events">
+            <div class="event-macro">
+              <span class="event-macro__mark" aria-hidden="true">!</span>
+              <div class="event-macro__body">
+                <span class="event-macro__name">NFP</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="day-cell day-cell--weekend row-1 col-6">
+          <div class="day-top"><span class="day-number">5</span></div>
+        </article>
+
+        <article class="day-cell day-cell--weekend row-1 col-7">
+          <div class="day-top"><span class="day-number">6</span></div>
+        </article>
+
+        <!-- Week 2: Dec 7 - Dec 13 -->
+        <article class="day-cell row-2 col-1">
+          <div class="day-top"><span class="day-number">7</span></div>
+        </article>
+
+        <article class="day-cell row-2 col-2">
+          <div class="day-top"><span class="day-number">8</span></div>
+        </article>
+
+        <article class="day-cell row-2 col-3">
+          <div class="day-top"><span class="day-number">9</span></div>
+          <div class="day-events">
+            <div class="event-macro">
+              <span class="event-macro__mark" aria-hidden="true">!</span>
+              <div class="event-macro__body">
+                <span class="event-macro__name">FOMC</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="day-cell row-2 col-4">
+          <div class="day-top"><span class="day-number">10</span></div>
+          <div class="day-events">
+            <div class="event-macro">
+              <span class="event-macro__mark" aria-hidden="true">!</span>
+              <div class="event-macro__body">
+                <span class="event-macro__name">CPI</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="day-cell row-2 col-5">
+          <div class="day-top"><span class="day-number">11</span></div>
+          <div class="day-events">
+            <div class="event-directo">
+              <span class="event-directo__bar" aria-hidden="true"></span>
+              <span class="event-directo__label">DIRECTO</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="day-cell day-cell--weekend row-2 col-6">
+          <div class="day-top"><span class="day-number">12</span></div>
+        </article>
+
+        <article class="day-cell day-cell--weekend row-2 col-7">
+          <div class="day-top"><span class="day-number">13</span></div>
+        </article>
+
+        <!-- Week 3: Dec 14 - Dec 20 -->
+        <article class="day-cell row-3 col-1">
+          <div class="day-top"><span class="day-number">14</span></div>
+        </article>
+
+        <article class="day-cell row-3 col-2">
+          <div class="day-top"><span class="day-number">15</span></div>
+          <div class="day-events">
+            <div class="event-macro">
+              <span class="event-macro__mark" aria-hidden="true">!</span>
+              <div class="event-macro__body">
+                <span class="event-macro__name">PPI</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="day-cell row-3 col-3">
+          <div class="day-top"><span class="day-number">16</span></div>
+        </article>
+
+        <article class="day-cell row-3 col-4">
+          <div class="day-top"><span class="day-number">17</span></div>
+        </article>
+
+        <article class="day-cell row-3 col-5">
+          <div class="day-top"><span class="day-number">18</span></div>
+        </article>
+
+        <article class="day-cell day-cell--weekend row-3 col-6">
+          <div class="day-top"><span class="day-number">19</span></div>
+        </article>
+
+        <article class="day-cell day-cell--weekend row-3 col-7">
+          <div class="day-top"><span class="day-number">20</span></div>
+        </article>
+
+        <!-- Week 4: Dec 21 - Dec 27 (Christmas Pause Week 1) -->
+        <article class="day-cell day-cell--pause row-4 col-1">
+          <div class="day-top"><span class="day-number">21</span></div>
+        </article>
+
+        <article class="day-cell day-cell--pause row-4 col-2">
+          <div class="day-top"><span class="day-number">22</span></div>
+        </article>
+
+        <article class="day-cell day-cell--pause row-4 col-3">
+          <div class="day-top"><span class="day-number">23</span></div>
+        </article>
+
+        <article class="day-cell day-cell--pause row-4 col-4">
+          <div class="day-top"><span class="day-number">24</span></div>
+          <div class="day-events">
+            <div class="event-special">
+              <svg
+                class="event-special__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+              <div class="event-special__body">
+                <span class="event-special__label">EARLY CLOSE</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="day-cell day-cell--pause row-4 col-5">
+          <div class="day-top"><span class="day-number">25</span></div>
+          <div class="day-events">
+            <div class="event-special event-special--holiday">
+              <svg
+                class="event-special__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="12 2 14.9 8.6 22 9.3 16.6 14 18.2 21 12 17.3 5.8 21 7.4 14 2 9.3 9.1 8.6 12 2" />
+              </svg>
+              <div class="event-special__body">
+                <span class="event-special__label">NAVIDAD</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="day-cell day-cell--pause day-cell--weekend row-4 col-6">
+          <div class="day-top"><span class="day-number">26</span></div>
+        </article>
+
+        <article class="day-cell day-cell--pause day-cell--weekend row-4 col-7">
+          <div class="day-top"><span class="day-number">27</span></div>
+        </article>
+
+        <!-- Continuous Christmas Pause Span: Week 4 (21 - 27 Dic) -->
+        <div class="pause-band pause-band--week4" aria-label="Pausa de Navidad del 21 al 31 de diciembre">
+          <div class="pause-band__content">
+            <svg
+              class="pause-band__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="8" width="18" height="4" rx="1" />
+              <path d="M12 8v13" />
+              <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+              <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+            </svg>
+            <span class="pause-band__title">PAUSA DE NAVIDAD</span>
+          </div>
+          <span class="pause-band__dates">21 — 31 DIC</span>
+        </div>
+
+        <!-- Week 5: Dec 28 - Dec 31 + Jan 1-3 (outside) -->
+        <article class="day-cell day-cell--pause row-5 col-1">
+          <div class="day-top"><span class="day-number">28</span></div>
+        </article>
+
+        <article class="day-cell day-cell--pause row-5 col-2">
+          <div class="day-top"><span class="day-number">29</span></div>
+        </article>
+
+        <article class="day-cell day-cell--pause row-5 col-3">
+          <div class="day-top"><span class="day-number">30</span></div>
+        </article>
+
+        <article class="day-cell day-cell--pause row-5 col-4">
+          <div class="day-top"><span class="day-number">31</span></div>
+        </article>
+
+        <div class="day-cell day-cell--outside row-5 col-5" aria-hidden="true"></div>
+        <div class="day-cell day-cell--outside row-5 col-6" aria-hidden="true"></div>
+        <div class="day-cell day-cell--outside row-5 col-7" aria-hidden="true"></div>
+
+        <!-- Continuous Christmas Pause Span: Week 5 (28 - 31 Dic) -->
+        <div class="pause-band pause-band--week5" aria-hidden="true">
+          <div class="pause-band__content">
+            <svg
+              class="pause-band__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="8" width="18" height="4" rx="1" />
+              <path d="M12 8v13" />
+              <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+              <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+            </svg>
+            <span class="pause-band__title">PAUSA DE NAVIDAD</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

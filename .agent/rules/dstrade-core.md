@@ -512,5 +512,18 @@ Formato de imagen de salida: `YYYY-MM-DD_calendario-semanal.png` o `.webp`
 - Una vez rellenos los `.md`, generar imágenes/calendarios visuales a partir de ellos (pendiente de programar cuando se disponga de las fuentes).
 
 ---
+ 
+## 19. PROCESAMIENTO AUTOMÁTICO CALENDARIOS HTML (v7.9)
+ 
+Cada vez que se suba a `_raw_json/` un archivo `YYYY-MM-DD_calendario-semanal.html` o `YYYY-MM_calendario-mensual.html`:
+ 
+1. **Captura de pantalla:** Ejecutar Chrome/Edge headless (`--headless --screenshot --window-size=1920,1080`) para generar `.png` a 1920×1080 px en `99_ASSETS/`.
+2. **Archivar HTML original:** Mover el `.html` a `06_ANALISIS_MACRO/historico/` (sin modificar su código).
+3. **Actualizar `01_CALENDARIO_ECONOMICO.md`:** Incrustar el **Calendario Mensual** arriba y el **Calendario Semanal** debajo con rutas `../99_ASSETS/...`.
+4. **Conservar histórico:** Los calendarios anteriores se mantienen en `01_CALENDARIO_ECONOMICO.md` para trazabilidad.
+ 
+**Regla:** No modificar ni reescribir el HTML original. Solo capturar, archivar y actualizar el `.md` correspondiente.
+ 
+---
 
-**FIN DE REGLAS v7.8 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5 + ESTRUCTURA TRADE v7.6 + CUENTAS 50k v7.7 + ANALISIS MACRO v7.8**
+**FIN DE REGLAS v7.9 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5 + ESTRUCTURA TRADE v7.6 + CUENTAS 50k v7.7 + ANALISIS MACRO v7.8 + CALENDARIOS HTML v7.9**

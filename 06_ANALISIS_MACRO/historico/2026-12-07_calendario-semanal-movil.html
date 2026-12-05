@@ -66,7 +66,7 @@
         width: 1080px;
         height: 1920px;
         background-color: var(--bg-canvas);
-        padding: 64px 56px 56px 56px;
+        padding: 58px 56px 52px 56px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -88,8 +88,8 @@
       .header {
         display: flex;
         flex-direction: column;
-        gap: 16px;
-        padding-bottom: 28px;
+        gap: 14px;
+        padding-bottom: 24px;
         border-bottom: 1px solid var(--border-subtle);
         position: relative;
       }
@@ -124,7 +124,7 @@
       }
 
       .week-title {
-        font-size: 56px;
+        font-size: 54px;
         font-weight: 800;
         line-height: 1.06;
         letter-spacing: -0.025em;
@@ -132,7 +132,7 @@
       }
 
       .week-subtitle {
-        font-size: 36px;
+        font-size: 34px;
         font-weight: 500;
         line-height: 1.15;
         color: var(--text-secondary);
@@ -158,8 +158,8 @@
       .days-stack {
         display: flex;
         flex-direction: column;
-        gap: 18px;
-        margin: 28px 0;
+        gap: 16px;
+        margin: 24px 0;
         flex: 1;
         justify-content: space-between;
       }
@@ -168,19 +168,22 @@
         background-color: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: 12px;
-        padding: 20px 30px 22px 30px;
+        padding: 18px 28px 20px 28px;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
-        flex: 1;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .day-card--featured {
+        border-color: var(--border-focus);
       }
 
       .day-header {
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        padding-bottom: 12px;
+        padding-bottom: 10px;
         border-bottom: 1px solid var(--border-subtle);
       }
 
@@ -206,6 +209,20 @@
         font-variant-numeric: tabular-nums;
       }
 
+      .day-heading-right {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .day-highlight {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent-orange);
+      }
+
       .day-month {
         font-size: 16px;
         font-weight: 600;
@@ -217,25 +234,32 @@
       .events-list {
         display: flex;
         flex-direction: column;
-        gap: 14px;
-        flex: 1;
-        justify-content: center;
+        gap: 11px;
       }
 
       .event-row {
         display: grid;
-        grid-template-columns: 98px 1fr;
+        grid-template-columns: 92px 1fr;
         align-items: center;
-        gap: 18px;
+        gap: 16px;
       }
 
-      .event-row + .event-row {
-        padding-top: 14px;
+      .event-row--full {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .event-row + .event-row,
+      .event-row + .event-row--full,
+      .event-row--full + .event-row,
+      .event-row--full + .event-row--full {
+        padding-top: 11px;
         border-top: 1px solid var(--border-row);
       }
 
       .event-time {
-        font-size: 24px;
+        font-size: 23px;
         font-weight: 700;
         letter-spacing: 0.02em;
         color: var(--text-primary);
@@ -250,7 +274,7 @@
       .event-content {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 13px;
         min-width: 0;
       }
 
@@ -285,11 +309,11 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 28px;
-        height: 28px;
+        width: 27px;
+        height: 27px;
         background-color: var(--accent-orange);
         color: var(--text-primary);
-        font-size: 19px;
+        font-size: 18px;
         font-weight: 800;
         line-height: 1;
         border-radius: 4px;
@@ -297,13 +321,25 @@
       }
 
       .event-title {
-        font-size: 22px;
+        font-size: 21px;
         font-weight: 500;
-        line-height: 1.28;
+        line-height: 1.32;
         color: var(--text-secondary);
       }
 
       .event-title--important {
+        color: var(--text-primary);
+        font-weight: 700;
+      }
+
+      .event-note {
+        font-size: 19px;
+        font-weight: 500;
+        line-height: 1.36;
+        color: var(--text-secondary);
+      }
+
+      .event-note strong {
         color: var(--text-primary);
         font-weight: 700;
       }
@@ -313,10 +349,10 @@
         background-color: var(--bg-surface-focus);
         border: 1px solid var(--border-focus);
         border-radius: 12px;
-        padding: 28px 32px;
+        padding: 24px 30px;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 10px;
       }
 
       .focus-label {
@@ -328,14 +364,10 @@
       }
 
       .focus-text {
-        font-size: 23px;
+        font-size: 21px;
         font-weight: 500;
-        line-height: 1.46;
+        line-height: 1.44;
         color: var(--text-primary);
-      }
-
-      .focus-text--placeholder {
-        color: var(--text-secondary);
       }
     </style>
   </head>
@@ -363,24 +395,16 @@
               <span class="day-name">Lunes</span>
               <span class="day-date-inline">07</span>
             </div>
-            <span class="day-month">Diciembre</span>
+            <div class="day-heading-right">
+              <span class="day-month">Diciembre</span>
+            </div>
           </div>
           <div class="events-list">
-            <div class="event-row">
-              <span class="event-time">--:--</span>
-              <div class="event-content">
-                <span class="tag-directo"><span class="tag-directo-text">DIRECTO</span></span>
-                <span class="event-title event-title--important">
-                  Pendiente de los acontecimientos de la plantilla original
-                </span>
-              </div>
+            <div class="event-row--full">
+              <span class="event-title">Sin noticias de alto impacto.</span>
             </div>
-            <div class="event-row">
-              <span class="event-time event-time--muted">--:--</span>
-              <div class="event-content">
-                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
-                <span class="event-title">Noticia macroeconómica pendiente</span>
-              </div>
+            <div class="event-row--full">
+              <span class="event-note">Jornada para digerir los datos del NFP.</span>
             </div>
           </div>
         </article>
@@ -392,52 +416,68 @@
               <span class="day-name">Martes</span>
               <span class="day-date-inline">08</span>
             </div>
-            <span class="day-month">Diciembre</span>
+            <div class="day-heading-right">
+              <span class="day-highlight">Pre-FOMC</span>
+              <span class="day-month">Diciembre</span>
+            </div>
           </div>
           <div class="events-list">
-            <div class="event-row">
-              <span class="event-time">--:--</span>
-              <div class="event-content">
-                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
-                <span class="event-title event-title--important">
-                  Pendiente de los acontecimientos de la plantilla original
-                </span>
-              </div>
+            <div class="event-row--full">
+              <span class="event-title">Sin datos relevantes.</span>
             </div>
-            <div class="event-row">
-              <span class="event-time event-time--muted">--:--</span>
-              <div class="event-content">
-                <span class="event-title">Sin horarios adicionales cargados</span>
-              </div>
+            <div class="event-row--full">
+              <span class="event-note">Máxima precaución antes de la decisión de la Fed.</span>
             </div>
           </div>
         </article>
 
-        <!-- Miércoles 09 -->
-        <article class="day-card">
+        <!-- Miércoles 09 — DÍA REY -->
+        <article class="day-card day-card--featured">
           <div class="day-header">
             <div class="day-heading-left">
               <span class="day-name">Miércoles</span>
               <span class="day-date-inline">09</span>
             </div>
-            <span class="day-month">Diciembre</span>
+            <div class="day-heading-right">
+              <span class="day-highlight">Día rey</span>
+              <span class="day-month">Diciembre</span>
+            </div>
           </div>
           <div class="events-list">
             <div class="event-row">
-              <span class="event-time">--:--</span>
+              <span class="event-time event-time--muted">16:30</span>
               <div class="event-content">
-                <span class="tag-directo"><span class="tag-directo-text">DIRECTO</span></span>
+                <span class="event-title">Inventarios de petróleo EIA.</span>
+              </div>
+            </div>
+            <div class="event-row">
+              <span class="event-time">20:00</span>
+              <div class="event-content">
+                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
                 <span class="event-title event-title--important">
-                  Pendiente de los acontecimientos de la plantilla original
+                  Decisión de tipos de interés de la Fed (FOMC) + Dot Plot.
                 </span>
               </div>
             </div>
             <div class="event-row">
-              <span class="event-time event-time--muted">--:--</span>
+              <span class="event-time">20:30</span>
               <div class="event-content">
                 <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
-                <span class="event-title">Noticia macroeconómica pendiente</span>
+                <span class="event-title event-title--important">
+                  Rueda de prensa de Kevin Warsh.
+                </span>
               </div>
+            </div>
+            <div class="event-row--full">
+              <span class="event-note">
+                <strong>Contexto:</strong> subida de 25 puntos básicos ya descontada por el mercado.
+                Atención al tono y las perspectivas para 2027.
+              </span>
+            </div>
+            <div class="event-row--full">
+              <span class="event-note">
+                <strong>Resultados de Broadcom</strong> después del cierre del mercado.
+              </span>
             </div>
           </div>
         </article>
@@ -449,23 +489,31 @@
               <span class="day-name">Jueves</span>
               <span class="day-date-inline">10</span>
             </div>
-            <span class="day-month">Diciembre</span>
+            <div class="day-heading-right">
+              <span class="day-month">Diciembre</span>
+            </div>
           </div>
           <div class="events-list">
             <div class="event-row">
-              <span class="event-time">--:--</span>
+              <span class="event-time">14:30</span>
               <div class="event-content">
                 <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
                 <span class="event-title event-title--important">
-                  Pendiente de los acontecimientos de la plantilla original
+                  CPI (dato clave de inflación tras la Fed).
                 </span>
               </div>
             </div>
             <div class="event-row">
-              <span class="event-time event-time--muted">--:--</span>
+              <span class="event-time event-time--muted">16:30</span>
               <div class="event-content">
-                <span class="event-title">Sin horarios adicionales cargados</span>
+                <span class="event-title">Inventarios de gas natural EIA.</span>
               </div>
+            </div>
+            <div class="event-row--full">
+              <span class="event-note">
+                Comparecencia del secretario de Comercio de EE. UU. en el Senado sobre las
+                restricciones de Nvidia a China. Atención a posibles titulares que afecten al NQ.
+              </span>
             </div>
           </div>
         </article>
@@ -477,23 +525,25 @@
               <span class="day-name">Viernes</span>
               <span class="day-date-inline">11</span>
             </div>
-            <span class="day-month">Diciembre</span>
+            <div class="day-heading-right">
+              <span class="day-month">Diciembre</span>
+            </div>
           </div>
           <div class="events-list">
             <div class="event-row">
-              <span class="event-time">--:--</span>
+              <span class="event-time">14:30</span>
               <div class="event-content">
-                <span class="tag-directo"><span class="tag-directo-text">DIRECTO</span></span>
-                <span class="event-title event-title--important">
-                  Pendiente de los acontecimientos de la plantilla original
-                </span>
+                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
+                <span class="event-title event-title--important">Retail Sales.</span>
               </div>
             </div>
             <div class="event-row">
-              <span class="event-time event-time--muted">--:--</span>
+              <span class="event-time">15:15</span>
               <div class="event-content">
-                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
-                <span class="event-title">Noticia macroeconómica pendiente</span>
+                <span class="tag-directo"><span class="tag-directo-text">DIRECTO</span></span>
+                <span class="event-title event-title--important">
+                  DSTRADE (hora española).
+                </span>
               </div>
             </div>
           </div>
@@ -503,9 +553,9 @@
       <!-- Zona inferior: FOCO DE LA SEMANA -->
       <section class="focus-box" aria-label="Foco de la semana">
         <span class="focus-label">Foco de la semana</span>
-        <p class="focus-text focus-text--placeholder">
-          Texto original de «Foco de la semana» pendiente. Comparte el contenido exacto de tu
-          plantilla de escritorio del 7 al 11 de diciembre de 2026 para completarlo sin inventar datos.
+        <p class="focus-text">
+          Lunes y martes limpios antes de que entre toda la volatilidad entre el miércoles tarde
+          (Warsh + cierre con Broadcom) y el jueves a las 14:30 con el CPI.
         </p>
       </section>
     </main>

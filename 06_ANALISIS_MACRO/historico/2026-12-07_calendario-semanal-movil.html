@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DSTRADE Calendario Semanal · 7–11 Dic 2026</title>
+    <meta
+      name="description"
+      content="Plantilla móvil vertical 9:16 (1080x1920 px) del calendario semanal DSTRADE para publicaciones en redes."
+    />
+    <meta property="og:title" content="DSTRADE Calendario Semanal · 7–11 Dic 2026" />
+    <meta
+      property="og:description"
+      content="Plantilla móvil vertical 9:16 (1080x1920 px) del calendario semanal DSTRADE para publicaciones en redes."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #151b26;
+        --bg-surface: #1b2332;
+        --bg-surface-focus: #1e2738;
+        --accent-orange: #e06e47;
+        --text-primary: #ffffff;
+        --text-secondary: #c5cedb;
+        --text-muted: #8a96a9;
+        --border-subtle: rgba(255, 255, 255, 0.08);
+        --border-row: rgba(255, 255, 255, 0.06);
+        --border-focus: rgba(224, 110, 71, 0.36);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background-color: var(--bg-canvas);
+        font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow: hidden;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Composición móvil vertical obligatoria 9:16 (1080 x 1920 px) */
+      .canvas-9-16 {
+        width: 1080px;
+        height: 1920px;
+        background-color: var(--bg-canvas);
+        padding: 64px 56px 56px 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        position: relative;
+        flex-shrink: 0;
+        transform: scale(min(calc(100vw / 1080px), calc(100vh / 1920px)));
+        transform-origin: center center;
+      }
+
+      /* A 1080x1920 exactos no se aplica transform para captura pixel-perfect */
+      @media (width: 1080px) and (height: 1920px) {
+        .canvas-9-16 {
+          transform: none;
+        }
+      }
+
+      /* Encabezado superior */
+      .header {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--border-subtle);
+        position: relative;
+      }
+
+      .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .kicker {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--accent-orange);
+      }
+
+      .watermark {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.46);
+        user-select: none;
+      }
+
+      .title-block {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .week-title {
+        font-size: 56px;
+        font-weight: 800;
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+      }
+
+      .week-subtitle {
+        font-size: 36px;
+        font-weight: 500;
+        line-height: 1.15;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .week-subtitle span {
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-left: 8px;
+      }
+
+      .header-accent-line {
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 96px;
+        height: 3px;
+        background-color: var(--accent-orange);
+      }
+
+      /* Cinco bloques verticales apilados (lunes a viernes) */
+      .days-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        margin: 28px 0;
+        flex: 1;
+        justify-content: space-between;
+      }
+
+      .day-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 20px 30px 22px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        flex: 1;
+      }
+
+      .day-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .day-heading-left {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+      }
+
+      .day-name {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent-orange);
+      }
+
+      .day-date-inline {
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .day-month {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .events-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        flex: 1;
+        justify-content: center;
+      }
+
+      .event-row {
+        display: grid;
+        grid-template-columns: 98px 1fr;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .event-row + .event-row {
+        padding-top: 14px;
+        border-top: 1px solid var(--border-row);
+      }
+
+      .event-time {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .event-time--muted {
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+
+      .event-content {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      /* Directos: texto DIRECTO con pequeño resaltado naranja por encima */
+      .tag-directo {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        flex-shrink: 0;
+      }
+
+      .tag-directo::before {
+        content: '';
+        width: 100%;
+        height: 4px;
+        background-color: var(--accent-orange);
+        margin-bottom: 4px;
+        border-radius: 1px;
+      }
+
+      .tag-directo-text {
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        line-height: 1;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      /* Noticias macroeconómicas: signo de exclamación blanco (!) con resaltado naranja */
+      .tag-macro {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background-color: var(--accent-orange);
+        color: var(--text-primary);
+        font-size: 19px;
+        font-weight: 800;
+        line-height: 1;
+        border-radius: 4px;
+        flex-shrink: 0;
+      }
+
+      .event-title {
+        font-size: 22px;
+        font-weight: 500;
+        line-height: 1.28;
+        color: var(--text-secondary);
+      }
+
+      .event-title--important {
+        color: var(--text-primary);
+        font-weight: 700;
+      }
+
+      /* Zona inferior: FOCO DE LA SEMANA */
+      .focus-box {
+        background-color: var(--bg-surface-focus);
+        border: 1px solid var(--border-focus);
+        border-radius: 12px;
+        padding: 28px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .focus-label {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--accent-orange);
+      }
+
+      .focus-text {
+        font-size: 23px;
+        font-weight: 500;
+        line-height: 1.46;
+        color: var(--text-primary);
+      }
+
+      .focus-text--placeholder {
+        color: var(--text-secondary);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="canvas-9-16" aria-label="Calendario semanal DSTRADE">
+      <!-- Encabezado superior -->
+      <header class="header">
+        <div class="header-top">
+          <span class="kicker">Calendario semanal</span>
+          <span class="watermark">DSTRADE</span>
+        </div>
+        <div class="title-block">
+          <h1 class="week-title">Semana del 7 al 11</h1>
+          <p class="week-subtitle">de diciembre <span>2026</span></p>
+        </div>
+        <div class="header-accent-line" aria-hidden="true"></div>
+      </header>
+
+      <!-- Cinco bloques verticales (lunes a viernes) -->
+      <section class="days-stack" aria-label="Agenda de lunes a viernes">
+        <!-- Lunes 07 -->
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-heading-left">
+              <span class="day-name">Lunes</span>
+              <span class="day-date-inline">07</span>
+            </div>
+            <span class="day-month">Diciembre</span>
+          </div>
+          <div class="events-list">
+            <div class="event-row">
+              <span class="event-time">--:--</span>
+              <div class="event-content">
+                <span class="tag-directo"><span class="tag-directo-text">DIRECTO</span></span>
+                <span class="event-title event-title--important">
+                  Pendiente de los acontecimientos de la plantilla original
+                </span>
+              </div>
+            </div>
+            <div class="event-row">
+              <span class="event-time event-time--muted">--:--</span>
+              <div class="event-content">
+                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
+                <span class="event-title">Noticia macroeconómica pendiente</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Martes 08 -->
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-heading-left">
+              <span class="day-name">Martes</span>
+              <span class="day-date-inline">08</span>
+            </div>
+            <span class="day-month">Diciembre</span>
+          </div>
+          <div class="events-list">
+            <div class="event-row">
+              <span class="event-time">--:--</span>
+              <div class="event-content">
+                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
+                <span class="event-title event-title--important">
+                  Pendiente de los acontecimientos de la plantilla original
+                </span>
+              </div>
+            </div>
+            <div class="event-row">
+              <span class="event-time event-time--muted">--:--</span>
+              <div class="event-content">
+                <span class="event-title">Sin horarios adicionales cargados</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Miércoles 09 -->
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-heading-left">
+              <span class="day-name">Miércoles</span>
+              <span class="day-date-inline">09</span>
+            </div>
+            <span class="day-month">Diciembre</span>
+          </div>
+          <div class="events-list">
+            <div class="event-row">
+              <span class="event-time">--:--</span>
+              <div class="event-content">
+                <span class="tag-directo"><span class="tag-directo-text">DIRECTO</span></span>
+                <span class="event-title event-title--important">
+                  Pendiente de los acontecimientos de la plantilla original
+                </span>
+              </div>
+            </div>
+            <div class="event-row">
+              <span class="event-time event-time--muted">--:--</span>
+              <div class="event-content">
+                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
+                <span class="event-title">Noticia macroeconómica pendiente</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Jueves 10 -->
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-heading-left">
+              <span class="day-name">Jueves</span>
+              <span class="day-date-inline">10</span>
+            </div>
+            <span class="day-month">Diciembre</span>
+          </div>
+          <div class="events-list">
+            <div class="event-row">
+              <span class="event-time">--:--</span>
+              <div class="event-content">
+                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
+                <span class="event-title event-title--important">
+                  Pendiente de los acontecimientos de la plantilla original
+                </span>
+              </div>
+            </div>
+            <div class="event-row">
+              <span class="event-time event-time--muted">--:--</span>
+              <div class="event-content">
+                <span class="event-title">Sin horarios adicionales cargados</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Viernes 11 -->
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-heading-left">
+              <span class="day-name">Viernes</span>
+              <span class="day-date-inline">11</span>
+            </div>
+            <span class="day-month">Diciembre</span>
+          </div>
+          <div class="events-list">
+            <div class="event-row">
+              <span class="event-time">--:--</span>
+              <div class="event-content">
+                <span class="tag-directo"><span class="tag-directo-text">DIRECTO</span></span>
+                <span class="event-title event-title--important">
+                  Pendiente de los acontecimientos de la plantilla original
+                </span>
+              </div>
+            </div>
+            <div class="event-row">
+              <span class="event-time event-time--muted">--:--</span>
+              <div class="event-content">
+                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
+                <span class="event-title">Noticia macroeconómica pendiente</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Zona inferior: FOCO DE LA SEMANA -->
+      <section class="focus-box" aria-label="Foco de la semana">
+        <span class="focus-label">Foco de la semana</span>
+        <p class="focus-text focus-text--placeholder">
+          Texto original de «Foco de la semana» pendiente. Comparte el contenido exacto de tu
+          plantilla de escritorio del 7 al 11 de diciembre de 2026 para completarlo sin inventar datos.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

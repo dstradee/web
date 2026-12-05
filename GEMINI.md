@@ -532,4 +532,14 @@ Cada vez que se suba a `_raw_json/` un archivo `YYYY-MM-DD_calendario-semanal.ht
  
 ---
  
-**FIN DE REGLAS v7.9 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5 + ESTRUCTURA TRADE v7.6 + CUENTAS 50k v7.7 + ANALISIS MACRO v7.8 + CALENDARIOS HTML v7.9**
+## 20. CALENDARIO SEMANAL MÓVIL — INSTAGRAM STORIES 9:16 (v7.10)
+ 
+Cuando deje en `_raw_json/` un archivo HTML con nombre `YYYY-MM-DD_calendario-semanal-movil.html` (o `calendario_semanal_movil.html` / `calendario_semanal_móvil.html`):
+ 
+1. **No modifiques el código HTML.**
+2. **Captura vertical 9:16 (1080 × 1920 px):** Ejecutar Chrome/Edge headless o Playwright con viewport `1080x1920` sobre ese archivo y guarda el PNG limpio en `99_ASSETS/YYYY-MM-DD_calendario-semanal-movil.png` (usando la fecha del lunes correspondiente).
+3. **Archiva sin publicar en la página:** Mueve el `.html` original a `06_ANALISIS_MACRO/historico/` con el mismo nombre normalizado. **NO lo incrustes en `06_ANALISIS_MACRO/01_CALENDARIO_ECONOMICO.md`** (en la web solo van los calendarios horizontales 16:9).
+ 
+---
+ 
+**FIN DE REGLAS v7.10 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5 + ESTRUCTURA TRADE v7.6 + CUENTAS 50k v7.7 + ANALISIS MACRO v7.8 + CALENDARIOS HTML v7.9 + CALENDARIO MÓVIL 9:16 v7.10**

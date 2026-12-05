@@ -765,6 +765,11 @@
             "name": "04_EARNINGS.md",
             "type": "file",
             "path": "06_ANALISIS_MACRO/04_EARNINGS.md"
+          },
+          {
+            "name": "05_CALENDARIO_MOVIL.md",
+            "type": "file",
+            "path": "06_ANALISIS_MACRO/05_CALENDARIO_MOVIL.md"
           }
         ]
       }

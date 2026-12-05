@@ -454,5 +454,34 @@ Cada vez que el usuario suba capturas a `_raw_json/` y envíe texto/descripción
 - Sección **`## Backtesting por Cuentas (Evaluaciones 50k Flex)`** arriba con tabla de estado de **Cuenta 1–5** (Balance, Suelo Drawdown EOD, Distancia al Target, Consistencia %, Estado: Activa/Aprobada/Suspendida) + **Histórico General (Legado)** abajo.
  
 ---
-
-**FIN DE REGLAS v7.7 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5 + ESTRUCTURA TRADE v7.6 + CUENTAS 50k v7.7**
+ 
+## 21. ESTRUCTURA OFICIAL: `06_ANALISIS_MACRO/` (v7.8)
+ 
+Directorio oficial para archivos de macroeconomía, calendario económico y análisis de mercado generados semanalmente.
+ 
+### 21.1 Archivos Base
+ 
+| Archivo | Propósito |
+|---------|-----------|
+| `01_CALENDARIO_ECONOMICO.md` | Eventos económicos, expectativas de volatilidad, datos clave de la semana |
+| `02_ANALISIS_SEMANAL.md` | Sesgo semanal, niveles clave, escenarios A/B/C, catalizadores macro |
+| `03_RESULTADOS_COT.md` | Posicionamiento institucional, flujo de dinero inteligente, extremos COT |
+| `04_EARNINGS.md` | Resultados trimestrales, empresas clave, impacto esperado en índices |
+ 
+Formato de imagen de salida: `YYYY-MM-DD_calendario-semanal.png` o `.webp`
+ 
+### 21.2 Protocolo Semanal — Dominicales (o bajo demanda)
+ 
+**Fase 1 (Kilo / Recolección):**
+- Recolectar y volcar en texto limpio los datos de la semana dentro de los 4 archivos de `06_ANALISIS_MACRO/`:
+  - Calendario económico
+  - Análisis semanal
+  - Resultados del COT
+  - Earnings
+ 
+**Fase 2 (Antigravity / Visuales):**
+- Una vez rellenos los `.md`, generar imágenes/calendarios visuales a partir de ellos (pendiente de programar cuando se disponga de las fuentes).
+ 
+---
+ 
+**FIN DE REGLAS v7.8 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5 + ESTRUCTURA TRADE v7.6 + CUENTAS 50k v7.7 + ANALISIS MACRO v7.8**

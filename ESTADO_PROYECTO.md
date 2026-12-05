@@ -91,6 +91,18 @@
 - `04_JOURNAL_BACKTEST/Template_Journal_Backtest.md` — Journal backtest
 - `05_JOURNAL_REAL/Template_Journal_Real.md` — Journal real
 
+## 📁 06_ANALISIS_MACRO/ — Directorio Oficial Macro (v7.8)
+- `01_CALENDARIO_ECONOMICO.md` — Eventos económicos, volatilidad, datos clave semanales
+- `02_ANALISIS_SEMANAL.md` — Sesgo semanal, niveles clave, escenarios A/B/C, catalizadores macro
+- `03_RESULTADOS_COT.md` — Posicionamiento institucional, flujo smart money, extremos COT
+- `04_EARNINGS.md` — Resultados trimestrales, empresas clave, impacto en índices
+
+**Protocolo Semanal (v7.8):**
+- **Fase 1 (Kilo / Recolección — Domingos):** Volcar datos de la semana en los 4 `.md` de `06_ANALISIS_MACRO/`
+- **Fase 2 (Antigravity / Visuales):** Generar imágenes/calendarios visuales a partir de los `.md` (pendiente programar)
+
+**Formato imágenes:** `YYYY-MM-DD_calendario-semanal.png` o `.webp` en `99_ASSETS/`
+
 ## 🛠️ Trabajo de Hoy (2026-11-25) — TAREAS 1-6 COMPLETADAS
 
 ### TAREA 1: Auditoría Bloques 1-6 ✅

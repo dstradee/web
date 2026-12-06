@@ -536,4 +536,19 @@ Cuando deje en `_raw_json/` un archivo HTML con nombre `YYYY-MM-DD_calendario-se
  
 ---
  
-**FIN DE REGLAS v7.10 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5 + ESTRUCTURA TRADE v7.6 + CUENTAS 50k v7.7 + ANALISIS MACRO v7.8 + CALENDARIOS HTML v7.9 + CALENDARIO MÓVIL 9:16 v7.10**
+## 21. PROCESAMIENTO AUTOMÁTICO EARNINGS (v7.11)
+ 
+Cuando deje en `_raw_json/` archivos de earnings semanales:
+- **No modifiques el código HTML.**
+- **Si es `YYYY-MM-DD_earnings-semanales.html` (16:9):**
+  1. Captura headless a **1920 × 1080 px** → `99_ASSETS/YYYY-MM-DD_earnings-semanales.png`.
+  2. Mueve `.html` a `06_ANALISIS_MACRO/historico/`.
+  3. Añade la nueva semana arriba en `06_ANALISIS_MACRO/02_EARNINGS.md`, conservando histórico.
+- **Si es `YYYY-MM-DD_earnings-semanales-movil.html` (9:16):**
+  1. Captura vertical headless **1080 × 1920 px** → `99_ASSETS/YYYY-MM-DD_earnings-semanales-movil.png`.
+  2. Mueve `.html` a `06_ANALISIS_MACRO/historico/`.
+  3. Añade la nueva semana arriba en `06_ANALISIS_MACRO/06_EARNINGS_MOVIL.md`, conservando histórico.
+ 
+---
+ 
+**FIN DE REGLAS v7.11 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5 + ESTRUCTURA TRADE v7.6 + CUENTAS 50k v7.7 + ANALISIS MACRO v7.8 + CALENDARIOS HTML v7.9 + CALENDARIO MÓVIL 9:16 v7.10 + EARNINGS v7.11**

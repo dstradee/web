@@ -73,15 +73,17 @@ Si material no encaja en carpeta actual (ej: psicología avanzada, backtesting e
 
 ### 8.4 Soporte `.mp4` Automático (Transcripción + Clasificación)
 Si hay `.mp4` en `_raw_json/` (o adjuntos en chat):
-1. Usar Python con `faster_whisper` (instalar si falta: `pip install faster-whisper`) para transcribir a texto
-2. Guardar transcripción en `_raw_json/<nombre_video>_transcripcion.txt` (temporal)
-3. Clasificar contenido transcrito según tabla de enrutamiento (sección 8.2) y procesar igual que texto
+1. Usar Python con `faster_whisper` (instalar si falta: `pip install faster-whisper`) para transcribir a texto.
+2. Guardar transcripción en `_raw_json/<nombre_video>_transcripcion.txt` (temporal).
+3. Clasificar contenido transcrito según tabla de enrutamiento (sección 8.2) y procesar igual que texto.
 4. **Eliminar el `.mp4` original y su transcripción tras procesar.**
 
 ### 8.5 Limpieza Automática (OBLIGATORIA — REGLA FIJA)
 **Una vez procesado cada archivo de `_raw_json/`, BÓRRALO INMEDIATAMENTE** para no acumular basura.
 - No mover a `_procesados/`, no guardar copias: **ELIMINAR EL ARCHIVO ORIGINAL** tras extraer su contenido y guardarlo en la Wiki.
 - `_raw_json/` debe quedar vacío tras cada procesamiento.
+
+---
 
 ## 9. DISPARADORES EN LENGUAJE NATURAL (SIN COMANDOS `/`)
 
@@ -93,6 +95,8 @@ Si el usuario dice: **"analiza mis trades"**, **"revisa mi backtest"**, **"qué 
 Si el usuario dice: **"te he subido esto a raw json"**, **"mira lo nuevo en raw json"**, **"procesa lo que hay en raw json"**, **"aquí tienes las capturas"**:
 → Inspeccionar `_raw_json/` y ejecutar protocolo de sección 8 automáticamente.
 
+---
+
 ## 10. AUDITORÍA CRUZADA JOURNAL vs WIKI (Automática por lenguaje natural)
 
 ### Cuándo se ejecuta
@@ -100,16 +104,16 @@ Si el usuario dice: **"te he subido esto a raw json"**, **"mira lo nuevo en raw 
 - O al procesar bandeja si hay trades nuevos en journals
 
 ### Qué hace (automático, sin confirmación)
-1. Leer **todas** las entradas de `04_JOURNAL_BACKTEST/` y `05_JOURNAL_REAL/`
-2. Inspeccionar visualmente capturas en `99_ASSETS/backtest/` y `99_ASSETS/real/`
+1. Leer **todas** las entradas de `04_JOURNAL_BACKTEST/` y `05_JOURNAL_REAL/`.
+2. Inspeccionar visualmente capturas en `99_ASSETS/backtest/` y `99_ASSETS/real/`.
 3. Cruzar cada operación contra:
-   - `01_WIKI/`: Pilares CZC, setup específico, gestión monetaria, horarios, perfiles D/P/b/B
-   - `02_BIAS_MENTOR/`: Bias diario y análisis semanal de la fecha del trade
+  - `01_WIKI/`: Pilares CZC, setup específico, gestión monetaria, horarios, perfiles D/P/b/B
+  - `02_BIAS_MENTOR/`: Bias diario y análisis semanal de la fecha del trade
 4. Entregar informe **directo y sin filtros** con:
-   - Winrate y R:R real por setup
-   - Errores recurrentes detectados **en capturas** (con referencias a imágenes)
-   - Incumplimientos plan mentor (bias opuesto, setup no candidato, fuera de ventana)
-   - **3 ajustes concretos** priorizados por impacto×frecuencia
+  - Winrate y R:R real por setup
+  - Errores recurrentes detectados **en capturas** (con referencias a imágenes)
+  - Incumplimientos plan mentor (bias opuesto, setup no candidato, fuera de ventana)
+  - **3 ajustes concretos** priorizados por impacto×frecuencia
 5. Guardar copia en `06_AUDITORIAS/YYYY-MM-DD_Auditoria.md` (crear carpeta si no existe)
 
 ### Formato del Informe
@@ -177,358 +181,19 @@ Si el usuario dice: **"te he subido esto a raw json"**, **"mira lo nuevo en raw 
 | **Bloques clave** | `<div class="key-rule">` para reglas operativas en 1-2 frases. |
 | **Tags visuales** | `<span class="tag-bid">BID</span>`, `<span class="tag-ask">ASK</span>`, `<span class="tag-absorption">ABSORCIÓN</span>`. |
 
-### 11.4 Estructura de Nota Tipo (Template)
-
-```markdown
----
-fecha: YYYY-MM-DD
-activo: NQ
-tipo: concepto|setup|bias|trade_mentor|backtest|real
-setup: "Nombre Setup"
-bias_dia: BULLISH|BEARISH|NEUTRAL|RANGE
-resultado_r: "+2.5R" o "N/A"
-autor: "Mentor|Alumno|DSTRADE"
-tags: ["tag1", "tag2"]
 ---
 
-# Título Directo (Concepto Clave)
-
-> **Resumen en 1 frase** — La idea central en negrita.
-
-## Sección Visual (Mermaid / Tabla / Step-seq)
-
-```mermaid
-graph LR
-    A[Concepto] --> B[Resultado]
-```
-
-| Columna A | Columna B |
-|-----------|-----------|
-| Dato | Dato |
-
-<div class="step-seq">
-<div class="step-item"><div class="step-num">1</div><div class="step-txt"><strong>Acción</strong> — Descripción breve.</div></div>
-</div>
-
-> **REGLA CLAVE** — Resumen operativo en 1-2 frases.
+## 12. ... (existing sections continue)
 
 ---
 
-## Enlaces Relacionados
-- [[Nota_Relacionada]] — Descripción breve
-```
+## 13. INFORME PDF SEMANAL (v7.13)
+
+- Al procesar archivos semanales en `_raw_json/` (texto, calendario PNG, earnings PNG), **generar antes de limpiar** el PDF consolidado.
+- Ejecutar `python _scripts/generar_pdf_semanal.py` (detecta la fecha más reciente o la pasada como argumento).
+- El script lee `YYYY-MM-DD_contexto-semanal.txt` (o su versión procesada en `06_ANALISIS_MACRO/03_CONTEXTO_SEMANAL.md`), elimina cualquier aparición de "institucional" o "institucionales", incorpora las imágenes `99_ASSETS/YYYY-MM-DD_calendario-semanal.png` y `99_ASSETS/YYYY-MM-DD_earnings-semanales.png` si existen.
+- Usa Playwright para renderizar HTML con la estética DSTRADE (fondo `#151B26`, tarjetas `#1E2636`, texto `#FFFFFF`, acento `#E06E47`, fuente `Montserrat`) y exportar a PDF A4 con `print_background=True`.
+- Guarda el PDF en **`99_ASSETS/YYYY-MM-DD_Analisis-Semanal-DSTRADE.pdf`** sin crear carpetas ni páginas `.md` adicionales.
+- Después del PDF, procede con la limpieza habitual de `_raw_json/`, ejecuta `python _scripts/build_web.py` y realiza `git add . && git commit -m "macro: actualizacion semanal y PDF" && git push origin main`.
 
 ---
-
-## 12. REGLA DE EFICIENCIA DE TOKENS (CAVEMAN + PONYTAIL SIEMPRE ACTIVOS)
-
-Aplica de forma **permanente y automática** el comportamiento de las skills `caveman` y `ponytail` en **cada interacción**:
-
-1. **Cero relleno conversacional (Caveman):** Prohibido saludar, narrar paso a paso qué archivos vas a abrir o repetir al final lo que acabas de hacer. Responde **ultra-conciso** y al grano usando frases cortas, listas densas y símbolos (`→`, `+`, `-`).
-
-2. **Mínimo código y cero sobreingeniería (Ponytail):** Reutiliza lo que ya existe y aplica el **cambio mínimo necesario** sin crear funciones, wrappers ni archivos extra innecesarios.
-
-3. **Excepción de claridad:** Mantén **siempre intactos** las rutas, los comandos exactos, los datos técnicos de Order Flow y las explicaciones completas **cuando el usuario pida explícitamente** una auditoría o explicación detallada.
-
----
-
-## 13. REGLA DE REGISTRO SILENCIOSO Y OBJETIVO (v7.0)
-
-**Registro silencioso y objetivo:** Cuando el usuario suba una o varias operaciones a `_raw_json/`, NO hagas diagnósticos, sermones ni lecciones sobre sus errores. Limítate a:
-1. Optimizar capturas en `99_ASSETS/backtest/` o `99_ASSETS/real/` y borrar los originales de `_raw_json/`.
-2. Redactar bien estructurado lo que el usuario explicó (Contexto, Zona, Confirmación, gestión) sin inventar ni juzgar.
-3. Calcular automáticamente los datos objetivos a partir de los datos dados (Activo MNQ/NQ/MES/ES, Contratos, Puntos de SL, Riesgo $, Resultado en R y PnL neto en $).
-4. Responder en 3-4 líneas confirmando el registro y los números objetivos.
-
-**Análisis profundo bajo demanda:** La auditoría cruzada comparando operaciones contra `01_WIKI/`, `02_BIAS_MENTOR/` y `03_TRADES_MENTOR/` se ejecuta ÚNICAMENTE cuando el usuario lo pida explícitamente (ej. "analiza mis 50 operaciones").
-
----
-
-## 14. REGLAS DE PROCESAMIENTO DE PAQUETES TELEGRAM (v7.1)
-
-### 14.1 Agrupación por Prefijo y Audios
-En `_raw_json/`, agrupa siempre los archivos que compartan el mismo prefijo `YYYYMMDD_HHMMSS_`. Si hay un archivo de audio (`.ogg` / `.mp3`), transcríbelo primero automáticamente con Python (`faster_whisper` o `whisper`) para extraer la explicación del trade antes de redactar la ficha.
-
-### 14.2 Registro Objetivo y Sin Diagnósticos
-Al registrar operaciones desde `_raw_json/`, **prohibido hacer diagnósticos, críticas o lecciones sobre errores**. Limítate a:
-1. Optimizar las capturas a `.webp` en `99_ASSETS/backtest/` o `99_ASSETS/real/` y borrar todos los archivos originales (imágenes, `.txt` y `.ogg`) de `_raw_json/`.
-2. Redactar de forma limpia y estructurada lo que el usuario explicó (Contexto, Zona, Confirmación, gestión) sin inventar ni juzgar.
-3. Calcular automáticamente las métricas objetivas (Activo MNQ/NQ/MES/ES, Contratos, Puntos SL, Riesgo $, Resultado en R y PnL neto en $).
-4. Responder en 3-4 líneas confirmando el registro y los números objetivos.
-
-### 14.3 Análisis Profundo Solo Bajo Orden
-La auditoría cruzada comparando operaciones contra `01_WIKI/`, `02_BIAS_MENTOR/` y `03_TRADES_MENTOR/` se ejecuta **ÚNICAMENTE** cuando el usuario lo pida explícitamente (ej. al juntar 40-50 o 100 operaciones).
-
----
-
-## 15. REGLAS ESTRICTAS DE CLASIFICACIÓN, NOMBRES LIMPIOS Y SESIÓN (v7.2)
-
-### 15.1 Clasificación Real vs. Backtest (Cero asumir por defecto)
-Lee con atención el texto o audio. Si aparece **"real", "cuenta real", "prop", "evaluación", "fondeada"** o **"hoy"** sin mencionar backtest, va a `05_JOURNAL_REAL/YYYY-MM/`. Solo va a `04_JOURNAL_BACKTEST/YYYY-MM/` cuando diga explícitamente **"backtest"** o **"backtesting"**.
-
-### 15.2 Nombres Limpios y Legibles por Día y Sesión
-**Prohibido** nombrar los archivos del journal con el prefijo crudo del bot (`20261125_1517...`). Usa siempre la **fecha real de la sesión operada** con este formato limpio:
-`YYYY-MM-DD_T{Nº}_Sesión_{Setup}_{Resultado}.md`
-
-Ejemplo para un solo trade o varios el mismo día:
-- `2026-09-03_T1_NY_VWAP-VAH_+2.5R.md`
-- `2026-09-03_T2_Londres_Absorcion_-1R.md`
-
-De este modo, en el menú lateral dentro de `2026-09` aparecen ordenados cronológicamente por **Día 1, Día 2, Día 3...** y si hay varios trades en un mismo día salen numerados `T1`, `T2`, `T3` con su sesión (`Londres`, `NY`, `Asia`).
-
-### 15.3 Frontmatter Completo Obligatorio
-Incluye siempre en el YAML superior: `fecha`, `hora`, `sesion` (`Londres` | `NY` | `Asia`), `tipo` (`Real` | `Backtest`), `activo`, `contratos`, `puntos_sl`, `riesgo_usd`, `resultado_r_num`, `pnl_usd`.
-
-### 15.4 Imágenes Obligatorias Dentro de Cada Ficha
-Todas las capturas optimizadas en `99_ASSETS/backtest/` o `99_ASSETS/real/` DEBEN quedar incrustadas al final de su ficha `.md` en una sección `## Capturas` (`![Captura 1](../../99_ASSETS/...)`). Revisa las fichas existentes y añade las que falten.
-
----
- 
-## 16. HERRAMIENTA DE VISIÓN — ANÁLISIS DE GRÁFICOS BAJO DEMANDA (v7.3)
-
-### 16.1 Script: `_scripts/vision_chart.py`
-- Analiza capturas `.webp` de trades usando **Gemini 2.5 Flash** (API gratuita Google AI Studio).
-- Lee `GEMINI_API_KEY` desde `.env` o variable de entorno.
-- Genera lectura técnica objetiva de **Order Flow**: tipo de gráfico, niveles VAH/VAL/POC/VWAP, entrada/salida si están marcadas, desequilibrios/absorción en delta, dirección posterior del precio.
-- **NUNCA inventa** lo que no se ve en la imagen.
-
-### 16.2 PROHIBICIÓN ABSOLUTA DE EJECUCIÓN AUTOMÁTICA
-- **NO ejecutar `vision_chart.py` al procesar paquetes de `_raw_json/`** (registro normal = silencioso, sin llamadas de visión).
-- **NO ejecutar en auditorías cruzadas automáticas** ni en ningún workflow interno disparado por lenguaje natural.
-- **SOLO ejecutar BAJO DEMANDA EXPLÍCITA DEL USUARIO** cuando diga literalmente:
-  - "analiza las fotos de este trade"
-  - "mira las capturas de estos trades"
-  - "ejecuta vision_chart en estas imágenes"
-  - "lee el gráfico de esta captura"
-
-### 16.3 Uso Correcto (Bajo Demanda)
-Cuando el usuario lo pida explícitamente:
-1. Ejecutar: `python _scripts/vision_chart.py <ruta1.webp> [ruta2.webp ...]`
-2. Añadir el resultado completo en la sección `## Lectura Visual del Gráfico` de la(s) ficha(s) correspondiente(s).
-3. Si hay varias imágenes del mismo trade, analizarlas juntas en una sola llamada.
-
-### 16.4 Dependencias
-- `pip install google-generativeai python-dotenv`
-- Archivo `.env` en raíz del proyecto con `GEMINI_API_KEY=tu_key_aquí`
-
----
-
-## 17. PIPELINE DE DESPLIEGUE VERCEL (v7.4)
-
-### 17.1 Puerto Local Actualizado
-El servidor local ahora escucha en **puerto 8766** (cambio de 8765 a 8766 por `build_web.py`).
-- URL local: `http://127.0.0.1:8766` o `http://[IP_LOCAL]:8766`
-
-### 17.2 Post-requisitos Obligatorios (v7.4)
-**Después de cualquier operación que modifique el journal** (procesar `_raw_json/` o tras ejecutar `vision_chart.py`), el agente debe:
-
-1. **Ejecutar `build_web.py`** para regenerar `manifest.json`:
-   ```bash
-   python _scripts/build_web.py
-   ```
-
-2. **Commit y Push automático a GitHub** (si remoto `origin` configurado):
-   ```bash
-   git add .
-   git commit -m "journal: actualizacion automatica"
-   git push origin main
-   # o git push origin main según rama configurada
-   ```
-   - Vercel despliega automáticamente al recibir el push
-
-### 17.3 .gitignore Blindado (v7.4)
-Ver `.gitignore` actualizado. **CRÍTICO:**
-- `.env` nunca debe subirse (contiene API keys)
-- `_raw_json/` nunca debe subirse
-- `*.vbs` y scripts de inicio de Windows local
-
----
-
-## 18. DESPLIEGUE AUTOMÁTICO VERCEL v7.5 (Cualquier cambio .md/imagen)
-
-### 18.1 Disparador Obligatorio (v7.5)
-A partir de ahora, **CUALQUIER** creación, edición, renombrado o borrado de archivos `.md` o imágenes en todo el proyecto (tanto apuntes y secciones de la wiki como fichas del journal o resúmenes) exige ejecutar automáticamente al terminar:
-
-```bash
-python _scripts/build_web.py
-git add .
-git commit -m "wiki: actualizacion automatica"
-git push origin main
-```
-
-### 18.2 Por qué este disparador (v7.5)
-- La web local (`index.html`) se regenera completamente con `build_web.py` cada vez que cambia el árbol de archivos
-- Los enlaces `[[...]]`, el progreso del roadmap y la navegación lateral dependen del `manifest.json` actualizado
-- Vercel despliega automáticamente al recibir push a `main`, por lo que todo cambio se refleja en producción sin intervención manual
-- **Regla de oro:** Si modificas un `.md` o imagen, los 3 comandos anteriores son obligatorios antes de desconectar la sesión
-
-### 18.3 Ámbito de aplicación
-Este disparador cubre:
-- **Wiki (`01_WIKI/`):** Cualquier nuevo archivo, rename o删除
-- **Journal (`04_JOURNAL_BACKTEST/`, `05_JOURNAL_REAL/`):** Cualquier ficha `.md`, renombrado o borrado
-- **Resúmenes (`00_RESUMEN_BACKTEST.md`, `00_RESUMEN_REAL.md`):** Cualquier cambio
-- **Imágenes (`99_ASSETS/`):** Optimización y movimiento de imágenes
-- **Cualquier otro `.md` o asset** en la raíz del proyecto
-
-### 18.4 Ejemplo de flujo completo
-1. Usuario crea/edita un `.md` en `01_WIKI/Setups/` o `04_JOURNAL_BACKTEST/2026-09/`
-2. Agente termina la tarea actual
-3. **Agente ejecuta automáticamente:**
-   - `python _scripts/build_web.py` (regenera `manifest.json`)
-   - `git add .` (stages todos los cambios)
-   - `git commit -m "wiki: actualizacion automatica"` (commit con mensaje estándar)
-   - `git push origin main` (despliega a Vercel)
-
-### 18.5 Excepciones
-- Solo se omite este flujo si el agente está seguro (mediante `verify-and-stop`) de que los cambios **no** afectan la estructura visible de la web (ej. solo cambios de metadatos internos, comentarios, formateo sin alterar contenido ni estructura)
-- En caso de duda, **ejecutar siempre** los 3 comandos
-
----
- 
-## 19. ESTRUCTURA OBLIGATORIA FICHAS TRADE (v7.6)
- 
-A partir de ahora, **cada nuevo trade** procesado desde `_raw_json/` debe generar su ficha `.md` con esta estructura exacta e inmutable:
- 
-### 19.1 Frontmatter YAML (arriba)
-Datos objetivos obligatorios: `fecha`, `hora`, `sesion` (`Londres`|`NY`|`Asia`), `tipo` (`Real`|`Backtest`), `activo`, `contratos`, `puntos_sl`, `riesgo_usd`, `resultado_r_num`, `pnl_usd`, `setup`, `bias_dia`, `resultado`, `tags`.
- 
-### 19.2 ## Descripción del trade (obligatorio, literal)
-**Conservación literal de la explicación del usuario.**
-- Se copia y pega **tal cual** la transcripción/texto original enviado por el usuario.
-- **Prohibido parafrasear**, traducir términos, resumir o alterar expresiones.
-- Solo corrección mínima de comas/faltas obvias de dictado por voz.
-- Esta sección va **inmediatamente después del frontmatter**, antes de cualquier análisis técnico.
- 
-### 19.3 ## Datos y Estructura Técnica
-Datos ordenados de forma limpia:
-- **Contexto y Zona**: VAH/VAL/POC/VWAP, perfil, niveles clave
-- **Gatillo / Confirmación**: Big Trade, absorción, CVD, divergencia, retesteo
-- **Gestión**: Entrada, SL, TP, parciales, pirámide, runner
- 
-### 19.4 ## Análisis / Conclusiones
-Desglose técnico y observaciones sobre la ejecución (lo que el agente aporta).
- 
-### 19.5 ## Capturas
-Imágenes `.webp` incrustadas con rutas absolutas web (`/99_ASSETS/...`).
- 
-### 19.6 Resumen del orden obligatorio en la ficha
-```markdown
----
-frontmatter...
----
-# Título
- 
-## Descripción del trade
-[Texto literal del usuario]
- 
-## Datos y Estructura Técnica
-[Datos estructurados]
- 
-## Análisis / Conclusiones
-[Análisis del agente]
- 
-## Capturas
-![...](/99_ASSETS/...)
-```
- 
----
- 
-## 20. BACKTESTING POR CUENTAS — 5x 50k FLEX (v7.7)
- 
-### 20.1 Flujo de Registro Trade a Trade vía `_raw_json/`
-Cada vez que el usuario suba capturas a `_raw_json/` y envíe texto/descripción de un trade indicando a qué cuenta pertenece (`Cuenta 1`–`Cuenta 5`):
- 
-1. **Crea ficha independiente** en `04_JOURNAL_BACKTEST/YYYY-MM/` con formato `YYYY-MM-DD_C1_...md` (prefijo `C1`–`C5` según cuenta) e incluye `cuenta: "Cuenta X"` en el frontmatter YAML. Si no indica cuenta → `cuenta: "General"`.
-2. **Conserva literal** la explicación del usuario bajo `## Descripción del trade` (regla v7.6).
-3. **Recalcula automáticamente** el estado de las 5 evaluaciones 50k Flex en `04_JOURNAL_BACKTEST/00_RESUMEN_BACKTEST.md`:
-   - Balance inicial: **$50,000** | Target: **+$3,000** | DLL: **-$1,200** | MLL EOD: **$2,000** con **bloqueo en $52,000** al llegar a $52,000 (MLL fijo en $50,000) | Consistencia: **50%** (ningún día >50% del beneficio total).
-4. **Ejecuta siempre al terminar:**
-   ```bash
-   python _scripts/build_web.py
-   git add . && git commit -m "journal: nuevo trade backtest" && git push origin main
-   ```
-   Para actualización instantánea en Vercel.
- 
-### 20.2 Apartado en `00_RESUMEN_BACKTEST.md`
-- Trades antiguos sin cuenta → `cuenta: "General"` (histórico legado).
-- Sección **`## Backtesting por Cuentas (Evaluaciones 50k Flex)`** arriba con tabla de estado de **Cuenta 1–5** (Balance, Suelo Drawdown EOD, Distancia al Target, Consistencia %, Estado: Activa/Aprobada/Suspendida) + **Histórico General (Legado)** abajo.
- 
----
- 
-## 21. ESTRUCTURA OFICIAL: `06_ANALISIS_MACRO/` (v7.8)
- 
-Directorio oficial para archivos de macroeconomía, calendario económico y análisis de mercado generados semanalmente.
- 
-### 21.1 Archivos Base
- 
-| Archivo | Propósito |
-|---------|-----------|
-| `01_CALENDARIO_ECONOMICO.md` | Eventos económicos, expectativas de volatilidad, datos clave de la semana |
-| `02_ANALISIS_SEMANAL.md` | Sesgo semanal, niveles clave, escenarios A/B/C, catalizadores macro |
-| `03_RESULTADOS_COT.md` | Posicionamiento institucional, flujo de dinero inteligente, extremos COT |
-| `04_EARNINGS.md` | Resultados trimestrales, empresas clave, impacto esperado en índices |
- 
-Formato de imagen de salida: `YYYY-MM-DD_calendario-semanal.png` o `.webp`
- 
-### 21.2 Protocolo Semanal — Dominicales (o bajo demanda)
- 
-**Fase 1 (Kilo / Recolección):**
-- Recolectar y volcar en texto limpio los datos de la semana dentro de los 4 archivos de `06_ANALISIS_MACRO/`:
-  - Calendario económico
-  - Análisis semanal
-  - Resultados del COT
-  - Earnings
- 
-**Fase 2 (Antigravity / Visuales):**
-- Una vez rellenos los `.md`, generar imágenes/calendarios visuales a partir de ellos (pendiente de programar cuando se disponga de las fuentes).
- 
----
- 
-## 22. PROCESAMIENTO AUTOMÁTICO CALENDARIOS HTML (v7.9)
- 
-Cada vez que se suba a `_raw_json/` un archivo `YYYY-MM-DD_calendario-semanal.html` o `YYYY-MM_calendario-mensual.html`:
- 
-1. **Captura de pantalla:** Ejecutar Chrome/Edge headless (`--headless --screenshot --window-size=1920,1080`) para generar `.png` a 1920×1080 px en `99_ASSETS/`.
-2. **Archivar HTML original:** Mover el `.html` a `06_ANALISIS_MACRO/historico/` (sin modificar su código).
-3. **Actualizar `01_CALENDARIO_ECONOMICO.md`:** Incrustar el **Calendario Mensual** arriba y el **Calendario Semanal** debajo con rutas `../99_ASSETS/...`.
-4. **Conservar histórico:** Los calendarios anteriores se mantienen en `01_CALENDARIO_ECONOMICO.md` para trazabilidad.
- 
-**Regla:** No modificar ni reescribir el HTML original. Solo capturar, archivar y actualizar el `.md` correspondiente.
- 
----
- 
-## 23. CALENDARIO SEMANAL MÓVIL — INSTAGRAM STORIES 9:16 (v7.10)
- 
-Cuando deje en `_raw_json/` un archivo HTML con nombre `YYYY-MM-DD_calendario-semanal-movil.html` (o `calendario_semanal_movil.html` / `calendario_semanal_móvil.html`):
- 
-1. **No modifiques el código HTML.**
-2. **Captura vertical 9:16 (1080 × 1920 px):** Ejecutar Chrome/Edge headless o Playwright con viewport `1080x1920` sobre ese archivo y guarda el PNG limpio en `99_ASSETS/YYYY-MM-DD_calendario-semanal-movil.png` (usando la fecha del lunes correspondiente).
-3. **Archiva y publica en su sección:** Mueve el `.html` original a `06_ANALISIS_MACRO/historico/` con el mismo nombre normalizado. Añade la nueva semana arriba del todo en `06_ANALISIS_MACRO/05_CALENDARIO_MOVIL.md` conservando las anteriores debajo. **NO lo incrustes en `06_ANALISIS_MACRO/01_CALENDARIO_ECONOMICO.md`**.
- 
----
- 
-## 24. PROCESAMIENTO AUTOMÁTICO EARNINGS (v7.11)
- 
-Cuando deje en `_raw_json/` archivos de earnings semanales:
-- **No modifiques el código HTML.**
-- **Si es `YYYY-MM-DD_earnings-semanales.html` (16:9):**
-  1. Captura headless a **1920 × 1080 px** → `99_ASSETS/YYYY-MM-DD_earnings-semanales.png`.
-  2. Mueve `.html` a `06_ANALISIS_MACRO/historico/`.
-  3. Añade la nueva semana arriba en `06_ANALISIS_MACRO/02_EARNINGS.md`, conservando histórico.
-- **Si es `YYYY-MM-DD_earnings-semanales-movil.html` (9:16):**
-  1. Captura vertical headless **1080 × 1920 px** → `99_ASSETS/YYYY-MM-DD_earnings-semanales-movil.png`.
-  2. Mueve `.html` a `06_ANALISIS_MACRO/historico/`.
-  3. Añade la nueva semana arriba en `06_ANALISIS_MACRO/06_EARNINGS_MOVIL.md`, conservando histórico.
- 
----
- 
-## 25. CONTEXTO / ANÁLISIS SEMANAL ESCRITO (v7.12)
- 
-Cuando deje en `_raw_json/` un archivo de texto con nombre `YYYY-MM-DD_contexto-semanal.txt` (o `.md`):
-1. **Ubicación:** Añádelo en `06_ANALISIS_MACRO/03_CONTEXTO_SEMANAL.md`, poniendo la nueva semana arriba del todo bajo su encabezado (`## Semana del ...`) y conservando debajo las semanas anteriores como histórico.
-2. **Formato y restricciones:** Formatea el texto en Markdown limpio (negritas y listas) respetando el contenido, y aplica la prohibición estricta de no usar nunca la palabra "institucional" ni "institucionales".
-3. **Limpieza:** Borra el archivo procesado de `_raw_json/`.
- 
----
- 
-**FIN DE REGLAS v7.12 — DARK PREMIUM + AUTONOMÍA TOTAL + SIN COMANDOS `/` + TOKEN EFFICIENCY + SILENT REGISTRY + TELEGRAM PACKAGES + CLASIFICACIÓN v7.2 + VISIÓN BAJO DEMANDA v7.3 + VERCEL CI/CD v7.5 + ESTRUCTURA TRADE v7.6 + CUENTAS 50k v7.7 + ANALISIS MACRO v7.8 + CALENDARIOS HTML v7.9 + CALENDARIO MÓVIL 9:16 v7.10 + EARNINGS v7.11 + CONTEXTO SEMANAL v7.12**

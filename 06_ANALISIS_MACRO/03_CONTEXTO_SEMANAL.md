@@ -13,22 +13,23 @@ tags: ["macro", "contexto_semanal", "analisis"]
 
 ## Semana del 7 al 11 de Diciembre de 2026
 
-📅 **ANÁLISIS SEMANAL · SEMANA 7 – 11 DIC (Hora ESP)**
+📋 **RESUMEN MACRO Y POSICIONAMIENTO · SEMANA 7 – 11 DIC**
 
-Semana clave marcada por el FOMC, el CPI y resultados pesados en tech (Broadcom), con el arranque limpio para lectura técnica:
+⏪ **LO QUE PASÓ LA SEMANA ANTERIOR**
+• Semana marcada en la recta final por el golpe en **Nvidia (-7,81%)** y un **dato de empleo (NFP) negativo**, dejando dudas en el sector tecnológico justo antes de la cita con la Reserva Federal.
 
-• Lunes 7/12: Sin noticias de alto impacto (digestión del NFP).
-• Martes 8/12: Día Pre-FOMC (sin datos relevantes; máxima prudencia).
-• Miércoles 9/12 — DÍA REY:
-  • 16:30: Inventarios de petróleo crudo (EIA).
-  • 20:00: Decisión de tipos de la Fed (FOMC) + Dot Plot.
-  • 20:30: Rueda de prensa de Kevin Warsh (la subida de 25 pb ya está descontada; el foco está en el tono para 2027).
-• Jueves 10/12:
-  • 14:30: CPI (dato clave de inflación tras la Fed).
-  • 16:30: Inventarios de gas natural (EIA).
-  • ⚠️ Foco en chips: Comparecencia del Secretario de Comercio en el Senado por las restricciones a Nvidia en China (atentos a titulares en el NQ).
-• Viernes 11/12:
-  • 14:30: Ventas Minoristas (Retail Sales).
+📅 **LO QUE VIENE ESTA SEMANA** *(Hora NY)*
+Semana clave con dos platos fuertes en menos de 24 horas (**Fed + CPI**):
+• **Lunes 7:** Primera sesión tras la caída de Nvidia y el empleo; toca ver si sigue la debilidad en tecnológicas.
+• **Martes 8:** Arranca la reunión de dos días del FOMC.
+• **Miércoles 9:** Inventarios de crudo EIA (10:30), **decisión de tipos de la Fed** (14:00 — el mercado ya descuenta una subida de 25 pb) y **rueda de prensa de Warsh** (14:30). Tras el cierre presentan **Broadcom** y **Adobe**.
+• **Jueves 10:** Dato de **CPI** de noviembre y paro semanal (8:30). Tras el cierre presenta **Costco**.
+• **Viernes 11:** Cierre de semana digiriendo la Fed y la inflación.
 
-> 🎯 Foco de la semana: Lunes y martes limpios antes de que entre toda la volatilidad entre el miércoles tarde (Warsh + cierre con Broadcom) y el jueves a las 14:30 con el CPI
+📊 **COT SEMANAL** *(Posicionamiento · datos del 01/12)*
+• **S&P 500 (ES) — Neutral:** Las gestoras cierran algunos cortos, pero los fondos frenan compras. Sin ventaja clara.
+• **Nasdaq (NQ) — Neutral:** Flujos opuestos entre grandes gestoras y fondos especulativos; posicionamiento equilibrado.
+• **Crudo (CL) — Neutral / ligero sesgo bajista:** Los especuladores frenan ventas pero siguen en zona baja; en el petróleo siguen mandando los titulares.
+
+🎯 **En resumen:** Posicionamiento muy plano a la espera de que la Fed el miércoles y el CPI el jueves marquen el rumbo de la semana.
 

@@ -762,6 +762,11 @@
             "path": "06_ANALISIS_MACRO/02_EARNINGS.md"
           },
           {
+            "name": "03_CONTEXTO_SEMANAL.md",
+            "type": "file",
+            "path": "06_ANALISIS_MACRO/03_CONTEXTO_SEMANAL.md"
+          },
+          {
             "name": "03_RESULTADOS_COT.md",
             "type": "file",
             "path": "06_ANALISIS_MACRO/03_RESULTADOS_COT.md"

@@ -14,3 +14,6 @@ tags: ["macro", "earnings", "desktop"]
 > Resumen visual de resultados trimestrales (versión horizontal 16:9 para escritorio y Discord).
 
 ## Próximas Entradas de Earnings Semanales
+
+### Semana del 7 al 11 de Diciembre de 2026
+![Earnings 2026-12-07](/99_ASSETS/2026-12-07_earnings-semanales.png)

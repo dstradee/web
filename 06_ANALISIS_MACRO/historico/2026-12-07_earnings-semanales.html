@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSTRADE — Corporate Radar · 07 — 11 Diciembre 2026</title>
+  <meta name="description" content="Resultados empresariales con impacto en volatilidad y liquidez de NQ / ES." />
+  <meta property="og:title" content="DSTRADE Corporate Radar" />
+  <meta property="og:description" content="Resultados empresariales con impacto en volatilidad y liquidez de NQ / ES." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-main: #151B26;
+      --bg-day: #18202D;
+      --bg-day-peak: #1A2230;
+      --bg-quiet: #171E2B;
+      --bg-card: #1D2637;
+      --bg-card-secondary: #212B3E;
+      --bg-card-hero: #232C3F;
+      --orange: #E06E47;
+      --white: #FFFFFF;
+      --gray: #B8C0CC;
+      --gray-muted: #94A2B6;
+      --border-subtle: #252F42;
+      --border-day: #263145;
+      --border-card: #2E3A50;
+      --border-secondary: #8391A7;
+      --u: min(calc(100vw / 1920), calc(100vh / 1080));
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--bg-main);
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Lienzo Editorial Desktop 1920x1080 (16:9) */
+    .canvas {
+      width: calc(1920 * var(--u));
+      height: calc(1080 * var(--u));
+      padding: calc(28 * var(--u)) calc(52 * var(--u)) calc(24 * var(--u));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: calc(16 * var(--u));
+      background-color: var(--bg-main);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* 1. CABECERA */
+    .header {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      column-gap: calc(32 * var(--u));
+      row-gap: calc(6 * var(--u));
+      padding-bottom: calc(14 * var(--u));
+      border-bottom: max(1px, calc(1 * var(--u))) solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(24 * var(--u));
+    }
+
+    .week-kicker {
+      font-size: calc(16 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--orange);
+      text-transform: uppercase;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: calc(5 * var(--u));
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: calc(27 * var(--u));
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      line-height: 1;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .brand-accent {
+      width: 100%;
+      height: max(1.5px, calc(2 * var(--u)));
+      background-color: var(--orange);
+    }
+
+    .title {
+      grid-column: 1;
+      font-size: calc(46 * var(--u));
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.02;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      grid-column: 2;
+      justify-self: end;
+      text-align: right;
+      font-size: calc(18 * var(--u));
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--gray);
+    }
+
+    /* 2. DISTRIBUCIÓN SEMANAL HORIZONTAL POR DÍAS */
+    .week-flow {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: calc(248 * var(--u)) minmax(0, 1fr) calc(248 * var(--u));
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+      column-gap: calc(18 * var(--u));
+      row-gap: calc(16 * var(--u));
+    }
+
+    /* Días sin catalizadores: compactos y alineados a la retícula */
+    .day-quiet {
+      background-color: var(--bg-quiet);
+      border: max(1px, calc(1 * var(--u))) solid var(--border-day);
+      border-radius: calc(4 * var(--u));
+      padding: calc(20 * var(--u)) calc(22 * var(--u));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: calc(10 * var(--u));
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .week-flow > .day-quiet:first-child {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .week-flow > .day-quiet:last-child {
+      grid-column: 3;
+      grid-row: 3;
+    }
+
+    .day-quiet-title {
+      font-size: calc(17 * var(--u));
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: var(--gray);
+      text-transform: uppercase;
+      white-space: nowrap;
+      padding-bottom: calc(8 * var(--u));
+      border-bottom: max(1px, calc(1 * var(--u))) solid var(--border-subtle);
+      width: 100%;
+    }
+
+    .day-quiet-text {
+      font-size: calc(15 * var(--u));
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--gray);
+      text-align: left;
+    }
+
+    /* Contenedor dedicado para cada día activo */
+    .day-panel {
+      background-color: var(--bg-day);
+      border: max(1px, calc(1 * var(--u))) solid var(--border-day);
+      border-radius: calc(4 * var(--u));
+      padding: calc(16 * var(--u)) calc(22 * var(--u)) calc(18 * var(--u));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      column-gap: calc(18 * var(--u));
+      row-gap: calc(10 * var(--u));
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .week-flow > .day-panel:nth-child(2) {
+      grid-column: 2 / 4;
+      grid-row: 1;
+    }
+
+    .week-flow > .day-panel:nth-child(4) {
+      grid-column: 1 / 3;
+      grid-row: 3;
+    }
+
+    .day-panel--peak {
+      grid-column: 1 / 4;
+      grid-row: 2;
+      background-color: var(--bg-day-peak);
+      border-color: #36435C;
+      border-top: max(2px, calc(2 * var(--u))) solid var(--orange);
+      padding: calc(18 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u));
+      grid-template-columns: calc(226 * var(--u)) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      column-gap: calc(18 * var(--u));
+      row-gap: calc(10 * var(--u));
+    }
+
+    .day-head {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: calc(9 * var(--u));
+      border-bottom: max(1px, calc(1 * var(--u))) solid var(--border-subtle);
+    }
+
+    .day-title {
+      font-size: calc(19 * var(--u));
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .day-title-num {
+      color: var(--gray);
+      margin-left: calc(6 * var(--u));
+    }
+
+    .day-panel--peak .day-title-num {
+      color: var(--orange);
+    }
+
+    .day-tag {
+      font-size: calc(12 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: var(--gray-muted);
+      text-transform: uppercase;
+    }
+
+    .day-panel--peak .day-tag {
+      color: var(--orange);
+    }
+
+    /* Bloques BMO / AMC dentro de cada día */
+    .session-group {
+      display: flex;
+      flex-direction: column;
+      gap: calc(9 * var(--u));
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .day-panel:not(.day-panel--peak) .day-head + .session-group {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .day-panel:not(.day-panel--peak) .day-head + .session-group + .session-group {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .day-panel--peak .session-empty {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .day-panel--peak .session-group {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      column-gap: calc(18 * var(--u));
+      row-gap: calc(9 * var(--u));
+    }
+
+    .day-panel--peak .session-header {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .day-panel--peak .card--hero {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .day-panel--peak .card:not(.card--hero) {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .session-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(12 * var(--u));
+    }
+
+    .session-name {
+      font-size: calc(12 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+
+    .session-empty {
+      background-color: var(--bg-main);
+      border: max(1px, calc(1 * var(--u))) dashed #2C374C;
+      border-radius: calc(3 * var(--u));
+      padding: calc(18 * var(--u)) calc(18 * var(--u));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: calc(10 * var(--u));
+      min-height: 0;
+    }
+
+    .session-empty-text {
+      font-size: calc(15 * var(--u));
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--gray-muted);
+    }
+
+    /* 3. TARJETAS HORIZONTALES DE EMPRESAS */
+    .card {
+      flex: 1 1 auto;
+      background-color: var(--bg-card);
+      border: max(1px, calc(1 * var(--u))) solid var(--border-card);
+      border-radius: calc(3 * var(--u));
+      padding: calc(20 * var(--u)) calc(22 * var(--u));
+      display: grid;
+      grid-template-columns: calc(144 * var(--u)) minmax(0, 1fr) calc(182 * var(--u));
+      align-items: center;
+      gap: calc(18 * var(--u));
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* Nivel 2: Costco — Énfasis secundario */
+    .card--secondary {
+      background-color: var(--bg-card-secondary);
+      border: max(1px, calc(1.5 * var(--u))) solid var(--border-secondary);
+      padding: calc(20 * var(--u)) calc(22 * var(--u));
+    }
+
+    /* Nivel 1: Broadcom — Máximo protagonismo */
+    .card--hero {
+      background-color: var(--bg-card-hero);
+      border: max(2px, calc(2.5 * var(--u))) solid var(--orange);
+      padding: calc(22 * var(--u)) calc(24 * var(--u));
+      grid-template-columns: calc(172 * var(--u)) minmax(0, 1fr) calc(208 * var(--u));
+      gap: calc(20 * var(--u));
+    }
+
+    /* Columna izquierda: Ticker (elemento más visible) */
+    .ticker-box {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-right: calc(16 * var(--u));
+      border-right: max(1px, calc(1 * var(--u))) solid #2F3C53;
+      min-height: calc(58 * var(--u));
+    }
+
+    .card--secondary .ticker-box {
+      border-right-color: #4D5B74;
+    }
+
+    .card--hero .ticker-box {
+      border-right-color: rgba(224, 110, 71, 0.5);
+      padding-right: calc(20 * var(--u));
+      min-height: calc(76 * var(--u));
+    }
+
+    .ticker {
+      font-size: calc(38 * var(--u));
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--white);
+    }
+
+    .card--hero .ticker {
+      font-size: calc(50 * var(--u));
+      color: var(--orange);
+    }
+
+    /* Columna central: Empresa, Sector y Horario */
+    .company-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: calc(6 * var(--u));
+      min-width: 0;
+    }
+
+    .importance-label {
+      font-size: calc(12 * var(--u));
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--orange);
+    }
+
+    .importance-label--secondary {
+      color: var(--white);
+    }
+
+    .company-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: calc(10 * var(--u));
+    }
+
+    .company-name {
+      font-size: calc(22 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .card--hero .company-name {
+      font-size: calc(27 * var(--u));
+      font-weight: 800;
+    }
+
+    .sector {
+      font-size: calc(15 * var(--u));
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--gray);
+    }
+
+    .card--hero .sector {
+      font-size: calc(16 * var(--u));
+    }
+
+    .schedule {
+      font-size: calc(14 * var(--u));
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--gray-muted);
+      margin-top: calc(2 * var(--u));
+    }
+
+    .card--hero .schedule {
+      font-size: calc(15 * var(--u));
+      color: var(--white);
+    }
+
+    /* Columna derecha: Mercado (NQ/ES) + Impacto esperado */
+    .impact-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      padding-left: calc(16 * var(--u));
+      border-left: max(1px, calc(1 * var(--u))) solid #2F3C53;
+      gap: calc(4 * var(--u));
+      min-width: 0;
+    }
+
+    .card--secondary .impact-box {
+      border-left-color: #4D5B74;
+    }
+
+    .card--hero .impact-box {
+      border-left-color: rgba(224, 110, 71, 0.5);
+      padding-left: calc(18 * var(--u));
+    }
+
+    .market-label {
+      font-size: calc(12 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    .market-code {
+      font-weight: 800;
+      color: var(--white);
+      margin-left: calc(4 * var(--u));
+    }
+
+    .card--hero .market-label {
+      color: var(--white);
+    }
+
+    .card--hero .market-code {
+      color: var(--orange);
+    }
+
+    .move-value {
+      font-size: calc(34 * var(--u));
+      font-weight: 800;
+      line-height: 1.08;
+      color: var(--white);
+      margin-top: calc(2 * var(--u));
+      white-space: nowrap;
+    }
+
+    .card--hero .move-value {
+      font-size: calc(44 * var(--u));
+      color: var(--orange);
+    }
+
+    .move-caption {
+      font-size: calc(11 * var(--u));
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-muted);
+    }
+
+    /* 4. ZONA INFERIOR: LEYENDA Y NOTA DE RIESGO */
+    .footer {
+      flex-shrink: 0;
+      border-top: max(1px, calc(1 * var(--u))) solid var(--border-subtle);
+      padding-top: calc(12 * var(--u));
+      display: flex;
+      flex-direction: column;
+      gap: calc(8 * var(--u));
+    }
+
+    .legend-grid {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(24 * var(--u));
+      font-size: calc(12.5 * var(--u));
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: calc(10 * var(--u));
+    }
+
+    .legend-swatch {
+      width: calc(12 * var(--u));
+      height: calc(12 * var(--u));
+      border: max(1.5px, calc(2 * var(--u))) solid var(--orange);
+      background-color: var(--bg-card-hero);
+      border-radius: calc(2 * var(--u));
+      flex-shrink: 0;
+    }
+
+    .legend-code {
+      font-size: calc(11.5 * var(--u));
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+
+    .footer-meta {
+      padding-top: calc(10 * var(--u));
+      border-top: max(1px, calc(1 * var(--u))) solid #1E2737;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(24 * var(--u));
+    }
+
+    .footer-top-line {
+      display: flex;
+      align-items: center;
+      gap: calc(24 * var(--u));
+      font-size: calc(13.5 * var(--u));
+    }
+
+    .signature {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      white-space: nowrap;
+    }
+
+    .signature-dot {
+      color: var(--orange);
+      margin: 0 calc(6 * var(--u));
+    }
+
+    .source {
+      font-weight: 500;
+      color: var(--gray-muted);
+      white-space: nowrap;
+    }
+
+    .risk-note {
+      font-size: calc(13 * var(--u));
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--gray);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <!-- 1. CABECERA -->
+    <header class="header">
+      <div class="header-top">
+        <div class="week-kicker num">SEMANA 07 — 11 DICIEMBRE 2026</div>
+        <div class="brand">
+          <div class="brand-name">DSTRADE</div>
+          <div class="brand-accent"></div>
+        </div>
+      </div>
+      <h1 class="title">CORPORATE RADAR</h1>
+      <p class="subtitle">Resultados empresariales con impacto en volatilidad y liquidez de NQ / ES.</p>
+    </header>
+
+    <!-- 2. LOS CINCO DÍAS DE LA SEMANA -->
+    <section class="week-flow" aria-label="Calendario semanal de resultados empresariales">
+      <!-- LUNES 07 -->
+      <div class="day-quiet">
+        <h2 class="day-quiet-title num">LUNES 07</h2>
+        <p class="day-quiet-text">Sin catalizadores corporativos relevantes.</p>
+      </div>
+
+      <!-- MARTES 08 -->
+      <section class="day-panel" aria-label="Martes 08">
+        <div class="day-head">
+          <h2 class="day-title">MARTES <span class="day-title-num num">08</span></h2>
+          <span class="day-tag">2 RESULTADOS</span>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">PRE-APERTURA NY (BMO)</span>
+          </div>
+          <article class="card">
+            <div class="ticker-box">
+              <div class="ticker">AZO</div>
+            </div>
+            <div class="company-box">
+              <div class="company-row">
+                <span class="company-name">AUTOZONE</span>
+              </div>
+              <div class="sector">Consumo / Automoción</div>
+              <div class="schedule num">Horario: antes de la apertura</div>
+            </div>
+            <div class="impact-box">
+              <div class="market-label">FUTURO <span class="market-code">ES</span></div>
+              <div class="move-value num">±6,2 %</div>
+              <div class="move-caption">Impacto esperado</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">TRAS EL CIERRE NY (AMC)</span>
+          </div>
+          <article class="card">
+            <div class="ticker-box">
+              <div class="ticker">SNPS</div>
+            </div>
+            <div class="company-box">
+              <div class="company-row">
+                <span class="company-name">SYNOPSYS</span>
+              </div>
+              <div class="sector">Software / Diseño de chips e IA</div>
+              <div class="schedule num">Horario: 22:05 ESP / 16:05 NY</div>
+            </div>
+            <div class="impact-box">
+              <div class="market-label">FUTURO <span class="market-code">NQ</span></div>
+              <div class="move-value num">±9,6 %</div>
+              <div class="move-caption">Impacto esperado</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- MIÉRCOLES 09 -->
+      <section class="day-panel day-panel--peak" aria-label="Miércoles 09">
+        <div class="day-head">
+          <h2 class="day-title">MIÉRCOLES <span class="day-title-num num">09</span></h2>
+          <span class="day-tag">FOCO PRINCIPAL DE LA SEMANA</span>
+        </div>
+
+        <div class="session-empty">
+          <span class="session-name">PRE-APERTURA NY (BMO)</span>
+          <span class="session-empty-text">Sin resultados seleccionados.</span>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">TRAS EL CIERRE NY (AMC)</span>
+          </div>
+
+          <!-- BROADCOM (AVGO) — MÁXIMO PROTAGONISMO -->
+          <article class="card card--hero">
+            <div class="ticker-box">
+              <div class="ticker">AVGO</div>
+            </div>
+            <div class="company-box">
+              <div class="importance-label">IMPORTANCIA: MÁXIMA</div>
+              <div class="company-row">
+                <span class="company-name">BROADCOM</span>
+              </div>
+              <div class="sector">Semiconductores / Inteligencia artificial</div>
+              <div class="schedule num">Horario: 22:15 ESP / 16:15 NY</div>
+            </div>
+            <div class="impact-box">
+              <div class="market-label">FUTURO <span class="market-code">NQ</span></div>
+              <div class="move-value num">±10,2 %</div>
+              <div class="move-caption">Impacto esperado</div>
+            </div>
+          </article>
+
+          <!-- ADOBE (ADBE) -->
+          <article class="card">
+            <div class="ticker-box">
+              <div class="ticker">ADBE</div>
+            </div>
+            <div class="company-box">
+              <div class="company-row">
+                <span class="company-name">ADOBE</span>
+              </div>
+              <div class="sector">Software / Inteligencia artificial</div>
+              <div class="schedule num">Horario: 22:05 ESP / 16:05 NY</div>
+            </div>
+            <div class="impact-box">
+              <div class="market-label">FUTURO <span class="market-code">NQ</span></div>
+              <div class="move-value num">±10,2 %</div>
+              <div class="move-caption">Impacto esperado</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- JUEVES 10 -->
+      <section class="day-panel" aria-label="Jueves 10">
+        <div class="day-head">
+          <h2 class="day-title">JUEVES <span class="day-title-num num">10</span></h2>
+          <span class="day-tag">2 RESULTADOS</span>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">PRE-APERTURA NY (BMO)</span>
+          </div>
+          <article class="card">
+            <div class="ticker-box">
+              <div class="ticker">CIEN</div>
+            </div>
+            <div class="company-box">
+              <div class="company-row">
+                <span class="company-name">CIENA</span>
+              </div>
+              <div class="sector">Infraestructura de redes / Inteligencia artificial</div>
+              <div class="schedule num">Horario: antes de la apertura</div>
+            </div>
+            <div class="impact-box">
+              <div class="market-label">FUTURO <span class="market-code">NQ</span></div>
+              <div class="move-value num">±15,2 %</div>
+              <div class="move-caption">Impacto esperado</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">TRAS EL CIERRE NY (AMC)</span>
+          </div>
+          <!-- COSTCO (COST) — ÉNFASIS SECUNDARIO -->
+          <article class="card card--secondary">
+            <div class="ticker-box">
+              <div class="ticker">COST</div>
+            </div>
+            <div class="company-box">
+              <div class="importance-label importance-label--secondary">RESALTADO SECUNDARIO</div>
+              <div class="company-row">
+                <span class="company-name">COSTCO</span>
+              </div>
+              <div class="sector">Consumo / Retail</div>
+              <div class="schedule num">Horario: 22:15 ESP / 16:15 NY</div>
+            </div>
+            <div class="impact-box">
+              <div class="market-label">FUTURO <span class="market-code">ES</span></div>
+              <div class="move-value num">±3,7 %</div>
+              <div class="move-caption">Impacto esperado</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIERNES 11 -->
+      <div class="day-quiet">
+        <h2 class="day-quiet-title num">VIERNES 11</h2>
+        <p class="day-quiet-text">Sin catalizadores corporativos relevantes.</p>
+      </div>
+    </section>
+
+    <!-- 4. ZONA INFERIOR: LEYENDA Y NOTA DE RIESGO -->
+    <footer class="footer">
+      <div class="legend-grid">
+        <div class="legend-row">
+          <span class="legend-swatch" aria-hidden="true"></span>
+          <span>RESALTADO NARANJA: CATALIZADOR DE ALTO IMPACTO.</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-code" aria-hidden="true">NQ / ES</span>
+          <span>NQ / ES: FUTUROS POTENCIALMENTE AFECTADOS.</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-code" aria-hidden="true">± %</span>
+          <span>MOVIMIENTO ESPERADO: ESTIMACIÓN IMPLÍCITA DE OPCIONES, NO PREDICCIÓN.</span>
+        </div>
+      </div>
+
+      <div class="footer-meta">
+        <div class="footer-top-line">
+          <div class="signature">@Dstradeee <span class="signature-dot">·</span> ORDER FLOW &amp; LIQUIDITY</div>
+          <div class="source">Fuente: datos de Earnings proporcionados.</div>
+        </div>
+        <p class="risk-note">Nota de riesgo: Mapa informativo de volatilidad. La ejecución siempre la confirma el Order Flow.</p>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

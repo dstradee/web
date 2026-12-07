@@ -11,11 +11,7 @@ tags: ["macro", "calendario_economico", "fomc", "cpi"]
 
 # Calendario Económico — Diciembre 2026
 
-> Calendario mensual y semanal de eventos económicos y expectativas de volatilidad (Hora Española).
-
-## Calendario Mensual — Diciembre 2026
-
-![Calendario Mensual Diciembre 2026](../99_ASSETS/2026-12_calendario-mensual.png)
+> Calendario semanal de eventos económicos y expectativas de volatilidad (Hora Española).
 
 ## Calendario Semanal — 7 al 11 de Diciembre de 2026
 

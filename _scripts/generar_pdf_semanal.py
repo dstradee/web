@@ -45,6 +45,43 @@ def clean_text(text):
     return text
 
 def get_contexto(date_str):
+    # Implementación existente...
+
+def get_calendar(date_str):
+    # Buscar en el histórico de calendario
+    calendar_file = Path("06_ANALISIS_MACRO/01_CALENDARIO_ECONOMICO.md")
+    if calendar_file.exists():
+        with open(calendar_file, "r", encoding="utf-8") as f:
+            content = f.read()
+            pattern = rf"## Calendario — {date_str}.*?(?=## |\Z)"
+            match = re.search(pattern, content, re.DOTALL | re.IGNORECASE)
+            if match:
+                return match.group(0)
+    return "No se encontró el calendario para esta semana."
+
+def get_earnings(date_str):
+    # Buscar en el histórico de earnings
+    earnings_file = Path("06_ANALISIS_MACRO/02_EARNINGS.md")
+    if earnings_file.exists():
+        with open(earnings_file, "r", encoding="utf-8") as f:
+            content = f.read()
+            pattern = rf"## Earnings — {date_str}.*?(?=## |\Z)"
+            match = re.search(pattern, content, re.DOTALL | re.IGNORECASE)
+            if match:
+                return match.group(0)
+    return "No se encontraron earnings para esta semana."
+
+def get_cot(date_str):
+    # Buscar en el histórico de COT
+    cot_file = Path("06_ANALISIS_MACRO/04_COT.md")
+    if cot_file.exists():
+        with open(cot_file, "r", encoding="utf-8") as f:
+            content = f.read()
+            pattern = rf"## COT — {date_str}.*?(?=## |\Z)"
+            match = re.search(pattern, content, re.DOTALL | re.IGNORECASE)
+            if match:
+                return match.group(0)
+    return "No se encontró el informe COT para esta semana."
     """Obtiene el contexto semanal desde _raw_json o del histórico .md."""
     raw_file = Path(f"_raw_json/{date_str}_contexto-semanal.txt")
     if raw_file.exists():
@@ -65,10 +102,25 @@ def get_contexto(date_str):
     return "No se encontró el contexto para esta semana."
 
 async def generate_pdf(date_str):
+    # Verificar que las 4 secciones tengan contenido para la semana
+    required_sections = {
+        "CONTEXTO": get_contexto(date_str),
+        "CALENDARIO": get_calendar(date_str),
+        "EARNINGS": get_earnings(date_str),
+        "COT": get_cot(date_str)
+    }
+
+    missing = [sec for sec, content in required_sections.items() if not content.strip()]
+    if missing:
+        print(f"Faltan secciones para la semana {date_str}: {', '.join(missing)}")
+        return
+
+    # Continuar con la generación si todas las secciones están presentes
+    contexto_cleaned = clean_text(required_sections["CONTEXTO"])
     from playwright.async_api import async_playwright
 
-    contexto = get_contexto(date_str)
-    contexto_cleaned = clean_text(contexto)
+    
+    contexto_cleaned = clean_text(required_sections["CONTEXTO"])
     
     # Rutas de imágenes
     img_calendario = Path(f"99_ASSETS/{date_str}_calendario-semanal.png")
@@ -122,19 +174,10 @@ async def generate_pdf(date_str):
                 padding-left: 15px;
                 margin-bottom: 20px;
             }}
-            .contexto {{
+            .section-content {{
                 white-space: pre-wrap;
                 font-size: 14px;
-            }}
-            .visual-section {{
-                text-align: center;
-                page-break-inside: avoid;
-            }}
-            .visual-section img {{
-                max-width: 100%;
-                border-radius: 4px;
-                margin-bottom: 20px;
-                border: 1px solid rgba(255,255,255,0.1);
+                margin-bottom: 30px;
             }}
             .footer {{
                 text-align: center;
@@ -152,9 +195,21 @@ async def generate_pdf(date_str):
 
         <div class="card">
             <h2>CONTEXTO DE MERCADO</h2>
-            <div class="contexto">{contexto_cleaned}</div>
+            <div class="section-content">{contexto_cleaned}</div>
+            <h2>CALENDARIO ECONÓMICO</h2>
+            <div class="section-content">{clean_text(required_sections["CALENDARIO"])}</div>
+            <h2>EARNINGS DE LA SEMANA</h2>
+            <div class="section-content">{clean_text(required_sections["EARNINGS"])}</div>
+            <h2>COT (COMMITMENTS OF TRADERS)</h2>
+            <div class="section-content">{clean_text(required_sections["COT"])}</div>
         </div>
-    """
+
+        <div class="footer">
+            Generado automáticamente por DSTRADE Engine — {datetime.now().strftime("%Y-%m-%d %H:%M")}
+        </div>
+    </body>
+    </html>
+"""
     
     if img_calendario.exists():
         html_content += f"""

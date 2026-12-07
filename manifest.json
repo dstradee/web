@@ -772,6 +772,11 @@
             "path": "06_ANALISIS_MACRO/03_RESULTADOS_COT.md"
           },
           {
+            "name": "04_COT.md",
+            "type": "file",
+            "path": "06_ANALISIS_MACRO/04_COT.md"
+          },
+          {
             "name": "04_EARNINGS.md",
             "type": "file",
             "path": "06_ANALISIS_MACRO/04_EARNINGS.md"
@@ -785,6 +790,11 @@
             "name": "06_EARNINGS_MOVIL.md",
             "type": "file",
             "path": "06_ANALISIS_MACRO/06_EARNINGS_MOVIL.md"
+          },
+          {
+            "name": "07_CALENDARIO_MENSUAL.md",
+            "type": "file",
+            "path": "06_ANALISIS_MACRO/07_CALENDARIO_MENSUAL.md"
           }
         ]
       }

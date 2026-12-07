@@ -206,6 +206,29 @@ Archivos actualizados con reglas obligatorias v5.0 (bandeja única `_raw_json/`,
 
 ---
 
+## 🛠️ TAREA 16: Automatización Macro Semanal v1.0 ✅ (2026-12-07)
+
+### 16.1 Refactor de Scripts de Procesamiento
+- **`_scripts/procesar_datos_semanales.py`**:
+  - Detecta automáticamente fecha `YYYY-MM-DD` del nombre del archivo en `_raw_json/`.
+  - Split robusto por bloques `## CONTEXTO`, `## CALENDARIO`, `## EARNINGS`, `## COT`.
+  - Limpieza automática de términos "institucional/es" (Regla Suprema).
+  - Actualización inteligente en `06_ANALISIS_MACRO/`: reemplaza sección si existe o añade al final bajo el encabezado exacto `## Semana del YYYY-MM-DD`.
+  - Cumple protocolo v5.0: limpieza de bandeja (borrar original), commit y push automático.
+- **`_scripts/generar_pdf_semanal.py`**:
+  - Búsqueda exacta por encabezado `## Semana del YYYY-MM-DD` en los 4 archivos macro.
+  - Renderizado HTML con estética **DARK PREMIUM** (Montserrat, Inter, JetBrains Mono).
+  - Generación de PDF profesional `99_ASSETS/YYYY-MM-DD_Analisis-Semanal-DSTRADE.pdf` mediante Playwright.
+  - Soporte para detección automática de la fecha más reciente si no se pasa por argumento.
+
+### 16.2 Archivos Macro Vinculados
+- `01_CALENDARIO_ECONOMICO.md`
+- `02_EARNINGS.md`
+- `03_CONTEXTO_SEMANAL.md`
+- `04_COT.md`
+
+---
+
 ## 🎯 Próximos Pasos (Fase 3-5)
 1. **Fase 3** — Flujo Operativo Diario: Usar templates en operativa real, crear índices (`00_Indice_Bias.md`, `00_Indice_Trades_Mentor.md`)
 2. **Fase 4** — Journal Profesional: Backtest sistemático con plantillas, estadísticas por setup/sesión

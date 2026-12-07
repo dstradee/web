@@ -35,3 +35,11 @@ Semana clave con dos platos fuertes en menos de 24 horas (**Fed + CPI**):
 
 ## Contexto — 2026-12-07
 **Resumen de la semana anterior:** - Recta final marcada por la caída de Nvidia (-7,81%) y un dato de empleo (NFP) negativo, dejando dudas en el sector tecnológico antes de la reunión de la Reserva Federal. **Contexto y sesgo para esta semana:** - Semana clave concentrada en menos de 24 horas con la decisión de tipos de la Fed el miércoles y el dato de CPI el jueves.
+
+## Semana del 2026-12-07
+
+**Resumen de la semana anterior:**
+- Recta final marcada por la caída de Nvidia (-7,81%) y un dato de empleo (NFP) negativo, dejando dudas en el sector tecnológico antes de la reunión de la Reserva Federal.
+
+**Contexto y sesgo para esta semana:**
+- Semana clave concentrada en menos de 24 horas con la decisión de tipos de la Fed el miércoles y el dato de CPI el jueves.

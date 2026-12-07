@@ -48,3 +48,11 @@ tags: ["macro", "calendario_economico", "fomc", "cpi"]
 > Lunes y martes limpios antes de que entre toda la volatilidad entre el miércoles tarde (Warsh + cierre con Broadcom) y el jueves a las 14:30 con el CPI.
 ## Calendario — 2026-12-07
 - **Lunes 07/12:** Primera sesión tras el retroceso de Nvidia y el dato de empleo; atención a si continúa la debilidad en el sector tecnológico. - **Martes 08/12:** Inicio de la reunión de dos días del FOMC. - **Miércoles 09/12:** Inventarios de crudo EIA (10:30 NY), decisión de tipos de la Fed (14:00 NY, con el mercado descontando una subida de 25 pb) y rueda de prensa de Warsh (14:30 NY). - **Jueves 10/12:** Dato de CPI de noviembre y solicitudes semanales de desempleo (8:30 NY). - **Viernes 11/12:** Sesión de cierre digiriendo las decisiones de la Fed y los datos de inflación.
+
+## Semana del 2026-12-07
+
+- **Lunes 07/12:** Primera sesión tras el retroceso de Nvidia y el dato de empleo; atención a si continúa la debilidad en el sector tecnológico.
+- **Martes 08/12:** Inicio de la reunión de dos días del FOMC.
+- **Miércoles 09/12:** Inventarios de crudo EIA (10:30 NY), decisión de tipos de la Fed (14:00 NY, con el mercado descontando una subida de 25 pb) y rueda de prensa de Warsh (14:30 NY).
+- **Jueves 10/12:** Dato de CPI de noviembre y solicitudes semanales de desempleo (8:30 NY).
+- **Viernes 11/12:** Sesión de cierre digiriendo las decisiones de la Fed y los datos de inflación.

@@ -19,3 +19,7 @@ tags: ["macro", "earnings", "desktop"]
 ![Earnings 2026-12-07](/99_ASSETS/2026-12-07_earnings-semanales.png)
 ## Earnings — 2026-12-07
 - **Destacados de la semana:** Broadcom y Adobe reportan el miércoles 09/12 tras el cierre; Costco reporta el jueves 10/12 tras el cierre.
+
+## Semana del 2026-12-07
+
+- **Destacados de la semana:** Broadcom y Adobe reportan el miércoles 09/12 tras el cierre; Costco reporta el jueves 10/12 tras el cierre.

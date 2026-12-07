@@ -45,7 +45,14 @@ earings_file = Path("06_ANALISIS_MACRO/02_EARNINGS.md")
 cot_file = Path("06_ANALISIS_MACRO/04_COT.md")
 
 # Leer datos semanales
-data_file = Path(sys.argv[1])
+import glob
+
+raw_json_path = Path('_raw_json')
+datos_files = list(raw_json_path.glob('*_datos-semanales.txt'))
+if not datos_files:
+    print('Error: No se encontró ningún archivo de datos semanales en _raw_json/')
+    sys.exit(1)
+data_file = datos_files[0]
 raw_content = data_file.read_text(encoding="utf-8")
 
 # Dividir en secciones

@@ -1,25 +1,56 @@
----
+# Reglas Core DSTRADE — v7.16
 
-## 23. INFORME PDF SEMANAL (v7.14)
+## 1. Lectura Inicial Obligatoria
+**Siempre** leer `ESTADO_PROYECTO.md` al iniciar cualquier tarea para garantizar continuidad de contexto.
 
-- **Validación estricta de 4 secciones:** Antes de generar el PDF, verifica que para la semana `YYYY-MM-DD` existan datos reales en los 4 archivos:
-  - `06_ANALISIS_MACRO/03_CONTEXTO_SEMANAL.md`
-  - `06_ANALISIS_MACRO/01_CALENDARIO_ECONOMICO.md`
-  - `06_ANALISIS_MACRO/02_EARNINGS.md`
-  - `06_ANALISIS_MACRO/04_COT.md`
-- **Abortar si falta contenido:** Si falta cualquiera de las 4 secciones (ej: `04_COT.md` sin datos para esa semana), **abortar la generación del PDF** e informar qué apartados faltan.
-- **Maquetación con 4 bloques:** Si están las 4 secciones completas, incluir en el PDF los bloques de:
-  1. Contexto de Mercado
-  2. Calendario Económico
-  3. Earnings de la Semana
-  4. COT (Commitments of Traders)
-- **Script actualizado:** Usar `_scripts/generar_pdf_semanal.py` con la lógica de verificación y maquetación de 4 bloques.
+## 2. Formato de Notas Wiki
+Seguir **estrictamente** el formato definido en `.agent/skills/dstrade-wiki/SKILL.md`:
+- Metadatos YAML válidos y completos
+- Enlaces internos con sintaxis `[[...]]`
+- Estructura atómica: una nota = un concepto
 
-- Al procesar los archivos semanales de `_raw_json/` (texto, calendario PNG, earnings PNG), **generar antes de limpiar** el PDF consolidado.
-- Ejecutar `python _scripts/generar_pdf_semanal.py` (detecta automáticamente la fecha más reciente o acepta una fecha como argumento).
-- El script lee `YYYY-MM-DD_contexto-semanal.txt` (o su versión ya procesada en `06_ANALISIS_MACRO/03_CONTEXTO_SEMANAL.md`), elimina cualquier aparición de "institucional" o "institucionales", e incluye las imágenes `99_ASSETS/YYYY-MM-DD_calendario-semanal.png` y `99_ASSETS/YYYY-MM-DD_earnings-semanales.png` si existen.
-- Usa Playwright para renderizar HTML con la estética DSTRADE (fondo `#151B26`, tarjetas `#1E2636`, texto `#FFFFFF`, acento `#E06E47`, fuente `Montserrat`) y exportar a PDF A4 con `print_background=True`.
-- Guarda el PDF directamente en **`99_ASSETS/YYYY-MM-DD_Analisis-Semanal-DSTRADE.pdf`** sin crear carpetas ni páginas `.md` adicionales.
-- Después del PDF, procede con la limpieza habitual de `_raw_json/`, ejecuta `python _scripts/build_web.py` y realiza `git add . ; git commit -m "macro: actualizacion semanal y PDF" ; git push origin main`.
+## 3. Gestión de Roadmap y Tareas
+Sincronizar `00_ROADMAP.md` y `ESTADO_PROYECTO.md` en cada turno.
 
----
+## 4. Interfaz Visual — Web Local (NO Obsidian)
+Lanzador: `ABRIR_DSTRADE.bat` → `_scripts/server.py` (puerto 8766). No se usa Obsidian.
+
+## 5. PROTOCOLO SEMANAL DSTRADE (REGLA FIJA v7.16)
+Este flujo es automático y prioritario ante cualquier subida de datos macro.
+
+### 5.1 Paso 1: Procesar subida
+Cuando el usuario diga **"procesa lo que hay en _raw_json/"** o **"procesa los datos semanales"**:
+1. Inspeccionar `_raw_json/`.
+2. Si hay `YYYY-MM-DD_datos-semanales.txt`:
+   - Ejecutar `python _scripts/procesar_datos_semanales.py`.
+   - Este script divide por `## CONTEXTO|CALENDARIO|EARNINGS|COT`, limpia "institucional/es", actualiza los `.md` en `06_ANALISIS_MACRO/` (sección superior `## Semana del YYYY-MM-DD`) y hace `git push`.
+3. Procesar cualquier otro archivo (PDFs, imágenes) según reglas de enrutamiento (Sección 6).
+4. Ejecutar `python _scripts/build_web.py`.
+
+### 5.2 Paso 2: Generar PDF
+Cuando el usuario diga **"genérame el PDF"**:
+1. Ejecutar `python _scripts/generar_pdf_semanal.py`.
+2. El script extrae el contenido completo de la semana más reciente de los 4 archivos macro.
+3. Genera PDF en `99_ASSETS/YYYY-MM-DD_Analisis-Semanal-DSTRADE.pdf` con Playwright.
+4. **Diseño Premium**: Fondo `#151B26` completo (sin bordes blancos), tarjetas `#1E2636`, acento `#E06E47`.
+5. **Solo Texto**: El PDF es estrictamente texto estructurado; se eliminan automáticamente imágenes markdown y etiquetas `<img>` para evitar iconos rotos o descuadres.
+6. Sube el PDF con `git add -f`.
+
+## 6. Clasificación de Bandeja (`_raw_json/`)
+Detectar tipo y procesar automáticamente sin preguntar:
+- **Backtest/Real**: `99_ASSETS/backtest|real/` + nota en `04_JOURNAL_BACKTEST|05_JOURNAL_REAL/`.
+- **Análisis Mentor**: `99_ASSETS/mentor/` + nota en `02_BIAS_MENTOR/`.
+- **Apuntes**: `01_WIKI/`.
+
+## 7. Limpieza Automática (OBLIGATORIA)
+Una vez procesado cada archivo de `_raw_json/`, **BÓRRALO INMEDIATAMENTE**. `_raw_json/` debe quedar vacío.
+
+## 8. Sincronización SUPREMA
+- Al empezar: leer `ESTADO_PROYECTO.md`, `00_ROADMAP.md`, `.agent/rules/dstrade-core.md`.
+- Al terminar: actualizar `ESTADO_PROYECTO.md` y `00_ROADMAP.md` con lo hecho.
+
+## 9. Estándares Visuales DARK PREMIUM
+Fondo `#151B26`, Tarjetas `#1E2636`, Acento `#E06E47`, Texto `#FFFFFF`. Montserrat para títulos, Inter para texto.
+
+## 10. Auditoría Cruzada Automática
+Si el usuario pide analizar fallos o revisar journal, ejecutar auditoría cruzada completa contra la Wiki y el Bias Mentor.

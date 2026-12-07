@@ -6,48 +6,39 @@ import markdown
 from playwright.sync_api import sync_playwright
 
 def extract_section(file_path, date_str):
-    """Extrae el contenido de un archivo MD bajo el encabezado '## Semana del YYYY-MM-DD'."""
+    """Extrae TODO el contenido entre ## Semana del <fecha> y la siguiente ## Semana o final."""
     if not file_path.exists():
         return None
     
     content = file_path.read_text(encoding='utf-8')
     header = f"## Semana del {date_str}"
     
-    # Buscamos desde el header hasta el siguiente header o el fin del archivo
-    # Usamos re.escape para el header
-    pattern = rf"(^|\n){re.escape(header)}\s*\n(.*?)(?=\n## |$)"
+    # Patrón: desde el header hasta el siguiente header de semana o final de archivo
+    pattern = rf"(?:^|\n){re.escape(header)}\s*\n(.*?)(?=\n## Semana del |\Z)"
     match = re.search(pattern, content, re.DOTALL | re.MULTILINE)
     
     if match:
-        return match.group(2).strip()
+        texto = match.group(1).strip()
+        # Eliminar imágenes markdown y etiquetas img
+        texto = re.sub(r'!\[.*?\]\(.*?\)', '', texto)
+        texto = re.sub(r'<img.*?>', '', texto, flags=re.IGNORECASE)
+        return texto
     return None
 
-def clean_content(text):
-    """Limpieza final del contenido (eliminar institucional/es si quedó algo)."""
-    text = re.sub(r'\binstitucionales?\b', '', text, flags=re.IGNORECASE)
-    # Limpiar espacios múltiples manteniendo saltos de línea
-    lines = [re.sub(r'[ \t]+', ' ', line).strip() for line in text.splitlines()]
-    return '\n'.join(lines).strip()
-
 def main():
-    # Intentar obtener la fecha de los argumentos o detectar la más reciente en CONTEXTO
     target_date = sys.argv[1] if len(sys.argv) > 1 else None
     
-    contexto_file = Path('06_ANALISIS_MACRO/03_CONTEXTO_SEMANAL.md')
+    if not target_date:
+        contexto_file = Path('06_ANALISIS_MACRO/03_CONTEXTO_SEMANAL.md')
+        if contexto_file.exists():
+            content = contexto_file.read_text(encoding='utf-8')
+            dates = re.findall(r'## Semana del (\d{4}-\d{2}-\d{2})', content)
+            if dates:
+                target_date = sorted(dates, reverse=True)[0]
     
     if not target_date:
-        if not contexto_file.exists():
-            print('Error: No se encontró 03_CONTEXTO_SEMANAL.md para detectar fecha')
-            sys.exit(1)
-        
-        content = contexto_file.read_text(encoding='utf-8')
-        dates = re.findall(r'## Semana del (\d{4}-\d{2}-\d{2})', content)
-        if not dates:
-            print('Error: No se encontraron fechas en 03_CONTEXTO_SEMANAL.md')
-            sys.exit(1)
-        target_date = sorted(dates, reverse=True)[0]
-
-    print(f"Generando PDF para la semana: {target_date}")
+        print("Error: No se pudo determinar la fecha.")
+        sys.exit(1)
 
     mapping = [
         ('03_CONTEXTO_SEMANAL.md', 'CONTEXTO'),
@@ -57,151 +48,182 @@ def main():
     ]
 
     sections_html = ""
-    found_any = False
+    missing = []
 
     for filename, title in mapping:
         file_path = Path('06_ANALISIS_MACRO') / filename
         content = extract_section(file_path, target_date)
         
-        if content:
-            found_any = True
-            clean_text = clean_content(content)
-            html_body = markdown.markdown(clean_text, extensions=['tables', 'fenced_code'])
+        if not content:
+            missing.append(filename)
+            continue
             
-            sections_html += f"""
-            <div class="section">
-                <div class="section-header">{title}</div>
-                <div class="content">
-                    {html_body}
-                </div>
+        # Limpieza institucional/es
+        content = re.sub(r'\binstitucionales?\b', '', content, flags=re.IGNORECASE)
+        
+        # Markdown a HTML
+        html_body = markdown.markdown(content, extensions=['extra', 'nl2br', 'tables', 'fenced_code'])
+        
+        sections_html += f"""
+        <div class="card">
+            <div class="card-accent"></div>
+            <div class="card-header">{title}</div>
+            <div class="card-content">
+                {html_body}
             </div>
-            """
+        </div>
+        """
 
-    if not found_any:
-        print(f"Error: No se encontró contenido para la fecha {target_date} en ningún archivo.")
+    if missing:
+        print(f"Error: Faltan apartados para {target_date}: {', '.join(missing)}")
         sys.exit(1)
 
-    # Construir HTML completo con estilos DSTRADE
     full_html = f"""
     <!DOCTYPE html>
     <html>
     <head>
         <meta charset="UTF-8">
-        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
         <style>
             :root {{
                 --bg: #151B26;
-                --card-bg: #1E2636;
-                --text-primary: #FFFFFF;
-                --text-secondary: #A0AAB8;
+                --card: #1E2636;
+                --border: #2B3548;
                 --accent: #E06E47;
-                --border: rgba(255,255,255,0.06);
+                --text: #FFFFFF;
+                --text-dim: #A0AAB8;
             }}
-            body {{
-                background-color: var(--bg);
-                color: var(--text-primary);
-                font-family: 'Inter', sans-serif;
+            @page {{
+                size: A4;
                 margin: 0;
-                padding: 40px;
-                line-height: 1.6;
             }}
-            .header-main {{
+            html, body {{
+                margin: 0;
+                padding: 0;
+                background-color: var(--bg) !important;
+                color: var(--text);
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                width: 210mm;
+                height: 297mm;
+            }}
+            * {{ box-sizing: border-box; }}
+            .sheet {{
+                min-height: 297mm;
+                padding: 24px 30px;
+                background-color: var(--bg);
+                display: flex;
+                flex-direction: column;
+            }}
+            .main-header {{
                 text-align: center;
-                margin-bottom: 50px;
-                border-bottom: 2px solid var(--accent);
-                padding-bottom: 20px;
+                margin-bottom: 20px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid var(--border);
             }}
-            .header-main h1 {{
+            .main-header h1 {{
                 font-family: 'Montserrat', sans-serif;
                 font-weight: 800;
                 text-transform: uppercase;
                 margin: 0;
-                font-size: 28px;
-                letter-spacing: -0.02em;
+                font-size: 20px;
+                letter-spacing: 2px;
             }}
-            .header-main p {{
-                color: var(--text-secondary);
-                margin: 10px 0 0 0;
+            .main-header p {{
                 font-family: 'Montserrat', sans-serif;
+                color: var(--accent);
+                font-weight: 600;
+                margin-top: 4px;
+                font-size: 14px;
             }}
-            .section {{
-                margin-bottom: 40px;
+            .card {{
+                background-color: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                margin-bottom: 10px;
+                position: relative;
+                overflow: hidden;
+                break-inside: avoid;
+                page-break-inside: avoid;
             }}
-            .section-header {{
+            .card-accent {{
+                position: absolute;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 3px;
+                background-color: var(--accent);
+            }}
+            .card-header {{
+                padding: 8px 16px;
                 font-family: 'Montserrat', sans-serif;
                 font-weight: 700;
+                font-size: 13px;
                 color: var(--accent);
-                font-size: 18px;
                 text-transform: uppercase;
-                margin-bottom: 15px;
-                border-left: 4px solid var(--accent);
-                padding-left: 15px;
+                border-bottom: 1px solid var(--border);
+                background-color: rgba(255,255,255,0.01);
             }}
-            .content {{
-                background-color: var(--card-bg);
-                padding: 25px;
-                border-radius: 8px;
-                border: 1px solid var(--border);
+            .card-content {{
+                padding: 12px 16px;
+                font-size: 12.5px;
+                line-height: 1.42;
+                font-family: 'Montserrat', sans-serif;
             }}
-            h1, h2, h3 {{ font-family: 'Montserrat', sans-serif; color: var(--text-primary); }}
-            p {{ margin-bottom: 15px; }}
-            ul, ol {{ margin-bottom: 15px; padding-left: 20px; }}
-            li {{ margin-bottom: 8px; }}
+            h1, h2, h3 {{ color: var(--text); margin-top: 0; font-family: 'Montserrat', sans-serif; }}
+            h3 {{ font-size: 14px; color: var(--accent); margin-bottom: 6px; }}
+            p {{ margin-bottom: 8px; color: var(--text); }}
+            ul {{ padding-left: 18px; margin-bottom: 8px; }}
+            li {{ margin-bottom: 3px; }}
             table {{
                 width: 100%;
                 border-collapse: collapse;
-                margin: 20px 0;
-                font-size: 14px;
+                margin-bottom: 10px;
+                font-size: 11px;
             }}
             th {{
-                background-color: rgba(255,255,255,0.03);
                 text-align: left;
-                padding: 12px;
-                border-bottom: 1px solid var(--border);
+                border-bottom: 1px solid var(--accent);
+                padding: 6px;
                 color: var(--accent);
                 text-transform: uppercase;
             }}
             td {{
-                padding: 12px;
+                padding: 6px;
                 border-bottom: 1px solid var(--border);
-            }}
-            code {{
-                font-family: 'JetBrains Mono', monospace;
-                background-color: rgba(0,0,0,0.2);
-                padding: 2px 4px;
-                border-radius: 4px;
             }}
         </style>
     </head>
     <body>
-        <div class="header-main">
-            <h1>Análisis Semanal DSTRADE</h1>
-            <p>Semana del {target_date}</p>
+        <div class="sheet">
+            <div class="main-header">
+                <h1>Análisis Semanal DSTRADE</h1>
+                <p>Semana del {target_date}</p>
+            </div>
+            {sections_html}
         </div>
-        {sections_html}
     </body>
     </html>
     """
 
     assets_dir = Path('99_ASSETS')
     assets_dir.mkdir(exist_ok=True)
-    pdf_path = assets_dir / f'{target_date}_Analisis-Semanal-DSTRADE.pdf'
-
+    pdf_path = assets_dir / f"{target_date}_Analisis-Semanal-DSTRADE.pdf"
+    
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page()
         page.set_content(full_html)
-        # Esperar a que las fuentes se carguen si fuera necesario
         page.wait_for_load_state("networkidle")
         page.pdf(
-            path=str(pdf_path),
-            format='A4',
+            path=str(pdf_path), 
+            format='A4', 
             print_background=True,
-            margin={"top": "20mm", "bottom": "20mm", "left": "15mm", "right": "15mm"}
+            margin={"top": "0", "right": "0", "bottom": "0", "left": "0"}
         )
         browser.close()
 
-    print(f'PDF generado exitosamente: {pdf_path}')
+    print(f"PDF generado: {pdf_path}")
 
 if __name__ == '__main__':
     main()

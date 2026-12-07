@@ -4,65 +4,60 @@ import sys
 from pathlib import Path
 
 def clean_text(text):
-    """Limpia el texto según las reglas de DSTRADE."""
+    """Limpia el texto según las reglas de DSTRADE preservando estructura."""
     # Eliminar "institucional" e "institucionales"
     text = re.sub(r"\binstitucionales?\b", "", text, flags=re.IGNORECASE)
-    # Limpiar espacios extra (pero preservar saltos de línea para markdown)
-    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.splitlines()]
-    return "\n".join(lines).strip()
+    return text.strip()
 
 def update_markdown_file(file_path, date_str, content):
-    """Actualiza o añade una sección en un archivo markdown bajo el encabezado '## Semana del YYYY-MM-DD'."""
+    """Inserta o actualiza la sección de la semana al principio del archivo (debajo del título H1)."""
     header = f"## Semana del {date_str}"
+    new_section = f"{header}\n\n{content}\n"
     
     if not file_path.exists():
         file_path.parent.mkdir(parents=True, exist_ok=True)
-        file_path.write_text(f"{header}\n\n{content}\n", encoding="utf-8")
+        # Crear con título por defecto si no existe
+        title = file_path.name.replace('.md', '').replace('_', ' ').title()
+        file_path.write_text(f"# {title}\n\n{new_section}", encoding="utf-8")
         return
 
     full_content = file_path.read_text(encoding="utf-8")
     
-    # Patrón para encontrar la sección: desde el header hasta el siguiente header o fin de archivo
-    # Usamos re.escape para el header por si tuviera caracteres especiales, aunque aquí es predecible
-    pattern = rf"(^|\n){re.escape(header)}\s*(\n(?!##)|$)(.*?)(?=\n## |$)"
+    # Patrón para encontrar una sección de semana existente
+    existing_section_pattern = rf"## Semana del {re.escape(date_str)}.*?(?=\n## Semana del |\Z)"
     
-    if re.search(pattern, full_content, re.DOTALL):
+    if re.search(existing_section_pattern, full_content, re.DOTALL):
         # Reemplazar sección existente
-        new_content = re.sub(
-            pattern, 
-            f"\1{header}\n\n{content}\n", 
-            full_content, 
-            flags=re.DOTALL
-        )
+        new_full_content = re.sub(existing_section_pattern, new_section.strip(), full_content, flags=re.DOTALL)
     else:
-        # Añadir al final si no existe
-        if full_content and not full_content.endswith("\n"):
-            full_content += "\n"
-        new_content = full_content + f"\n{header}\n\n{content}\n"
-    
-    file_path.write_text(new_content, encoding="utf-8")
+        # Insertar después del primer H1 (# Título) o al principio
+        h1_match = re.search(r"^# .*?\n", full_content)
+        if h1_match:
+            pos = h1_match.end()
+            new_full_content = full_content[:pos] + "\n" + new_section + full_content[pos:]
+        else:
+            new_full_content = new_section + "\n" + full_content
+            
+    file_path.write_text(new_full_content.strip() + "\n", encoding="utf-8")
 
 def main():
     raw_json_path = Path('_raw_json')
     datos_files = list(raw_json_path.glob('*_datos-semanales.txt'))
     
     if not datos_files:
-        print('Error: No se encontró ningún archivo de datos semanales en _raw_json/')
+        print('Error: No se encontró archivo *_datos-semanales.txt en _raw_json/')
         sys.exit(1)
     
     data_file = datos_files[0]
     filename = data_file.name
-    
-    # Extraer fecha YYYY-MM-DD del nombre del archivo
     date_match = re.search(r"(\d{4}-\d{2}-\d{2})", filename)
     if not date_match:
-        print(f"Error: No se pudo encontrar una fecha válida en el nombre del archivo: {filename}")
+        print(f"Error: Sin fecha en {filename}")
         sys.exit(1)
     
     date_str = date_match.group(1)
     raw_content = data_file.read_text(encoding="utf-8")
     
-    # Mapeo de secciones a archivos
     mapping = {
         "CONTEXTO": Path("06_ANALISIS_MACRO/03_CONTEXTO_SEMANAL.md"),
         "CALENDARIO": Path("06_ANALISIS_MACRO/01_CALENDARIO_ECONOMICO.md"),
@@ -70,44 +65,34 @@ def main():
         "COT": Path("06_ANALISIS_MACRO/04_COT.md")
     }
     
-    # Dividir el contenido por bloques ## SECCION
-    # Buscamos ## SECCION y capturamos todo hasta el siguiente ## o fin de archivo
-    blocks = re.split(r"^##\s+", raw_content, flags=re.MULTILINE)
+    # Split por cabeceras exactas nivel 2
+    # El patrón busca ## SECCION al inicio de línea
+    parts = re.split(r"^##\s+(CONTEXTO|CALENDARIO|EARNINGS|COT)\s*$", raw_content, flags=re.MULTILINE | re.IGNORECASE)
     
+    # re.split con grupos devuelve [prefijo, grupo1, resto1, grupo2, resto2...]
     found_sections = {}
-    for block in blocks:
-        if not block.strip():
-            continue
-        
-        lines = block.splitlines()
-        header = lines[0].strip().upper()
-        content = "\n".join(lines[1:]).strip()
-        
-        if header in mapping:
-            found_sections[header] = clean_text(content)
+    for i in range(1, len(parts), 2):
+        section_name = parts[i].upper()
+        section_content = parts[i+1].strip()
+        if section_content:
+            found_sections[section_name] = clean_text(section_content)
     
     if not found_sections:
-        print("Error: No se encontraron secciones válidas (CONTEXTO, CALENDARIO, EARNINGS, COT) en el archivo.")
+        print("Error: No se encontraron secciones ## (CONTEXTO|CALENDARIO|EARNINGS|COT)")
         sys.exit(1)
     
-    # Actualizar cada archivo
     for section_name, file_path in mapping.items():
         if section_name in found_sections:
             update_markdown_file(file_path, date_str, found_sections[section_name])
-            print(f"Actualizado {file_path.name} para la semana {date_str}")
-        else:
-            print(f"Advertencia: Sección {section_name} no encontrada en el archivo original.")
-
-    # Limpieza: Eliminar el archivo original según las reglas v5.0
+            print(f"OK: {file_path.name}")
+    
+    # Limpieza y Git
     data_file.unlink()
-    print(f"Archivo original {filename} eliminado.")
-
-    # Post-procesamiento
     os.system("python _scripts/build_web.py")
     os.system("git add .")
     os.system(f'git commit -m "macro: datos semanales {date_str}"')
     os.system("git push origin main")
-    print("Procesamiento completado.")
+    print(f"Procesamiento {date_str} completado.")
 
 if __name__ == "__main__":
     main()

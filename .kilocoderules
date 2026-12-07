@@ -1,4 +1,4 @@
-# Reglas Obligatorias para DSTRADE (Kilo Code) — v5.0
+# Reglas Obligatorias para DSTRADE (Kilo Code) — v7.16
 
 ## 1. Lectura Inicial Obligatoria
 **Siempre** leer `ESTADO_PROYECTO.md` al iniciar cualquier tarea para garantizar continuidad de contexto.
@@ -6,194 +6,51 @@
 ## 2. Formato de Notas Wiki
 Seguir **estrictamente** el formato definido en `.agent/skills/dstrade-wiki/SKILL.md`:
 - Metadatos YAML válidos y completos
-- Enlaces internos con sintaxis `[[...]]` (estilo Obsidian)
+- Enlaces internos con sintaxis `[[...]]`
 - Estructura atómica: una nota = un concepto
-- Validación de campos requeridos según la skill
 
 ## 3. Gestión de Roadmap y Tareas
-Al **crear o mover tareas** en el proyecto, aplicar `.agent/skills/roadmap/SKILL.md`:
-- Priorizar y secuenciar usando Now/Next/Later
-- Mantener `00_ROADMAP.md` (formato lista vertical por fases) y `ESTADO_PROYECTO.md` **sincronizados**
-- Cada entrada = una capacidad/outcome atómica con evidencia y handoff claro
+Sincronizar `00_ROADMAP.md` y `ESTADO_PROYECTO.md` en cada turno.
 
 ## 4. Interfaz Visual — Web Local (NO Obsidian)
-La interfaz de navegación y lectura es la **web local** en `X:\DSTRADE`:
-- Lanzador: `ABRIR_DSTRADE.bat` → inicia `_scripts/server.py` (puerto 8765)
-- `index.html` — Wiki profesional: menú lateral, buscador tiempo real, render Markdown, enlaces `[[...]]`, vista progreso roadmap
-- Diseño minimalista oscuro (`#151B26`, acentos `#FFFFFF`/`#E06E47`), sin glassmorphism
-- **No se usa Obsidian** ni plugins de Obsidian (Kanban, Dataview). La web sustituye ambas funciones.
+Lanzador: `ABRIR_DSTRADE.bat` → `_scripts/server.py` (puerto 8766). No se usa Obsidian.
 
-## 5. Actualización de Registros
-Al terminar **cada bloque de trabajo**, actualizar obligatoriamente:
-- `ESTADO_PROYECTO.md` (registro vivo de sesión)
-- `00_HOME.md` (índice principal y mapa de navegación)
-- `00_ROADMAP.md` (checkboxes por fase: completadas `[x]`, pendientes `[ ]`)
+## 5. PROTOCOLO SEMANAL DSTRADE (REGLA FIJA v7.16)
+Este flujo es automático y prioritario ante cualquier subida de datos macro.
 
-## 6. Sincronización Bidireccional Antigravity ↔ Kilo Code (REGLA SUPREMA)
-**Ambos agentes comparten memoria exclusivamente a través de los archivos de `X:\DSTRADE`.**
-- Al empezar **CADA turno**: leer silenciosamente `ESTADO_PROYECTO.md`, `00_ROADMAP.md`, `.agent/rules/dstrade-core.md`
-- Al terminar **CADA turno** (sin excepción): actualizar `ESTADO_PROYECTO.md` y `00_ROADMAP.md` con lo hecho y lo pendiente
-- No usar variables de entorno, memoria interna, ni canales fuera de estos archivos
+### 5.1 Paso 1: Procesar subida
+Cuando el usuario diga **"procesa lo que hay en _raw_json/"** o **"procesa los datos semanales"**:
+1. Inspeccionar `_raw_json/`.
+2. Si hay `YYYY-MM-DD_datos-semanales.txt`:
+   - Ejecutar `python _scripts/procesar_datos_semanales.py`.
+   - Este script divide por `## CONTEXTO|CALENDARIO|EARNINGS|COT`, limpia "institucional/es", actualiza los `.md` en `06_ANALISIS_MACRO/` (sección superior `## Semana del YYYY-MM-DD`) y hace `git push`.
+3. Procesar cualquier otro archivo (PDFs, imágenes) según reglas de enrutamiento (Sección 6).
+4. Ejecutar `python _scripts/build_web.py`.
 
-## 7. Optimización y Ruta de Imágenes
-Siempre que el usuario aporte una captura o imagen:
-1. Guardar en `99_ASSETS/<categoria>/` donde `<categoria>` ∈ {`backtest`, `real`, `mentor`, `curso`}
-2. Optimizar en `.webp` (preferido) o `.png` comprimido con Python `PIL`/`fitz` (mínimo espacio, legibilidad gráficos)
-3. Enlazar en nota con ruta absoluta web: `![descripción](/99_ASSETS/<categoria>/<archivo>)`
-4. Script referencia: `_scripts/optimize_image.py`
+### 5.2 Paso 2: Generar PDF
+Cuando el usuario diga **"genérame el PDF"**:
+1. Ejecutar `python _scripts/generar_pdf_semanal.py`.
+2. El script extrae el contenido completo de la semana más reciente de los 4 archivos macro.
+3. Genera PDF en `99_ASSETS/YYYY-MM-DD_Analisis-Semanal-DSTRADE.pdf` con Playwright.
+4. **Diseño Premium**: Fondo `#151B26` completo (sin bordes blancos), tarjetas `#1E2636`, acento `#E06E47`.
+5. **Solo Texto**: El PDF es estrictamente texto estructurado; se eliminan automáticamente imágenes markdown y etiquetas `<img>` para evitar iconos rotos o descuadres.
+6. Sube el PDF con `git add -f`.
 
-## 8. PROTOCOLO AUTÓNOMO DE BANDEJA DE ENTRADA (`_raw_json/`) — SIN COMANDOS `/`
+## 6. Clasificación de Bandeja (`_raw_json/`)
+Detectar tipo y procesar automáticamente sin preguntar:
+- **Backtest/Real**: `99_ASSETS/backtest|real/` + nota en `04_JOURNAL_BACKTEST|05_JOURNAL_REAL/`.
+- **Análisis Mentor**: `99_ASSETS/mentor/` + nota en `02_BIAS_MENTOR/`.
+- **Apuntes**: `01_WIKI/`.
 
-**Bandeja única:** `_raw_json/` (se eliminó `_raw_assets/`, todo entra aquí).
+## 7. Limpieza Automática (OBLIGATORIA)
+Una vez procesado cada archivo de `_raw_json/`, **BÓRRALO INMEDIATAMENTE**. `_raw_json/` debe quedar vacío.
 
-### 8.1 Disparadores Automáticos
-Siempre que el usuario **diga de forma natural** que ha subido algo (ej: "te he subido esto a raw json", "mira lo nuevo", "procesa esto", "aquí tienes las capturas") **O adjunte archivos directamente en el chat**, inspeccionar automáticamente:
-1. Todo el contenido **nuevo** de `_raw_json/` (archivos que no se hayan procesado aún)
-2. Los **adjuntos del mensaje actual** (imágenes, PDFs, JSON, TXT, MP4, etc.)
+## 8. Sincronización SUPREMA
+- Al empezar: leer `ESTADO_PROYECTO.md`, `00_ROADMAP.md`, `.agent/rules/dstrade-core.md`.
+- Al terminar: actualizar `ESTADO_PROYECTO.md` y `00_ROADMAP.md` con lo hecho.
 
-### 8.2 Clasificación y Ejecución SIN PREGUNTAR
-Detectar tipo por contenido/contexto y procesar automáticamente:
+## 9. Estándares Visuales DARK PREMIUM
+Fondo `#151B26`, Tarjetas `#1E2636`, Acento `#E06E47`, Texto `#FFFFFF`. Montserrat para títulos, Inter para texto.
 
-| Tipo detectado | Carpeta imágenes | Carpeta notas | Acción |
-|---|---|---|---|
-| **Backtest** (captura + fecha + setup + resultado + motivo) | `99_ASSETS/backtest/` | `04_JOURNAL_BACKTEST/YYYY-MM-DD_<Setup>_<Resultado>.md` | Optimiza imagen → Crea nota con frontmatter YAML completo |
-| **Real / Fondeo** (captura + fecha + setup + resultado + motivo + slippage/comisión/latencia) | `99_ASSETS/real/` | `05_JOURNAL_REAL/YYYY-MM-DD_<Setup>_<Resultado>.md` | Optimiza imagen → Crea nota con campos ejecución real |
-| **Análisis Semanal Mentor** (PDF/TXT/JSON/imagen con visión semanal) | `99_ASSETS/mentor/` | `02_BIAS_MENTOR/Analisis_Semanales/YYYY-MM-DD_Analisis_Semanal.md` | Estructura: sesgo semanal, niveles clave, escenarios A/B/C, catalizadores macro |
-| **Bias Diario Mentor** (exportación Discord visión diaria) | `99_ASSETS/mentor/` | `02_BIAS_MENTOR/YYYY-MM-DD_Bias.md` | Fecha, sesión, contexto macro, niveles, escenarios A/B/C, bias, confianza, setups |
-| **Operaciones Mentor / Adrianus** (JSON/TXT Discord o capturas trades suyos) | `99_ASSETS/mentor/` | `03_TRADES_MENTOR/<slug>.md` | Parsear/limpiar: contexto, zona, gatillo OF, resultado, enlace fuente |
-| **Apuntes Teóricos / Curso** (PDF, TXT, MD, imágenes de conceptos) | `99_ASSETS/curso/` | `01_WIKI/<categoria>/<tema>.md` | Fragmenta en notas atómicas con YAML, enlaces `[[...]]`, imágenes |
-
-**Regla:** NO preguntar dónde va. Detectar tipo por contenido/contexto y enrutar automáticamente.
-
-### 8.3 Auto-expansión de Categorías Nuevas
-Si material no encaja en carpeta actual (ej: psicología avanzada, backtesting estadístico, macroeconomía específica):
-1. Crear subcarpeta limpia en `01_WIKI/` (ej: `01_WIKI/Psicologia_Avanzada/`, `01_WIKI/Backtesting_Estadistico/`)
-2. Actualizar `00_HOME.md` para que salga en la web
-3. Añadir nueva ruta a tabla de enrutamiento (sección 8.2)
-
-### 8.4 Soporte `.mp4` Automático (Transcripción + Clasificación)
-Si hay `.mp4` en `_raw_json/` (o adjuntos en chat):
-1. Usar Python con `faster_whisper` (instalar si falta: `pip install faster-whisper`) para transcribir a texto.
-2. Guardar transcripción en `_raw_json/<nombre_video>_transcripcion.txt` (temporal).
-3. Clasificar contenido transcrito según tabla de enrutamiento (sección 8.2) y procesar igual que texto.
-4. **Eliminar el `.mp4` original y su transcripción tras procesar.**
-
-### 8.5 Limpieza Automática (OBLIGATORIA — REGLA FIJA)
-**Una vez procesado cada archivo de `_raw_json/`, BÓRRALO INMEDIATAMENTE** para no acumular basura.
-- No mover a `_procesados/`, no guardar copias: **ELIMINAR EL ARCHIVO ORIGINAL** tras extraer su contenido y guardarlo en la Wiki.
-- `_raw_json/` debe quedar vacío tras cada procesamiento.
-
----
-
-## 9. DISPARADORES EN LENGUAJE NATURAL (SIN COMANDOS `/`)
-
-### 9.1 Auditoría Cruzada (antes `/analizar`)
-Si el usuario dice: **"analiza mis trades"**, **"revisa mi backtest"**, **"qué fallos estoy cometiendo"**, **"audita mi journal"**, **"qué errores tengo"**:
-→ Ejecutar **automáticamente** auditoría cruzada completa (ver sección 10) sin confirmación.
-
-### 9.2 Procesamiento de Bandeja
-Si el usuario dice: **"te he subido esto a raw json"**, **"mira lo nuevo en raw json"**, **"procesa lo que hay en raw json"**, **"aquí tienes las capturas"**:
-→ Inspeccionar `_raw_json/` y ejecutar protocolo de sección 8 automáticamente.
-
----
-
-## 10. AUDITORÍA CRUZADA JOURNAL vs WIKI (Automática por lenguaje natural)
-
-### Cuándo se ejecuta
-- Usuario pide: "analiza mis trades", "revisa mi backtest", "qué fallos estoy cometiendo", "audita mi journal", "qué errores tengo"
-- O al procesar bandeja si hay trades nuevos en journals
-
-### Qué hace (automático, sin confirmación)
-1. Leer **todas** las entradas de `04_JOURNAL_BACKTEST/` y `05_JOURNAL_REAL/`.
-2. Inspeccionar visualmente capturas en `99_ASSETS/backtest/` y `99_ASSETS/real/`.
-3. Cruzar cada operación contra:
-  - `01_WIKI/`: Pilares CZC, setup específico, gestión monetaria, horarios, perfiles D/P/b/B
-  - `02_BIAS_MENTOR/`: Bias diario y análisis semanal de la fecha del trade
-4. Entregar informe **directo y sin filtros** con:
-  - Winrate y R:R real por setup
-  - Errores recurrentes detectados **en capturas** (con referencias a imágenes)
-  - Incumplimientos plan mentor (bias opuesto, setup no candidato, fuera de ventana)
-  - **3 ajustes concretos** priorizados por impacto×frecuencia
-5. Guardar copia en `06_AUDITORIAS/YYYY-MM-DD_Auditoria.md` (crear carpeta si no existe)
-
-### Formato del Informe
-```markdown
-# Auditoría: YYYY-MM-DD — Backtest + Real
-## Resumen Ejecutivo
-- Total trades analizados: X (Backtest: Y, Real: Z)
-- Winrate global: XX% | R:R medio: X.XX
-- Cumplimiento plan mentor: XX%
-
-## Por Setup
-| Setup | Trades | Win% | R:R medio | Errores frecuentes |
-
-## Errores Recurrentes (Capturas)
-1. [Descripción + referencia a imagen en 99_ASSETS/]
-
-## Incumplimientos Plan Mentor
-- Trade X: Bias diario era BEARISH, operó LONG sin absorción confirmada
-
-## 3 Ajustes Concretos Próximas Sesiones
-1. [Ajuste 1 - Mayor impacto]
-2. [Ajuste 2]
-3. [Ajuste 3]
-```
-
----
-
-## 11. ESTÁNDARES VISUALES Y DIDÁCTICOS — DARK PREMIUM (v6.0)
-
-**Identidad visual obligatoria para toda la Wiki (`01_WIKI/`) y la web (`index.html`).**
-
-### 11.1 Paleta Cromática Estricta
-| Uso | Color | Código |
-|-----|-------|--------|
-| Fondo principal | Negro azulado profundo | `#151B26` |
-| Titulares / Conceptos clave | Blanco puro | `#FFFFFF` |
-| Acento funcional | Naranja quemado | `#E06E47` |
-| Texto secundario / Explicaciones | Gris claro | `#A0AAB8` / `#CBD5E1` |
-| Bid (compras) | Azul funcional | `#3B82F6` |
-| Verde (absorción/long) | Verde esmeralda | `#2ECC71` |
-| Rojo (agresión/short) | Naranja quemado | `#E06E47` |
-| Bordes / Divisores | Blanco 6% opacidad | `rgba(255,255,255,0.06)` |
-
-**Prohibido**: Fondos claros, degradados, texturas, glassmorphism, transparencias, sombras exageradas, iconos decorativos.
-
-### 11.2 Tipografía Editorial
-| Elemento | Fuente | Estilo |
-|----------|--------|--------|
-| Titulares principales (H1) | Montserrat | 800 weight, uppercase, letter-spacing -0.02em |
-| Subtítulos (H2/H3) | Montserrat | 700/600 weight |
-| Texto corrido | Inter | 400/500 weight, line-height 1.7-1.8 |
-| Código / Datos técnicos | JetBrains Mono | 400/500/600 weight |
-| Métricas / Etiquetas | JetBrains Mono | 600/700 weight |
-
-### 11.3 Principios de Redacción Didáctica (OBLIGATORIO)
-
-| Principio | Regla |
-|-----------|-------|
-| **Cero muros de texto** | Máx. 2-3 líneas por párrafo. Sintetiza al grano. |
-| **Titulares editoriales** | Comunican la idea clave (no "Introducción a...", usa conceptos directos). |
-| **Prioridad visual** | Sustituye texto largo por: diagramas Mermaid, tablas comparativas, secuencias paso a paso, listas con **negrita** inicial, bloques de resumen (`> REGLA CLAVE`). |
-| **Diagramas Mermaid** | Obligatorios para flujos, causa-efecto, secuencias. Tema dark (`#151B26`, nodos `#FFFFFF`/`#E06E47`). |
-| **Tablas compactas** | Comparativas (Alcista vs Bajista), resúmenes de parámetros, checklists. |
-| **Secuencias paso a paso** | Formato `1 → 2 → 3` con `<div class="step-seq">`. |
-| **Bloques clave** | `<div class="key-rule">` para reglas operativas en 1-2 frases. |
-| **Tags visuales** | `<span class="tag-bid">BID</span>`, `<span class="tag-ask">ASK</span>`, `<span class="tag-absorption">ABSORCIÓN</span>`. |
-
----
-
-## 12. ... (existing sections continue)
-
----
-
-## 13. INFORME PDF SEMANAL (v7.13)
-
-- Al procesar archivos semanales en `_raw_json/` (texto, calendario PNG, earnings PNG), **generar antes de limpiar** el PDF consolidado.
-- Ejecutar `python _scripts/generar_pdf_semanal.py` (detecta la fecha más reciente o la pasada como argumento).
-- El script lee `YYYY-MM-DD_contexto-semanal.txt` (o su versión procesada en `06_ANALISIS_MACRO/03_CONTEXTO_SEMANAL.md`), elimina cualquier aparición de "institucional" o "institucionales", incorpora las imágenes `99_ASSETS/YYYY-MM-DD_calendario-semanal.png` y `99_ASSETS/YYYY-MM-DD_earnings-semanales.png` si existen.
-- Usa Playwright para renderizar HTML con la estética DSTRADE (fondo `#151B26`, tarjetas `#1E2636`, texto `#FFFFFF`, acento `#E06E47`, fuente `Montserrat`) y exportar a PDF A4 con `print_background=True`.
-- Guarda el PDF en **`99_ASSETS/YYYY-MM-DD_Analisis-Semanal-DSTRADE.pdf`** sin crear carpetas ni páginas `.md` adicionales.
-- Después del PDF, procede con la limpieza habitual de `_raw_json/`, ejecuta `python _scripts/build_web.py` y realiza `git add . ; git commit -m "macro: actualizacion semanal y PDF" ; git push origin main`.
-
----
+## 10. Auditoría Cruzada Automática
+Si el usuario pide analizar fallos o revisar journal, ejecutar auditoría cruzada completa contra la Wiki y el Bias Mentor.

@@ -78,7 +78,7 @@ for key in sections:
 # Insertar/reemplazar en los archivos correspondientes
 insert_or_replace(context_file, "2026-12-07", "Contexto", sections["CONTEXTO"])
 insert_or_replace(calendar_file, "2026-12-07", "Calendario", sections["CALENDARIO"])
-insert_or_replace(earnings_file, "2026-12-07", "Earnings", sections["EARNINGS"])
+insert_or_replace(earings_file, "2026-12-07", "Earnings", sections["EARNINGS"])
 insert_or_replace(cot_file, "2026-12-07", "COT", sections["COT"])
 
 # Limpieza y post-procesamiento

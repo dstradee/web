@@ -1,4 +1,4 @@
-# Reglas Antigravity DSTRADE — v7.16
+# Reglas Antigravity DSTRADE — v7.17
 
 ## 1. Lectura Inicial Obligatoria
 **Siempre** leer `ESTADO_PROYECTO.md` al iniciar cualquier tarea para garantizar continuidad de contexto.
@@ -15,7 +15,7 @@ Sincronizar `00_ROADMAP.md` y `ESTADO_PROYECTO.md` en cada turno.
 ## 4. Interfaz Visual — Web Local (NO Obsidian)
 Lanzador: `ABRIR_DSTRADE.bat` → `_scripts/server.py` (puerto 8766). No se usa Obsidian.
 
-## 5. PROTOCOLO SEMANAL DSTRADE (REGLA FIJA v7.16)
+## 5. PROTOCOLO SEMANAL DSTRADE (REGLA FIJA v7.17)
 Este flujo es automático y prioritario ante cualquier subida de datos macro.
 
 ### 5.1 Paso 1: Procesar subida
@@ -35,6 +35,15 @@ Cuando el usuario diga **"genérame el PDF"**:
 4. **Diseño Premium**: Fondo `#151B26` completo (sin bordes blancos), tarjetas `#1E2636`, acento `#E06E47`.
 5. **Solo Texto**: El PDF es estrictamente texto estructurado; se eliminan automáticamente imágenes markdown y etiquetas `<img>` para evitar iconos rotos o descuadres.
 6. Sube el PDF con `git add -f`.
+
+### 5.3 Paso 3: Publicar en Discord (MANUAL)
+Solo cuando el usuario diga **"mándalo por Discord"** o similar:
+1. Ejecutar `python _scripts/publicar_discord.py`.
+2. Variantes permitidas:
+   - *"Mándalo por Discord con PDF"* → `python _scripts/publicar_discord.py --con-pdf`
+   - *"Mándalo por Discord con mensual"* → `python _scripts/publicar_discord.py --mensual`
+3. El script limpia "institucional/es" y enlaces de imagen, divide mensajes largos y adjunta capturas PNG correspondientes.
+4. **Seguridad**: El archivo `.env` con los webhooks NUNCA debe subirse a Git.
 
 ## 6. Clasificación de Bandeja (`_raw_json/`)
 Detectar tipo y procesar automáticamente sin preguntar:

@@ -86,6 +86,16 @@ def main():
             update_markdown_file(file_path, date_str, found_sections[section_name])
             print(f"OK: {file_path.name}")
     
+    # Archivar assets antes de generar el PDF
+    archivar_script = Path("_scripts/archivar_assets.py")
+    if archivar_script.exists():
+        os.system(f"python {archivar_script} > nul 2>&1")
+
+    # Generar PDF
+    generar_script = Path("_scripts/generar_pdf_semanal.py")
+    if generar_script.exists():
+        os.system(f"python {generar_script} {date_str} > nul 2>&1")
+
     # Limpieza y Git
     data_file.unlink()
     os.system("python _scripts/build_web.py")

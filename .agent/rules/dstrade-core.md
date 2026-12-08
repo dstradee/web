@@ -1,4 +1,4 @@
-# Reglas Core DSTRADE — v7.17
+# Reglas Core DSTRADE — v7.19
 
 ## 1. Lectura Inicial Obligatoria
 **Siempre** leer `ESTADO_PROYECTO.md` al iniciar cualquier tarea para garantizar continuidad de contexto.
@@ -15,7 +15,7 @@ Sincronizar `00_ROADMAP.md` y `ESTADO_PROYECTO.md` en cada turno.
 ## 4. Interfaz Visual — Web Local (NO Obsidian)
 Lanzador: `ABRIR_DSTRADE.bat` → `_scripts/server.py` (puerto 8766). No se usa Obsidian.
 
-## 5. PROTOCOLO SEMANAL DSTRADE (REGLA FIJA v7.17)
+## 5. PROTOCOLO SEMANAL DSTRADE (REGLA FIJA v7.19)
 Este flujo es automático y prioritario ante cualquier subida de datos macro.
 
 ### 5.1 Paso 1: Procesar subida
@@ -23,27 +23,27 @@ Cuando el usuario diga **"procesa lo que hay en _raw_json/"** o **"procesa los d
 1. Inspeccionar `_raw_json/`.
 2. Si hay `YYYY-MM-DD_datos-semanales.txt`:
    - Ejecutar `python _scripts/procesar_datos_semanales.py`.
-   - Este script divide por `## CONTEXTO|CALENDARIO|EARNINGS|COT`, limpia "institucional/es", actualiza los `.md` en `06_ANALISIS_MACRO/` (sección superior `## Semana del YYYY-MM-DD`) y hace `git push`.
+   - Este script:
+     - Divide por `## CONTEXTO|CALENDARIO|EARNINGS|COT`.
+     - Limpia "institucional/es".
+     - Actualiza los `.md` en `06_ANALISIS_MACRO/` (sección `## Semana del YYYY-MM-DD`).
+     - **Archiva automáticamente** semanas anteriores en `99_ASSETS/historico/YYYY-MM/Semana_YYYY-MM-DD/`.
+     - **Genera el PDF semanal** y lo guarda en `99_ASSETS/` (solo semana activa).
+     - Hace `git push`.
 3. Procesar cualquier otro archivo (PDFs, imágenes) según reglas de enrutamiento (Sección 6).
 4. Ejecutar `python _scripts/build_web.py`.
 
-### 5.2 Paso 2: Generar PDF
-Cuando el usuario diga **"genérame el PDF"**:
-1. Ejecutar `python _scripts/generar_pdf_semanal.py`.
-2. El script extrae el contenido completo de la semana más reciente de los 4 archivos macro.
-3. Genera PDF en `99_ASSETS/YYYY-MM-DD_Analisis-Semanal-DSTRADE.pdf` con Playwright.
-4. **Diseño Premium**: Fondo `#151B26` completo (sin bordes blancos), tarjetas `#1E2636`, acento `#E06E47`.
-5. **Solo Texto**: El PDF es estrictamente texto estructurado; se eliminan automáticamente imágenes markdown y etiquetas `<img>` para evitar iconos rotos o descuadres.
-6. Sube el PDF con `git add -f`.
-
-### 5.3 Paso 3: Publicar en Discord (MANUAL)
-Solo cuando el usuario diga **"mándalo por Discord"** o similar:
-1. Ejecutar `python _scripts/publicar_discord.py`.
+### 5.2 Publicación en Discord (MANUAL)
+Cuando el usuario pida enviar un canal específico (ej. **"manda solo el COT"**, **"manda solo Earnings"**) o todos:
+1. Ejecutar `python _scripts/publicar_discord.py --canal <nombre>`, donde `<nombre>` ∈ {`analisis`, `cot`, `earnings`, `mensual`, `todos`}.
 2. Variantes permitidas:
-   - *"Mándalo por Discord con PDF"* → `python _scripts/publicar_discord.py --con-pdf`
-   - *"Mándalo por Discord con mensual"* → `python _scripts/publicar_discord.py --mensual`
-3. El script limpia "institucional/es" y enlaces de imagen, divide mensajes largos y adjunta capturas PNG correspondientes.
-4. **Seguridad**: El archivo `.env` con los webhooks NUNCA debe subirse a Git.
+   - `--con-pdf`: Adjunta el PDF semanal si existe.
+   - `--mensual`: Publica el calendario mensual (solo con `--canal mensual` o `--canal todos`).
+3. El script:
+   - Limpia "institucional/es" y enlaces de imagen.
+   - Divide mensajes largos (>1950 caracteres).
+   - Adjunta capturas PNG correspondientes si existen.
+   - **Seguridad**: El archivo `.env` con los webhooks NUNCA debe subirse a Git.
 
 ## 6. Clasificación de Bandeja (`_raw_json/`)
 Detectar tipo y procesar automáticamente sin preguntar:

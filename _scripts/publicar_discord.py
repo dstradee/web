@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-import os
 import re
+import os
 import sys
 import argparse
 import requests
@@ -37,21 +37,38 @@ def get_latest_date():
     return sorted(dates, reverse=True)[0]
 
 def clean_content(text):
-    """Limpia el texto según reglas v7.17 (sin institucionales ni imágenes md)."""
+    """Limpia el texto según reglas v7.19 (sin institucionales ni imágenes md)."""
     text = re.sub(r"\binstitucionales?\b", "", text, flags=re.IGNORECASE)
     text = re.sub(r"!\[.*?\]\(.*?\)", "", text)
     return text.strip()
 
-def extract_section(file_path, date_str):
-    """Extrae el contenido de una semana específica en un archivo md."""
+def extract_section(file_path, date_str, canal):
+    """Extrae el contenido de una semana específica para un canal concreto."""
     if not file_path.exists():
         return ""
-    content = file_path.read_text(encoding="utf-8")
+    content = file_path.read_text(encoding='utf-8')
     header = f"## Semana del {date_str}"
+    
+    # Patrón: desde el header hasta el siguiente header de semana o final de archivo
     pattern = rf"(?:^|\n){re.escape(header)}\s*\n(.*?)(?=\n## Semana del |\Z)"
     match = re.search(pattern, content, re.DOTALL | re.MULTILINE)
+    
     if match:
-        return clean_content(match.group(1))
+        texto = match.group(1).strip()
+        # Filtrar por canal si se especifica
+        if canal == "analisis":
+            # Incluye CONTEXTO y CALENDARIO
+            contexto = re.search(r"^## CONTEXTO.*?(?=^## |\Z)", texto, re.DOTALL | re.MULTILINE)
+            calendario = re.search(r"^## CALENDARIO.*?(?=^## |\Z)", texto, re.DOTALL | re.MULTILINE)
+            return (contexto.group(0) if contexto else "") + (calendario.group(0) if calendario else "")
+        elif canal == "cot":
+            cot = re.search(r"^## COT.*?(?=^## |\Z)", texto, re.DOTALL | re.MULTILINE)
+            return cot.group(0) if cot else ""
+        elif canal == "earnings":
+            earnings = re.search(r"^## EARNINGS.*?(?=^## |\Z)", texto, re.DOTALL | re.MULTILINE)
+            return earnings.group(0) if earnings else ""
+        else:
+            return texto
     return ""
 
 def send_to_discord(webhook_url, content, files=None, title=None):
@@ -85,9 +102,10 @@ def send_to_discord(webhook_url, content, files=None, title=None):
                     f.close()
 
 def main():
-    parser = argparse.ArgumentParser(description="Publicar macro en Discord — v7.17")
+    parser = argparse.ArgumentParser(description="Publicar macro en Discord — v7.19")
     parser.add_argument("--con-pdf", action="store_true", help="Adjuntar PDF semanal")
     parser.add_argument("--mensual", action="store_true", help="Publicar calendario mensual")
+    parser.add_argument("--canal", choices=["analisis", "cot", "earnings", "mensual", "todos"], default="todos", help="Canal específico a publicar")
     args = parser.parse_args()
 
     env = load_env()
@@ -96,36 +114,39 @@ def main():
         print("Error: No se pudo detectar la fecha más reciente.")
         sys.exit(1)
 
-    print(f"--- Iniciando publicación para la semana {date_str} ---")
+    print(f"--- Iniciando publicación para la semana {date_str} (canal: {args.canal}) ---")
 
-    # 1. ANALISIS (Contexto + Calendario)
-    contexto = extract_section(MACRO_DIR / "03_CONTEXTO_SEMANAL.md", date_str)
-    calendario = extract_section(MACRO_DIR / "01_CALENDARIO_ECONOMICO.md", date_str)
-    analisis_text = f"**📊 ANÁLISIS MACRO - SEMANA {date_str}**\n\n**CONTEXTO:**\n{contexto}\n\n**CALENDARIO ECONÓMICO:**\n{calendario}"
-    
-    analisis_files = []
-    cal_img = ASSETS_DIR / f"{date_str}_calendario-semanal.png"
-    if cal_img.exists(): analisis_files.append(cal_img)
-    if args.con_pdf:
-        pdf_file = ASSETS_DIR / f"{date_str}_Analisis-Semanal-DSTRADE.pdf"
-        if pdf_file.exists(): analisis_files.append(pdf_file)
-    
-    send_to_discord(env.get("DISCORD_WEBHOOK_ANALISIS"), analisis_text, analisis_files, "ANÁLISIS")
+    if args.canal in ["analisis", "todos"]:
+        # ANALISIS (Contexto + Calendario)
+        contexto = extract_section(MACRO_DIR / "03_CONTEXTO_SEMANAL.md", date_str, "analisis")
+        calendario = extract_section(MACRO_DIR / "01_CALENDARIO_ECONOMICO.md", date_str, "analisis")
+        analisis_text = f"**📊 ANÁLISIS MACRO - SEMANA {date_str}**\n\n**CONTEXTO:**\n{contexto}\n\n**CALENDARIO ECONÓMICO:**\n{calendario}"
+        
+        analisis_files = []
+        cal_img = ASSETS_DIR / f"{date_str}_calendario-semanal.png"
+        if cal_img.exists(): analisis_files.append(cal_img)
+        if args.con_pdf:
+            pdf_file = ASSETS_DIR / f"{date_str}_Analisis-Semanal-DSTRADE.pdf"
+            if pdf_file.exists(): analisis_files.append(pdf_file)
+        
+        send_to_discord(env.get("DISCORD_WEBHOOK_ANALISIS"), analisis_text, analisis_files, "ANÁLISIS")
 
-    # 2. COT
-    cot_text = f"**🏦 POSICIONAMIENTO COT - {date_str}**\n\n" + extract_section(MACRO_DIR / "04_COT.md", date_str)
-    send_to_discord(env.get("DISCORD_WEBHOOK_COT"), cot_text, title="COT")
+    if args.canal in ["cot", "todos"]:
+        # COT
+        cot_text = f"**🏦 POSICIONAMIENTO COT - {date_str}**\n\n" + extract_section(MACRO_DIR / "04_COT.md", date_str, "cot")
+        send_to_discord(env.get("DISCORD_WEBHOOK_COT"), cot_text, title="COT")
 
-    # 3. EARNINGS
-    earnings_text = f"**📈 EARNINGS - {date_str}**\n\n" + extract_section(MACRO_DIR / "02_EARNINGS.md", date_str)
-    earnings_files = []
-    earn_img = ASSETS_DIR / f"{date_str}_earnings-semanales.png"
-    if earn_img.exists(): earnings_files.append(earn_img)
-    
-    send_to_discord(env.get("DISCORD_WEBHOOK_EARNINGS"), earnings_text, earnings_files, "EARNINGS")
+    if args.canal in ["earnings", "todos"]:
+        # EARNINGS
+        earnings_text = f"**📈 EARNINGS - {date_str}**\n\n" + extract_section(MACRO_DIR / "02_EARNINGS.md", date_str, "earnings")
+        earnings_files = []
+        earn_img = ASSETS_DIR / f"{date_str}_earnings-semanales.png"
+        if earn_img.exists(): earnings_files.append(earn_img)
+        
+        send_to_discord(env.get("DISCORD_WEBHOOK_EARNINGS"), earnings_text, earnings_files, "EARNINGS")
 
-    # 4. CALENDARIO MENSUAL (Opcional)
-    if args.mensual:
+    if args.canal == "mensual" or (args.canal == "todos" and args.mensual):
+        # CALENDARIO MENSUAL (Opcional)
         mensual_files = list(ASSETS_DIR.glob("*_calendario-mensual.png"))
         if mensual_files:
             latest_mensual = sorted(mensual_files, reverse=True)[0]

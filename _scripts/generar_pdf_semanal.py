@@ -40,6 +40,11 @@ def main():
         print("Error: No se pudo determinar la fecha.")
         sys.exit(1)
 
+    # Archivar assets antes de generar el PDF
+    archivar_script = Path("_scripts/archivar_assets.py")
+    if archivar_script.exists():
+        os.system(f"python {archivar_script} > nul 2>&1")
+
     mapping = [
         ('03_CONTEXTO_SEMANAL.md', 'CONTEXTO'),
         ('01_CALENDARIO_ECONOMICO.md', 'CALENDARIO'),
@@ -61,7 +66,7 @@ def main():
         # Limpieza institucional/es
         content = re.sub(r'\binstitucionales?\b', '', content, flags=re.IGNORECASE)
         
-        # Markdown a HTML
+        # Markdown a HTML (extra incluye tablas y nl2br para saltos de línea)
         html_body = markdown.markdown(content, extensions=['extra', 'nl2br', 'tables', 'fenced_code'])
         
         sections_html += f"""
@@ -106,8 +111,8 @@ def main():
                 print-color-adjust: exact !important;
                 width: 210mm;
                 height: 297mm;
+                font-family: 'Montserrat', sans-serif;
             }}
-            * {{ box-sizing: border-box; }}
             .sheet {{
                 min-height: 297mm;
                 padding: 24px 30px;
@@ -122,7 +127,6 @@ def main():
                 border-bottom: 1px solid var(--border);
             }}
             .main-header h1 {{
-                font-family: 'Montserrat', sans-serif;
                 font-weight: 800;
                 text-transform: uppercase;
                 margin: 0;
@@ -130,11 +134,10 @@ def main():
                 letter-spacing: 2px;
             }}
             .main-header p {{
-                font-family: 'Montserrat', sans-serif;
-                color: var(--accent);
                 font-weight: 600;
                 margin-top: 4px;
                 font-size: 14px;
+                color: var(--accent);
             }}
             .card {{
                 background-color: var(--card);
@@ -156,7 +159,6 @@ def main():
             }}
             .card-header {{
                 padding: 8px 16px;
-                font-family: 'Montserrat', sans-serif;
                 font-weight: 700;
                 font-size: 13px;
                 color: var(--accent);
@@ -168,9 +170,8 @@ def main():
                 padding: 12px 16px;
                 font-size: 12.5px;
                 line-height: 1.42;
-                font-family: 'Montserrat', sans-serif;
             }}
-            h1, h2, h3 {{ color: var(--text); margin-top: 0; font-family: 'Montserrat', sans-serif; }}
+            h1, h2, h3 {{ color: var(--text); margin-top: 0; }}
             h3 {{ font-size: 14px; color: var(--accent); margin-bottom: 6px; }}
             p {{ margin-bottom: 8px; color: var(--text); }}
             ul {{ padding-left: 18px; margin-bottom: 8px; }}
@@ -207,20 +208,18 @@ def main():
     """
 
     assets_dir = Path('99_ASSETS')
-    assets_dir.mkdir(exist_ok=True)
     pdf_path = assets_dir / f"{target_date}_Analisis-Semanal-DSTRADE.pdf"
     
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page()
+        page = browser.new_page(viewport={"width": 210*4, "height": 297*4})  # Escala 4x para alta resolución
         page.set_content(full_html)
         page.wait_for_load_state("networkidle")
-        page.pdf(
-            path=str(pdf_path), 
-            format='A4', 
-            print_background=True,
-            margin={"top": "0", "right": "0", "bottom": "0", "left": "0"}
-        )
+        page.pdf(path=str(pdf_path), 
+                 format="A4", 
+                 print_background=True,
+                 margin={"top": "0", "right": "0", "bottom": "0", "left": "0"},
+                 scale=0.25)  # Escala inversa para compensar viewport
         browser.close()
 
     print(f"PDF generado: {pdf_path}")

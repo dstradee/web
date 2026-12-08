@@ -543,6 +543,33 @@ Archivos actualizados con reglas obligatorias v5.0 (bandeja única `_raw_json/`,
 
 ---
 
+## 🛠️ TAREA 17: Integración Webhooks Discord Manual v7.17 ✅ (2026-12-08)
+
+### 17.1 Configuración de Seguridad `.env`
+- **`.env` protegido**: Añadido/Verificado en `.gitignore` para no subir webhooks sensibles a GitHub.
+- Configuradas 4 variables con los webhooks oficiales de Discord:
+  - `DISCORD_WEBHOOK_ANALISIS`
+  - `DISCORD_WEBHOOK_CALENDARIO_MENSUAL`
+  - `DISCORD_WEBHOOK_COT`
+  - `DISCORD_WEBHOOK_EARNINGS`
+
+### 17.2 Script de Publicación: `_scripts/publicar_discord.py`
+- Creado script modular en Python puro sin dependencias externas complejas.
+- **Detección**: Extrae la semana más reciente automáticamente de `06_ANALISIS_MACRO/03_CONTEXTO_SEMANAL.md`.
+- **Limpieza**: Filtra términos "institucional/es" e imágenes Markdown (`![]()`).
+- **Formateo**: Maneja límites de Discord (divide mensajes >1950 caracteres si es necesario).
+- **Envíos Mapeados**:
+  - `ANALISIS` → Contexto + Calendario + Imagen Calendario (+ PDF opcional).
+  - `COT` → COT en texto.
+  - `EARNINGS` → Earnings + Imagen Earnings.
+  - `CALENDARIO MENSUAL` → Imagen Mensual (opcional).
+- **Parámetros**: Soporta `--con-pdf` y `--mensual`.
+
+### 17.3 Reglas v7.17
+- Sincronizados `.kilocoderules`, `.agent/rules/dstrade-core.md` y `GEMINI.md` especificando que la publicación en Discord es 100% manual a demanda del usuario.
+
+---
+
 ## 🎯 Próximos Pasos (Fase 3-5)
 1. **Fase 3** — Flujo Operativo Diario: Usar templates en operativa real, crear índices (`00_Indice_Bias.md`, `00_Indice_Trades_Mentor.md`)
 2. **Fase 4** — Journal Profesional: Backtest sistemático con plantillas, estadísticas por setup/sesión

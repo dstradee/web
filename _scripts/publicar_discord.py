@@ -36,14 +36,8 @@ def get_latest_date():
         return None
     return sorted(dates, reverse=True)[0]
 
-def clean_content(text):
-    """Limpia el texto según reglas v7.19 (sin institucionales ni imágenes md)."""
-    text = re.sub(r"\binstitucionales?\b", "", text, flags=re.IGNORECASE)
-    text = re.sub(r"!\[.*?\]\(.*?\)", "", text)
-    return text.strip()
-
 def extract_section(file_path, date_str, canal):
-    """Extrae el contenido de una semana específica para un canal concreto."""
+    """Extrae el contenido completo para un canal específico usando la lógica del PDF."""
     if not file_path.exists():
         return ""
     content = file_path.read_text(encoding='utf-8')
@@ -55,6 +49,9 @@ def extract_section(file_path, date_str, canal):
     
     if match:
         texto = match.group(1).strip()
+        # Limpiar imágenes markdown y 'institucional/es'
+        texto = re.sub(r'!\[.*?\]\(.*?\)', '', texto)
+        texto = re.sub(r'\binstitucionales?\b', '', texto, flags=re.IGNORECASE)
         # Filtrar por canal si se especifica
         if canal == "analisis":
             # Incluye CONTEXTO y CALENDARIO
@@ -71,10 +68,20 @@ def extract_section(file_path, date_str, canal):
             return texto
     return ""
 
-def send_to_discord(webhook_url, content, files=None, title=None):
+def send_to_discord(webhook_url, content, files=None, title=None, dry_run=False):
     """Envía mensajes a Discord respetando el límite de caracteres."""
     if not webhook_url:
         print(f"Advertencia: Webhook para {title} no configurado.")
+        return
+
+    if not content.strip():
+        raise ValueError(f"Contenido vacío para {title}. Verificar {MACRO_DIR}/*.md.")
+
+    if dry_run:
+        print(f"[Dry Run] Canal: {title}")
+        print(f"[Dry Run] Contenido ({len(content)} caracteres):\n{content}")
+        if files:
+            print(f"[Dry Run] Archivos adjuntos: {', '.join(f.name for f in files)}")
         return
 
     # Dividir contenido si es muy largo
@@ -93,6 +100,9 @@ def send_to_discord(webhook_url, content, files=None, title=None):
                     current_files[f_path.name] = open(f_path, "rb")
         
         try:
+            if dry_run:
+                print(f"[Dry Run] Enviaría parte {i+1}/{len(parts)}: {part[:50]}...")
+                continue
             res = requests.post(webhook_url, data=payload, files=current_files)
             if res.status_code not in [200, 204]:
                 print(f"Error enviando a Discord ({title}): {res.status_code} - {res.text}")
@@ -106,6 +116,7 @@ def main():
     parser.add_argument("--con-pdf", action="store_true", help="Adjuntar PDF semanal")
     parser.add_argument("--mensual", action="store_true", help="Publicar calendario mensual")
     parser.add_argument("--canal", choices=["analisis", "cot", "earnings", "mensual", "todos"], default="todos", help="Canal específico a publicar")
+    parser.add_argument("--dry-run", action="store_true", help="Simular envío sin llamar a Discord")
     args = parser.parse_args()
 
     env = load_env()
@@ -117,42 +128,57 @@ def main():
     print(f"--- Iniciando publicación para la semana {date_str} (canal: {args.canal}) ---")
 
     if args.canal in ["analisis", "todos"]:
-        # ANALISIS (Contexto + Calendario)
-        contexto = extract_section(MACRO_DIR / "03_CONTEXTO_SEMANAL.md", date_str, "analisis")
-        calendario = extract_section(MACRO_DIR / "01_CALENDARIO_ECONOMICO.md", date_str, "analisis")
-        analisis_text = f"**📊 ANÁLISIS MACRO - SEMANA {date_str}**\n\n**CONTEXTO:**\n{contexto}\n\n**CALENDARIO ECONÓMICO:**\n{calendario}"
+        # ANÁLISIS (Contexto + Calendario)
+        contexto_file = MACRO_DIR / "03_CONTEXTO_SEMANAL.md"
+        calendario_file = MACRO_DIR / "01_CALENDARIO_ECONOMICO.md"
+        analisis_text = extract_section(contexto_file, date_str, "analisis") + "\n\n" + extract_section(calendario_file, date_str, "analisis")
+        if not analisis_text.strip():
+            raise ValueError(f"Contenido vacío en Análisis para {date_str}")
         
         analisis_files = []
         cal_img = ASSETS_DIR / f"{date_str}_calendario-semanal.png"
-        if cal_img.exists(): analisis_files.append(cal_img)
+        if not cal_img.exists():
+            print(f"Aviso: {cal_img.name} no encontrado para Análisis")
+        else:
+            analisis_files.append(cal_img)
         if args.con_pdf:
             pdf_file = ASSETS_DIR / f"{date_str}_Analisis-Semanal-DSTRADE.pdf"
             if pdf_file.exists(): analisis_files.append(pdf_file)
         
-        send_to_discord(env.get("DISCORD_WEBHOOK_ANALISIS"), analisis_text, analisis_files, "ANÁLISIS")
+        send_to_discord(env.get("DISCORD_WEBHOOK_ANALISIS"), analisis_text, analisis_files, "ANÁLISIS", args.dry_run)
 
     if args.canal in ["cot", "todos"]:
         # COT
-        cot_text = f"**🏦 POSICIONAMIENTO COT - {date_str}**\n\n" + extract_section(MACRO_DIR / "04_COT.md", date_str, "cot")
-        send_to_discord(env.get("DISCORD_WEBHOOK_COT"), cot_text, title="COT")
+        cot_file = MACRO_DIR / "04_COT.md"
+        cot_text = extract_section(cot_file, date_str, "cot")
+        if not cot_text.strip():
+            raise ValueError(f"Contenido vacío en COT para {date_str}")
+        send_to_discord(env.get("DISCORD_WEBHOOK_COT"), cot_text, title="COT", dry_run=args.dry_run)
 
     if args.canal in ["earnings", "todos"]:
         # EARNINGS
-        earnings_text = f"**📈 EARNINGS - {date_str}**\n\n" + extract_section(MACRO_DIR / "02_EARNINGS.md", date_str, "earnings")
+        earnings_file = MACRO_DIR / "02_EARNINGS.md"
+        earnings_text = extract_section(earnings_file, date_str, "earnings")
+        if not earnings_text.strip():
+            raise ValueError(f"Contenido vacío en Earnings para {date_str}")
         earnings_files = []
         earn_img = ASSETS_DIR / f"{date_str}_earnings-semanales.png"
-        if earn_img.exists(): earnings_files.append(earn_img)
+        if not earn_img.exists():
+            print(f"Aviso: {earn_img.name} no encontrado para Earnings")
+        else:
+            earnings_files.append(earn_img)
         
-        send_to_discord(env.get("DISCORD_WEBHOOK_EARNINGS"), earnings_text, earnings_files, "EARNINGS")
+        send_to_discord(env.get("DISCORD_WEBHOOK_EARNINGS"), earnings_text, earnings_files, "EARNINGS", args.dry_run)
 
     if args.canal == "mensual" or (args.canal == "todos" and args.mensual):
         # CALENDARIO MENSUAL (Opcional)
         mensual_files = list(ASSETS_DIR.glob("*_calendario-mensual.png"))
         if mensual_files:
             latest_mensual = sorted(mensual_files, reverse=True)[0]
-            send_to_discord(env.get("DISCORD_WEBHOOK_CALENDARIO_MENSUAL"), "**📅 CALENDARIO MENSUAL ACTUALIZADO**", [latest_mensual], "CALENDARIO MENSUAL")
+            send_to_discord(env.get("DISCORD_WEBHOOK_CALENDARIO_MENSUAL"), "**📅 CALENDARIO MENSUAL ACTUALIZADO**", [latest_mensual], "CALENDARIO MENSUAL", args.dry_run)
 
-    print("--- Publicación completada ---")
+    if not args.dry_run:
+        print("--- Publicación completada ---")
 
 if __name__ == "__main__":
     main()

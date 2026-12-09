@@ -26,7 +26,8 @@ VISTOS_PATH = BASE_DIR / "descuentos_vistos.json"
 PLANTILLA_PATH = BASE_DIR / "plantilla_descuento.html"
 
 DEFAULT_NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
-DEFAULT_NVIDIA_MODEL = "meta/llama-3.1-8b-instruct"
+DEFAULT_NVIDIA_MODEL = "meta/llama-3.3-70b-instruct"
+DEFAULT_NVIDIA_MODEL_FALLBACK = ["meta/llama-3.3-70b-instruct", "meta/llama3.3-70b-instruct"]
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -211,11 +212,32 @@ def extraer_texto_web(browser: Browser, url: str) -> str:
         context.close()
 
 
+def crear_cliente_openai(base_url: str, api_key: str | None = None) -> Openai:
+    """Crea un cliente OpenAI (NVIDIA o Groq) según la API Key."""
+    # Detectar API Key Groq (empieza con "gsk_" o usa NVIDIA_MODEL={llama-3.3...})
+    api_key_env = api_key or os.getenv("NVIDIA_API_KEY", "").strip()
+    style_detection = os.getenv("NVIDIA_MODEL", "").strip() or ""
+    
+    # Groq detection logic
+    if api_key_env.startswith("gsk_") or any(x in style_detection.lower() for x in ["meta/llama-3.3", "instruct"]):
+        # Groq style
+        return OpenAI(
+            base_url="https://api.groq.com/openai/v1",
+            api_key=api_key_env,
+            default_headers={
+                "x-team": "DSTRADE",  # Groq-specific header for team quota tracking
+            }
+        )
+    # NVIDIA default
+    return OpenAI(base_url=base_url, api_key=api_key_env)
+
+
 def analizar_descuento_con_nvidia(
-    client: OpenAI,
+    client: Openai,
     modelo: str,
     empresa: str,
     texto_web: str,
+    max_retries: int = 2,
 ) -> dict[str, Any]:
     system_prompt = (
         "Eres un analista de promociones de cuentas de fondeo de futuros. "
@@ -238,26 +260,73 @@ def analizar_descuento_con_nvidia(
         f"Texto extraído:\n{texto_web}"
     )
 
-    kwargs: dict[str, Any] = {
-        "model": modelo,
-        "temperature": 0.1,
-        "max_tokens": 300,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-    }
+    # Map for allowed model families
+    allowed_families = ["llama-3.3", "llama-3.1", "qwen", "mistral", "llama3.3", "llama3.1"]
+    
+    def get_fallback_model() -> str:
+        """Search for an active model matching allowed families."""
+        try:
+            response = client.models.list()
+            for model_info in response.data:
+                model_id = model_info.id or ""
+                # Check if this model is allowed (ignore embeddings, guard, vision)
+                if (any(family in model_id.lower() for family in allowed_families) and 
+                    not any(x in model_id.lower() for x in ["text-embedding", "embedding", "vision", "guard", "security"])):
+                    return model_id
+        except Exception:
+            pass
+        # Fallback to default if search fails
+        return DEFAULT_NVIDIA_MODEL
 
-    try:
-        response = client.chat.completions.create(
-            **kwargs,
-            response_format={"type": "json_object"},
-        )
-    except Exception:
-        response = client.chat.completions.create(**kwargs)
+    last_error = None
+    
+    for attempt in range(max_retries):
+        multiplier = 1 + attempt * 1  # Exponential backoff multiplier
+        
+        kwargs: dict[str, Any] = {
+            "model": modelo,
+            "temperature": 0.1,
+            "max_tokens": 300,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
 
-    contenido = response.choices[0].message.content or "{}"
-    return parsear_respuesta_ia(contenido)
+        try:
+            response = client.chat.completions.create(
+                **kwargs,
+                response_format={"type": "json_object"},
+            )
+            contenido = response.choices[0].message.content or "{}"
+            return parsear_respuesta_ia(contenido)
+        except requests.exceptions.HTTPError as exc:
+            last_error = exc
+            status_code = exc.response.status_code if hasattr(exc, "response") else None
+            
+            if status_code in (410, 404):
+                # Model removed/not found - try fallback
+                print(f"[WARN] Modelo '{modelo}' no disponible (código {status_code}): buscando alternativa")
+                fallback_modelo = get_fallback_model()
+                print(f"[INFO] Usando fallback: {fallback_modelo}")
+                modelo = fallback_modelo
+                continue
+            raise
+        
+        except Exception as exc:
+            # Check for generic errors that might indicate model issues
+            error_message = str(exc).lower()
+            if "model not found" in error_message or "not available" in error_message:
+                print(f"[WARN] Modelo problemático detectado: {exc}")
+                fallback_modelo = get_fallback_model()
+                print(f"[INFO] Usando fallback: {fallback_modelo}")
+                modelo = fallback_modelo
+                continue
+            raise
+    
+    if last_error:
+        raise ValueError(f"Fallo after {max_retries} attempts. Último error: {last_error}")
+    return parsear_respuesta_ia("{}")
 
 
 def renderizar_tarjeta_html(
@@ -399,7 +468,7 @@ def main() -> int:
                     return 1
 
                 if openai_client is None:
-                    openai_client = OpenAI(base_url=nvidia_base_url, api_key=nvidia_api_key)
+                    openai_client = crear_cliente_openai(nvidia_base_url, nvidia_api_key)
 
                 try:
                     analisis = analizar_descuento_con_nvidia(

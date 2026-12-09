@@ -601,7 +601,7 @@ def main() -> int:
                         cambio_vistos = True
                         print(f"[SEGUIMIENTO] {clave_prev} ausente ({ausencias}/2).")
 
-                        if ausencias >= 2:
+                        if ausencias >= 3:
                             desc_prev = str(reg.get("descuento") or f"{reg.get('porcentaje', 0)}% OFF")
                             cond_prev = sanitizar_condiciones(reg.get("condiciones", ""))
                             url_prev = str(reg.get("url") or reg.get("enlace") or enlace)

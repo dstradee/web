@@ -1,1 +1,20 @@
-{}
+{
+  "Funded Next Futures_47_FNFLEX": {
+    "empresa": "Funded Next Futures",
+    "porcentaje": 47,
+    "codigo": "FNFLEX",
+    "condiciones": "Aplicable a la cuenta Flex de 50K con un solo pago.",
+    "enlace": "https://fundednext.com/futures",
+    "fecha": "09 DIC 2026",
+    "timestamp_utc": "2026-12-09T11:04:13.298935+00:00"
+  },
+  "MyFundedFutures_40_CLUB": {
+    "empresa": "MyFundedFutures",
+    "porcentaje": 40,
+    "codigo": "CLUB",
+    "condiciones": "Descuento del 40% en cualquier plan de evaluación de futuros.",
+    "enlace": "https://myfundedfutures.com/",
+    "fecha": "09 DIC 2026",
+    "timestamp_utc": "2026-12-09T11:04:34.353980+00:00"
+  }
+}

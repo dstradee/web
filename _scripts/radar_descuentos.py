@@ -229,9 +229,10 @@ def extraer_texto_web(browser: Browser, url: str) -> str:
 def crear_cliente_openai(base_url: str, api_key: str | None = None) -> OpenAI:
     """Crea un cliente OpenAI (NVIDIA o Groq) según la API Key."""
     api_key_env = api_key or os.getenv("NVIDIA_API_KEY", "").strip()
-    # Detectar API Key Groq (empieza con "gsk_")
-    if api_key_env.startswith("gsk_"):
-        # Groq style
+    nvidia_base_url_env = os.getenv("NVIDIA_BASE_URL", "").strip()
+
+    # Si la clave empieza por "gsk_" y no hay NVIDIA_BASE_URL explícita, usar Groq base_url
+    if api_key_env.startswith("gsk_") and not nvidia_base_url_env:
         return OpenAI(
             base_url="https://api.groq.com/openai/v1",
             api_key=api_key_env,
@@ -239,8 +240,38 @@ def crear_cliente_openai(base_url: str, api_key: str | None = None) -> OpenAI:
                 "x-team": "DSTRADE",  # Groq-specific header for team quota tracking
             }
         )
-    # NVIDIA default
     return OpenAI(base_url=base_url, api_key=api_key_env)
+
+
+def obtener_modelos_activos(client: OpenAI, api_key: str) -> list[str]:
+    """Obtiene la lista de modelos activos en la API y los ordena prioritariamente."""
+    descartar = ["whisper", "tts", "guard", "embed", "rerank", "playai", "orpheus", "vision", "image", "ocr", "parse"]
+    prioritarios = ["llama", "qwen", "gpt-oss", "kimi", "mistral", "gemma", "deepseek"]
+
+    try:
+        models_resp = client.models.list()
+        m_ids = [m.id for m in models_resp.data if hasattr(m, "id") and m.id]
+        
+        # Descartar
+        filtrados = [
+            m_id for m_id in m_ids
+            if not any(d in m_id.lower() for d in descartar)
+        ]
+
+        # Ordenar prioritarios primero
+        def peso_prioridad(m_id: str) -> int:
+            m_lower = m_id.lower()
+            for idx, p in enumerate(prioritarios):
+                if p in m_lower:
+                    return idx
+            return len(prioritarios) + 100
+
+        filtrados.sort(key=peso_prioridad)
+        return filtrados
+    except Exception as exc:
+        print(f"[AVISO] No se pudo obtener la lista de modelos de la API: {exc}")
+        return []
+
 
 
 # Cache para el modelo que funciona en la ejecución actual
@@ -251,6 +282,7 @@ def analizar_descuento_con_nvidia(
     modelo_inicial: str,
     empresa: str,
     texto_web: str,
+    api_key: str = "",
 ) -> dict[str, Any]:
     global _MODELO_ACTIVO_CACHE
     
@@ -275,20 +307,31 @@ def analizar_descuento_con_nvidia(
         f"Texto extraído:\n{texto_web}"
     )
 
-    # Determinar candidatos según el cliente
-    base_url = str(client.base_url).lower()
-    if "groq.com" in base_url:
-        candidatos = GROQ_CANDIDATE_MODELS
+    # Determinar candidatos
+    if _MODELO_ACTIVO_CACHE:
+        candidatos = [_MODELO_ACTIVO_CACHE]
     else:
-        # Poner el modelo_inicial el primero si no está ya en la lista
-        candidatos = list(NVIDIA_CANDIDATE_MODELS)
-        if modelo_inicial not in candidatos:
-            candidatos.insert(0, modelo_inicial)
+        modelos_api = obtener_modelos_activos(client, api_key)
+        print(f"[INFO] Modelos activos en API: {modelos_api}")
+        
+        candidatos = []
+        if modelo_inicial and modelo_inicial in modelos_api:
+            candidatos.append(modelo_inicial)
+        
+        # Añadir resto de modelos de la API
+        for m in modelos_api:
+            if m not in candidatos:
+                candidatos.append(m)
 
-    # Usar el modelo en cache si existe
-    if _MODELO_ACTIVO_CACHE and _MODELO_ACTIVO_CACHE in candidatos:
-        # Mover el modelo de cache al principio para esta llamada
-        candidatos = [_MODELO_ACTIVO_CACHE] + [m for m in candidatos if m != _MODELO_ACTIVO_CACHE]
+        # Fallback de listas estáticas si la API no devolvió nada
+        base_url = str(client.base_url).lower()
+        if not candidatos:
+            if "groq.com" in base_url:
+                candidatos = list(GROQ_CANDIDATE_MODELS)
+            else:
+                candidatos = list(NVIDIA_CANDIDATE_MODELS)
+                if modelo_inicial and modelo_inicial not in candidatos:
+                    candidatos.insert(0, modelo_inicial)
 
     last_error = None
     for modelo in candidatos:
@@ -309,13 +352,12 @@ def analizar_descuento_con_nvidia(
         except Exception as exc:
             last_error = exc
             status_code = getattr(exc, "status_code", None)
-            # Si no tiene status_code, intentamos buscarlo en el mensaje o tipo
             is_unavailable = False
-            if status_code in (410, 404, 400): # 400 a veces se usa para modelo no encontrado
+            if status_code in (404, 410, 400, 403):
                 is_unavailable = True
             
             error_msg = str(exc).lower()
-            if any(x in error_msg for x in ["model not found", "not available", "not found", "410", "404"]):
+            if any(x in error_msg for x in ["model not found", "not available", "not found", "410", "404", "400", "403"]):
                 is_unavailable = True
 
             if is_unavailable:
@@ -328,6 +370,7 @@ def analizar_descuento_con_nvidia(
     if last_error:
         raise last_error
     return parsear_respuesta_ia("{}")
+
 
 
 
@@ -478,6 +521,7 @@ def main() -> int:
                         modelo_inicial=nvidia_model,
                         empresa=nombre,
                         texto_web=texto_web,
+                        api_key=nvidia_api_key,
                     )
                 except Exception as exc:
                     print(f"[ERROR] Falló análisis NVIDIA para {nombre}: {exc}")

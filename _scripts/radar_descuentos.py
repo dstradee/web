@@ -28,6 +28,19 @@ PLANTILLA_PATH = BASE_DIR / "plantilla_descuento.html"
 
 DEFAULT_NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 DEFAULT_NVIDIA_MODEL = "meta/llama-3.3-70b-instruct"
+NVIDIA_CANDIDATE_MODELS = [
+    "nvidia/llama-3.3-nemotron-super-49b-v1",
+    "nvidia/llama-3.1-nemotron-70b-instruct",
+    "qwen/qwen2.5-72b-instruct",
+    "mistralai/mistral-small-24b-instruct",
+    "google/gemma-2-27b-it",
+    "meta/llama-3.1-70b-instruct",
+    "meta/llama-3.3-70b-instruct",
+]
+GROQ_CANDIDATE_MODELS = [
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+]
 DEFAULT_NVIDIA_MODEL_FALLBACK = ["meta/llama-3.3-70b-instruct", "meta/llama3.3-70b-instruct"]
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "

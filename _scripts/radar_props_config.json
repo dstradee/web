@@ -1,0 +1,30 @@
+{
+  "descuento_minimo_porcentaje": 35,
+  "empresas": [
+    {
+      "nombre": "Lucid Trading",
+      "url": "https://lucidtrading.com/",
+      "enlace": "https://lucidtrading.com/"
+    },
+    {
+      "nombre": "Funded Next Futures",
+      "url": "https://fundednext.com/futures",
+      "enlace": "https://fundednext.com/futures"
+    },
+    {
+      "nombre": "Topstep",
+      "url": "https://www.topstep.com/",
+      "enlace": "https://www.topstep.com/"
+    },
+    {
+      "nombre": "MyFundedFutures",
+      "url": "https://myfundedfutures.com/",
+      "enlace": "https://myfundedfutures.com/"
+    },
+    {
+      "nombre": "Tradeify",
+      "url": "https://tradeify.co/",
+      "enlace": "https://tradeify.co/"
+    }
+  ]
+}

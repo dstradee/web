@@ -63,3 +63,9 @@ Fondo `#151B26`, Tarjetas `#1E2636`, Acento `#E06E47`, Texto `#FFFFFF`. Montserr
 
 ## 10. Auditoría Cruzada Automática
 Si el usuario pide analizar fallos o revisar journal, ejecutar auditoría cruzada completa contra la Wiki y el Bias Mentor.
+
+## 11. Radar Automático de Descuentos de Fondeo (v7.20)
+- **Workflow GitHub Actions:** `.github/workflows/radar_descuentos.yml` (cron cada 2h `0 */2 * * *` + `workflow_dispatch`).
+- **Script:** `_scripts/radar_descuentos.py` + plantilla `_scripts/plantilla_descuento.html` (1200×630) + config `_scripts/radar_props_config.json`.
+- **Estado persistente:** `_scripts/radar_hashes.json` (evita llamadas NVIDIA innecesarias) y `_scripts/descuentos_vistos.json` (evita duplicados en Discord).
+- **Secrets en GitHub:** `NVIDIA_API_KEY` y `DISCORD_WEBHOOK_DESCUENTOS`. Prohibido usar "institucional/es".

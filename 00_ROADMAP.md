@@ -41,6 +41,7 @@
 - [x] 5.2 Web local DSTRADE operativa con rutas corregidas y hash URL persistente
 - [x] 5.4 Widget móvil `journal_widget.html` + servidor silencioso `0.0.0.0:8080` (`shell:startup`) para PhoneBox
 - [x] 5.5 Generador reutilizable de Calendario Semanal 1920×1080 (`_scripts/render_calendario_semanal.py`)
+- [x] 5.6 Radar Automático de Descuentos de Fondeo cada 2h (`_scripts/radar_descuentos.py` + GitHub Actions v7.20)
 - [ ] 5.1 Script ingesta ATAS/CSV → Markdown: `_scripts/ingest_trades.py`
 - [ ] 5.3 Métricas automáticas: winrate, profit factor, expectancy por setup/sesión/activo
 

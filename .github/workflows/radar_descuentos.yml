@@ -1,0 +1,47 @@
+name: Radar de Descuentos de Fondeo
+
+on:
+  schedule:
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  radar-descuentos:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias Python y Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright requests openai
+          playwright install chromium --with-deps
+
+      - name: Ejecutar Radar de Descuentos
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          DISCORD_WEBHOOK_DESCUENTOS: ${{ secrets.DISCORD_WEBHOOK_DESCUENTOS }}
+        run: python _scripts/radar_descuentos.py
+
+      - name: Guardar cambios en hashes y descuentos vistos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _scripts/radar_hashes.json _scripts/descuentos_vistos.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(radar): actualizar hashes y descuentos vistos"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push
+          else
+            echo "Sin cambios en radar_hashes.json ni descuentos_vistos.json."
+          fi

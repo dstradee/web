@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+from __future__ import annotations
 """Radar de Descuentos de Fondeo - DSTRADE."""
 
-from __future__ import annotations
+# Lista ordenada de modelos candidatos activos para NVIDIA NIM
 
 import argparse
 import datetime as dt
@@ -212,14 +213,11 @@ def extraer_texto_web(browser: Browser, url: str) -> str:
         context.close()
 
 
-def crear_cliente_openai(base_url: str, api_key: str | None = None) -> Openai:
+def crear_cliente_openai(base_url: str, api_key: str | None = None) -> OpenAI:
     """Crea un cliente OpenAI (NVIDIA o Groq) según la API Key."""
-    # Detectar API Key Groq (empieza con "gsk_" o usa NVIDIA_MODEL={llama-3.3...})
     api_key_env = api_key or os.getenv("NVIDIA_API_KEY", "").strip()
-    style_detection = os.getenv("NVIDIA_MODEL", "").strip() or ""
-    
-    # Groq detection logic
-    if api_key_env.startswith("gsk_") or any(x in style_detection.lower() for x in ["meta/llama-3.3", "instruct"]):
+    # Detectar API Key Groq (empieza con "gsk_")
+    if api_key_env.startswith("gsk_"):
         # Groq style
         return OpenAI(
             base_url="https://api.groq.com/openai/v1",
@@ -232,13 +230,17 @@ def crear_cliente_openai(base_url: str, api_key: str | None = None) -> Openai:
     return OpenAI(base_url=base_url, api_key=api_key_env)
 
 
+# Cache para el modelo que funciona en la ejecución actual
+_MODELO_ACTIVO_CACHE: str | None = None
+
 def analizar_descuento_con_nvidia(
-    client: Openai,
-    modelo: str,
+    client: OpenAI,
+    modelo_inicial: str,
     empresa: str,
     texto_web: str,
-    max_retries: int = 2,
 ) -> dict[str, Any]:
+    global _MODELO_ACTIVO_CACHE
+    
     system_prompt = (
         "Eres un analista de promociones de cuentas de fondeo de futuros. "
         "Analiza el texto extraído de la web y responde ÚNICAMENTE con un objeto JSON válido, "
@@ -260,73 +262,60 @@ def analizar_descuento_con_nvidia(
         f"Texto extraído:\n{texto_web}"
     )
 
-    # Map for allowed model families
-    allowed_families = ["llama-3.3", "llama-3.1", "qwen", "mistral", "llama3.3", "llama3.1"]
-    
-    def get_fallback_model() -> str:
-        """Search for an active model matching allowed families."""
-        try:
-            response = client.models.list()
-            for model_info in response.data:
-                model_id = model_info.id or ""
-                # Check if this model is allowed (ignore embeddings, guard, vision)
-                if (any(family in model_id.lower() for family in allowed_families) and 
-                    not any(x in model_id.lower() for x in ["text-embedding", "embedding", "vision", "guard", "security"])):
-                    return model_id
-        except Exception:
-            pass
-        # Fallback to default if search fails
-        return DEFAULT_NVIDIA_MODEL
+    # Determinar candidatos según el cliente
+    base_url = str(client.base_url).lower()
+    if "groq.com" in base_url:
+        candidatos = GROQ_CANDIDATE_MODELS
+    else:
+        # Poner el modelo_inicial el primero si no está ya en la lista
+        candidatos = list(NVIDIA_CANDIDATE_MODELS)
+        if modelo_inicial not in candidatos:
+            candidatos.insert(0, modelo_inicial)
+
+    # Usar el modelo en cache si existe
+    if _MODELO_ACTIVO_CACHE and _MODELO_ACTIVO_CACHE in candidatos:
+        # Mover el modelo de cache al principio para esta llamada
+        candidatos = [_MODELO_ACTIVO_CACHE] + [m for m in candidatos if m != _MODELO_ACTIVO_CACHE]
 
     last_error = None
-    
-    for attempt in range(max_retries):
-        multiplier = 1 + attempt * 1  # Exponential backoff multiplier
-        
-        kwargs: dict[str, Any] = {
-            "model": modelo,
-            "temperature": 0.1,
-            "max_tokens": 300,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-        }
-
+    for modelo in candidatos:
         try:
             response = client.chat.completions.create(
-                **kwargs,
+                model=modelo,
+                temperature=0.1,
+                max_tokens=300,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
                 response_format={"type": "json_object"},
             )
             contenido = response.choices[0].message.content or "{}"
+            _MODELO_ACTIVO_CACHE = modelo  # Guardar el que funcionó
             return parsear_respuesta_ia(contenido)
-        except requests.exceptions.HTTPError as exc:
-            last_error = exc
-            status_code = exc.response.status_code if hasattr(exc, "response") else None
-            
-            if status_code in (410, 404):
-                # Model removed/not found - try fallback
-                print(f"[WARN] Modelo '{modelo}' no disponible (código {status_code}): buscando alternativa")
-                fallback_modelo = get_fallback_model()
-                print(f"[INFO] Usando fallback: {fallback_modelo}")
-                modelo = fallback_modelo
-                continue
-            raise
-        
         except Exception as exc:
-            # Check for generic errors that might indicate model issues
-            error_message = str(exc).lower()
-            if "model not found" in error_message or "not available" in error_message:
-                print(f"[WARN] Modelo problemático detectado: {exc}")
-                fallback_modelo = get_fallback_model()
-                print(f"[INFO] Usando fallback: {fallback_modelo}")
-                modelo = fallback_modelo
+            last_error = exc
+            status_code = getattr(exc, "status_code", None)
+            # Si no tiene status_code, intentamos buscarlo en el mensaje o tipo
+            is_unavailable = False
+            if status_code in (410, 404, 400): # 400 a veces se usa para modelo no encontrado
+                is_unavailable = True
+            
+            error_msg = str(exc).lower()
+            if any(x in error_msg for x in ["model not found", "not available", "not found", "410", "404"]):
+                is_unavailable = True
+
+            if is_unavailable:
+                print(f"[AVISO] Modelo {modelo} no disponible, probando siguiente...")
                 continue
-            raise
+            else:
+                # Error real de otro tipo (quota, auth, etc.)
+                raise exc
     
     if last_error:
-        raise ValueError(f"Fallo after {max_retries} attempts. Último error: {last_error}")
+        raise last_error
     return parsear_respuesta_ia("{}")
+
 
 
 def renderizar_tarjeta_html(
@@ -473,12 +462,13 @@ def main() -> int:
                 try:
                     analisis = analizar_descuento_con_nvidia(
                         client=openai_client,
-                        modelo=nvidia_model,
+                        modelo_inicial=nvidia_model,
                         empresa=nombre,
                         texto_web=texto_web,
                     )
                 except Exception as exc:
                     print(f"[ERROR] Falló análisis NVIDIA para {nombre}: {exc}")
+                    print(f"[INFO] Cuerpo del error: {getattr(exc, 'body', '')}")
                     continue
 
                 if not args.dry_run:

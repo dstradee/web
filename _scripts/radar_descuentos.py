@@ -25,6 +25,7 @@ CONFIG_PATH = BASE_DIR / "radar_props_config.json"
 HASHES_PATH = BASE_DIR / "radar_hashes.json"
 VISTOS_PATH = BASE_DIR / "descuentos_vistos.json"
 PLANTILLA_PATH = BASE_DIR / "plantilla_descuento.html"
+PLANTILLA_EXPIRADO_PATH = BASE_DIR / "plantilla_descuento_expirado.html"
 
 DEFAULT_NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 DEFAULT_NVIDIA_MODEL = "meta/llama-3.3-70b-instruct"
@@ -380,13 +381,16 @@ def renderizar_tarjeta_html(
     codigo: str,
     condiciones: str,
     fecha: str,
+    plantilla_path: Path = PLANTILLA_PATH,
+    descuento_texto: str | None = None,
 ) -> str:
-    plantilla = PLANTILLA_PATH.read_text(encoding="utf-8")
+    plantilla = plantilla_path.read_text(encoding="utf-8")
+    descuento_final = descuento_texto or f"{porcentaje}% OFF"
     reemplazos = {
         "{{FECHA}}": html.escape(fecha),
         "{{EMPRESA}}": html.escape(empresa),
         "{{CONDICIONES}}": html.escape(condiciones),
-        "{{DESCUENTO}}": html.escape(f"{porcentaje}% OFF"),
+        "{{DESCUENTO}}": html.escape(descuento_final),
         "{{CODIGO}}": html.escape(codigo),
     }
     resultado = plantilla
@@ -431,6 +435,30 @@ def enviar_a_discord(
             webhook_url,
             data={"payload_json": json.dumps({"content": mensaje}, ensure_ascii=False)},
             files={"file": (f"descuento_{empresa.lower().replace(' ', '_')}.png", img_file, "image/png")},
+            timeout=30,
+        )
+    response.raise_for_status()
+
+
+def enviar_expirado_a_discord(
+    webhook_url: str,
+    empresa: str,
+    descuento: str,
+    codigo: str,
+    enlace: str,
+    ruta_png: Path,
+) -> None:
+    mensaje = (
+        f"⏹️ **Promoción Finalizada · {empresa}**\n"
+        f"La oferta de **{descuento}** (código `{codigo}`) ya no está disponible en la web oficial.\n"
+        f"🔗 {enlace}"
+    )
+
+    with ruta_png.open("rb") as img_file:
+        response = requests.post(
+            webhook_url,
+            data={"payload_json": json.dumps({"content": mensaje}, ensure_ascii=False)},
+            files={"file": (f"expirado_{empresa.lower().replace(' ', '_')}.png", img_file, "image/png")},
             timeout=30,
         )
     response.raise_for_status()
@@ -505,6 +533,14 @@ def main() -> int:
                 hash_anterior = radar_hashes.get(nombre)
 
                 if not args.forzar and hash_anterior == nuevo_hash:
+                    hubo_reset = False
+                    for reg in descuentos_vistos.values():
+                        if isinstance(reg, dict) and reg.get("empresa") == nombre and reg.get("activo", True):
+                            if int(reg.get("ausencias_seguidas", 0)) != 0:
+                                reg["ausencias_seguidas"] = 0
+                                hubo_reset = True
+                    if hubo_reset and not args.dry_run:
+                        guardar_json(VISTOS_PATH, descuentos_vistos)
                     print(f"[SALTO] Sin cambios en {nombre} (hash coincide). Ahorrando llamada NVIDIA.")
                     continue
 
@@ -541,6 +577,74 @@ def main() -> int:
                     f"[IA] {nombre} -> hay_descuento={hay_descuento}, "
                     f"porcentaje={porcentaje}%, codigo={codigo}, condiciones='{condiciones}'"
                 )
+
+                # Seguimiento de ofertas previas activas de esta empresa
+                cambio_vistos = False
+                for clave_prev, reg in list(descuentos_vistos.items()):
+                    if not isinstance(reg, dict) or reg.get("empresa") != nombre:
+                        continue
+                    if not reg.get("activo", True):
+                        continue
+
+                    codigo_prev = normalizar_codigo(reg.get("codigo"))
+                    sigue_vigente = bool(
+                        hay_descuento and porcentaje >= descuento_minimo and codigo == codigo_prev
+                    )
+
+                    if sigue_vigente:
+                        if int(reg.get("ausencias_seguidas", 0)) != 0:
+                            reg["ausencias_seguidas"] = 0
+                            cambio_vistos = True
+                    else:
+                        ausencias = int(reg.get("ausencias_seguidas", 0)) + 1
+                        reg["ausencias_seguidas"] = ausencias
+                        cambio_vistos = True
+                        print(f"[SEGUIMIENTO] {clave_prev} ausente ({ausencias}/2).")
+
+                        if ausencias >= 2:
+                            desc_prev = str(reg.get("descuento") or f"{reg.get('porcentaje', 0)}% OFF")
+                            cond_prev = sanitizar_condiciones(reg.get("condiciones", ""))
+                            url_prev = str(reg.get("url") or reg.get("enlace") or enlace)
+                            if PLANTILLA_EXPIRADO_PATH.exists():
+                                html_exp = renderizar_tarjeta_html(
+                                    empresa=nombre,
+                                    porcentaje=int(reg.get("porcentaje", 0)),
+                                    codigo=codigo_prev,
+                                    condiciones=cond_prev,
+                                    fecha=fecha_hoy,
+                                    plantilla_path=PLANTILLA_EXPIRADO_PATH,
+                                    descuento_texto=desc_prev,
+                                )
+                                tmp_exp = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
+                                tmp_exp_path = Path(tmp_exp.name)
+                                tmp_exp.close()
+                                try:
+                                    generar_png_descuento(browser, html_exp, tmp_exp_path)
+                                    if args.dry_run:
+                                        print(f"[DRY-RUN] Promoción finalizada -> {clave_prev}")
+                                    else:
+                                        if not discord_webhook:
+                                            print(
+                                                "[ERROR] Falta la variable de entorno DISCORD_WEBHOOK_DESCUENTOS.",
+                                                file=sys.stderr,
+                                            )
+                                            return 1
+                                        enviar_expirado_a_discord(
+                                            webhook_url=discord_webhook,
+                                            empresa=nombre,
+                                            descuento=desc_prev,
+                                            codigo=codigo_prev,
+                                            enlace=url_prev,
+                                            ruta_png=tmp_exp_path,
+                                        )
+                                        reg["activo"] = False
+                                        print(f"[EXPIRADO] Notificado en Discord y marcado inactivo: {clave_prev}")
+                                finally:
+                                    if tmp_exp_path.exists():
+                                        tmp_exp_path.unlink()
+
+                if cambio_vistos and not args.dry_run:
+                    guardar_json(VISTOS_PATH, descuentos_vistos)
 
                 if not hay_descuento or porcentaje < descuento_minimo:
                     print(
@@ -594,10 +698,14 @@ def main() -> int:
                         descuentos_vistos[clave_visto] = {
                             "empresa": nombre,
                             "porcentaje": porcentaje,
+                            "descuento": f"{porcentaje}% OFF",
                             "codigo": codigo,
                             "condiciones": condiciones,
+                            "url": url,
                             "enlace": enlace,
                             "fecha": fecha_hoy,
+                            "activo": True,
+                            "ausencias_seguidas": 0,
                             "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
                         }
                         guardar_json(VISTOS_PATH, descuentos_vistos)

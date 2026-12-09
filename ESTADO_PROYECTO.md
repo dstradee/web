@@ -8,7 +8,7 @@
 ### Radar Automático de Descuentos de Fondeo v7.20 (2026-12-09)
 - Creada plantilla [`_scripts/plantilla_descuento.html`](file:///X:/DSTRADE/_scripts/plantilla_descuento.html) (1200×630, `#151B26`, `#E06E47`, Montserrat/Inter/JetBrains Mono).
 - Creados [`_scripts/radar_props_config.json`](file:///X:/DSTRADE/_scripts/radar_props_config.json) (5 prop firms, mínimo 35%), [`_scripts/radar_hashes.json`](file:///X:/DSTRADE/_scripts/radar_hashes.json) y [`_scripts/descuentos_vistos.json`](file:///X:/DSTRADE/_scripts/descuentos_vistos.json).
-- Creado [`_scripts/radar_descuentos.py`](file:///X:/DSTRADE/_scripts/radar_descuentos.py) (Playwright + NVIDIA NIM / Groq fallback + PNG + Discord webhook) y workflow [`.github/workflows/radar_descuentos.yml`](file:///X:/DSTRADE/.github/workflows/radar_descuentos.yml) (cron cada 2h). Corregidas constantes `NVIDIA_CANDIDATE_MODELS` y `GROQ_CANDIDATE_MODELS`.
+- Creado [`_scripts/radar_descuentos.py`](file:///X:/DSTRADE/_scripts/radar_descuentos.py) (Playwright + NVIDIA NIM / Groq fallback + PNG + Discord webhook + seguimiento ofertas activas/expiradas con [`_scripts/plantilla_descuento_expirado.html`](file:///X:/DSTRADE/_scripts/plantilla_descuento_expirado.html)) y workflow [`.github/workflows/radar_descuentos.yml`](file:///X:/DSTRADE/.github/workflows/radar_descuentos.yml) (cron cada 30 min `*/30 * * * *`).
 - Documentado v7.20 en `.agent/rules/dstrade-core.md`, `.kilocoderules` y `GEMINI.md`.
 - **Siguiente paso:** Configurar los secrets `NVIDIA_API_KEY` y `DISCORD_WEBHOOK_DESCUENTOS` en GitHub → Settings → Secrets and variables → Actions y lanzar un `workflow_dispatch` de prueba.
 

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1200, initial-scale=1.0" />
+  <title>DSTRADE · Radar de Fondeo (Promoción Finalizada)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@700&family=Montserrat:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background-color: #151B26;
+      color: #FFFFFF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      width: 1200px;
+      height: 630px;
+      display: grid;
+      grid-template-rows: 76px 1fr 112px;
+      background-color: #151B26;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 52px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      background-color: #E06E47;
+      color: #151B26;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+
+    .date {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      min-height: 0;
+    }
+
+    .info-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+      padding: 44px 52px;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+      min-width: 0;
+    }
+
+    .company {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 56px;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      word-break: break-word;
+    }
+
+    .conditions {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 1.48;
+      color: rgba(255, 255, 255, 0.65);
+      max-width: 600px;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .discount-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+      text-align: right;
+      padding: 44px 52px;
+      min-width: 0;
+    }
+
+    .discount {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 96px;
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+      color: #E06E47;
+      opacity: 0.38;
+      text-transform: uppercase;
+      text-decoration: line-through;
+      text-decoration-thickness: 5px;
+      text-decoration-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 0 52px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .promo-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 16px 28px;
+      min-width: 0;
+      max-width: 680px;
+      overflow: hidden;
+    }
+
+    .promo-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      white-space: nowrap;
+    }
+
+    .promo-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.42);
+      text-decoration: line-through;
+      text-decoration-thickness: 3px;
+      text-decoration-color: #E06E47;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .validity {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.65);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <header class="header">
+      <div class="header-left">
+        <div class="brand">DSTRADE · RADAR DE FONDEO</div>
+        <div class="status-badge">PROMOCIÓN FINALIZADA</div>
+      </div>
+      <div class="date">{{FECHA}}</div>
+    </header>
+
+    <main class="main">
+      <section class="info-col">
+        <h1 class="company">{{EMPRESA}}</h1>
+        <p class="conditions">{{CONDICIONES}}</p>
+      </section>
+
+      <section class="discount-col">
+        <div class="discount">{{DESCUENTO}}</div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="promo-block">
+        <span class="promo-label">CÓDIGO PROMOCIONAL:</span>
+        <span class="promo-code">{{CODIGO}}</span>
+      </div>
+      <div class="validity">Esta oferta ya no está disponible en la web oficial</div>
+    </footer>
+  </div>
+</body>
+</html>

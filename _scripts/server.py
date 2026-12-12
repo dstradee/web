@@ -25,6 +25,7 @@ SCAN_DIRS = [
     '03_TRADES_MENTOR',
     '04_JOURNAL_BACKTEST',
     '05_JOURNAL_REAL',
+    '06_ANALISIS_MACRO',
 ]
 
 # Directorios de assets estáticos servidos directamente

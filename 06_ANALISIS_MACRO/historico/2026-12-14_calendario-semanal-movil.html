@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DSTRADE Calendario Semanal · 14–18 Dic 2026</title>
+    <meta
+      name="description"
+      content="Plantilla móvil vertical 9:16 (1080x1920 px) del calendario semanal DSTRADE para publicaciones en redes."
+    />
+    <meta property="og:title" content="DSTRADE Calendario Semanal · 14–18 Dic 2026" />
+    <meta
+      property="og:description"
+      content="Plantilla móvil vertical 9:16 (1080x1920 px) del calendario semanal DSTRADE para publicaciones en redes."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #151b26;
+        --bg-surface: #1b2332;
+        --bg-surface-focus: #1e2738;
+        --accent-orange: #e06e47;
+        --text-primary: #ffffff;
+        --text-secondary: #c5cedb;
+        --text-muted: #8a96a9;
+        --border-subtle: rgba(255, 255, 255, 0.08);
+        --border-row: rgba(255, 255, 255, 0.06);
+        --border-focus: rgba(224, 110, 71, 0.36);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background-color: var(--bg-canvas);
+        font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow: hidden;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Composición móvil vertical obligatoria 9:16 (1080 x 1920 px) */
+      .canvas-9-16 {
+        width: 1080px;
+        height: 1920px;
+        background-color: var(--bg-canvas);
+        padding: 58px 56px 52px 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        position: relative;
+        flex-shrink: 0;
+        transform: scale(min(calc(100vw / 1080px), calc(100vh / 1920px)));
+        transform-origin: center center;
+      }
+
+      /* A 1080x1920 exactos no se aplica transform para captura pixel-perfect */
+      @media (width: 1080px) and (height: 1920px) {
+        .canvas-9-16 {
+          transform: none;
+        }
+      }
+
+      /* Encabezado superior */
+      .header {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border-subtle);
+        position: relative;
+      }
+
+      .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .kicker {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--accent-orange);
+      }
+
+      .watermark {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.46);
+        user-select: none;
+      }
+
+      .title-block {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .week-title {
+        font-size: 54px;
+        font-weight: 800;
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+      }
+
+      .week-subtitle {
+        font-size: 34px;
+        font-weight: 500;
+        line-height: 1.15;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .week-subtitle span {
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-left: 8px;
+      }
+
+      .header-accent-line {
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 96px;
+        height: 3px;
+        background-color: var(--accent-orange);
+      }
+
+      /* Cinco bloques verticales apilados (lunes a viernes) */
+      .days-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin: 24px 0;
+        flex: 1;
+        justify-content: space-between;
+      }
+
+      .day-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 18px 28px 20px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .day-card--featured {
+        border-color: var(--border-focus);
+      }
+
+      .day-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .day-heading-left {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+      }
+
+      .day-name {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent-orange);
+      }
+
+      .day-date-inline {
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .day-heading-right {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .day-highlight {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent-orange);
+      }
+
+      .day-month {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .events-list {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+
+      .event-row {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .event-row--full {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .event-row + .event-row,
+      .event-row + .event-row--full,
+      .event-row--full + .event-row,
+      .event-row--full + .event-row--full {
+        padding-top: 11px;
+        border-top: 1px solid var(--border-row);
+      }
+
+      .event-time {
+        font-size: 23px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .event-time--muted {
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+
+      .event-time--stacked {
+        font-size: 19px;
+        line-height: 1.15;
+      }
+
+      .event-content {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+      }
+
+      /* Directos: texto DIRECTO con pequeño resaltado naranja por encima */
+      .tag-directo {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        flex-shrink: 0;
+      }
+
+      .tag-directo::before {
+        content: '';
+        width: 100%;
+        height: 4px;
+        background-color: var(--accent-orange);
+        margin-bottom: 4px;
+        border-radius: 1px;
+      }
+
+      .tag-directo-text {
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        line-height: 1;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      /* Noticias macroeconómicas: signo de exclamación blanco (!) con resaltado naranja */
+      .tag-macro {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 27px;
+        height: 27px;
+        background-color: var(--accent-orange);
+        color: var(--text-primary);
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1;
+        border-radius: 4px;
+        flex-shrink: 0;
+      }
+
+      .event-title {
+        font-size: 21px;
+        font-weight: 500;
+        line-height: 1.32;
+        color: var(--text-secondary);
+      }
+
+      .event-title--important {
+        color: var(--text-primary);
+        font-weight: 700;
+      }
+
+      .event-note {
+        font-size: 19px;
+        font-weight: 500;
+        line-height: 1.36;
+        color: var(--text-secondary);
+      }
+
+      .event-note strong {
+        color: var(--text-primary);
+        font-weight: 700;
+      }
+
+      /* Zona inferior: FOCO DE LA SEMANA */
+      .focus-box {
+        background-color: var(--bg-surface-focus);
+        border: 1px solid var(--border-focus);
+        border-radius: 12px;
+        padding: 24px 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .focus-label {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--accent-orange);
+      }
+
+      .focus-text {
+        font-size: 21px;
+        font-weight: 500;
+        line-height: 1.44;
+        color: var(--text-primary);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="canvas-9-16" aria-label="Calendario semanal DSTRADE">
+      <!-- Encabezado superior -->
+      <header class="header">
+        <div class="header-top">
+          <span class="kicker">Calendario semanal</span>
+          <span class="watermark">DSTRADE</span>
+        </div>
+        <div class="title-block">
+          <h1 class="week-title">Semana del 14 al 18</h1>
+          <p class="week-subtitle">de diciembre <span>2026 · Hora ESP</span></p>
+        </div>
+        <div class="header-accent-line" aria-hidden="true"></div>
+      </header>
+
+      <!-- Cinco bloques verticales (lunes a viernes) -->
+      <section class="days-stack" aria-label="Agenda de lunes a viernes">
+        <!-- Lunes 14 -->
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-heading-left">
+              <span class="day-name">Lunes</span>
+              <span class="day-date-inline">14</span>
+            </div>
+            <div class="day-heading-right">
+              <span class="day-highlight">Pre-PPI</span>
+              <span class="day-month">Diciembre</span>
+            </div>
+          </div>
+          <div class="events-list">
+            <div class="event-row--full">
+              <span class="event-title">Sin noticias de alto impacto.</span>
+            </div>
+            <div class="event-row--full">
+              <span class="event-note">
+                Digestión post-FOMC y CPI; día <strong>Pre-PPI</strong> y fin del periodo de
+                silencio de la Fed.
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Martes 15 — DÍA REY MACRO -->
+        <article class="day-card day-card--featured">
+          <div class="day-header">
+            <div class="day-heading-left">
+              <span class="day-name">Martes</span>
+              <span class="day-date-inline">15</span>
+            </div>
+            <div class="day-heading-right">
+              <span class="day-highlight">Día rey macro</span>
+              <span class="day-month">Diciembre</span>
+            </div>
+          </div>
+          <div class="events-list">
+            <div class="event-row">
+              <span class="event-time">14:30</span>
+              <div class="event-content">
+                <span class="tag-macro" aria-label="Noticia macroeconómica">!</span>
+                <span class="event-title event-title--important">
+                  PPI (dato clave de inflación mayorista para confirmar o desmentir la lectura del
+                  CPI de la semana pasada).
+                </span>
+              </div>
+            </div>
+            <div class="event-row">
+              <span class="event-time event-time--muted">14:30</span>
+              <div class="event-content">
+                <span class="event-title">
+                  Índice Manufacturero Empire State (termómetro regional temprano de actividad y
+                  precios).
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Miércoles 16 -->
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-heading-left">
+              <span class="day-name">Miércoles</span>
+              <span class="day-date-inline">16</span>
+            </div>
+            <div class="day-heading-right">
+              <span class="day-month">Diciembre</span>
+            </div>
+          </div>
+          <div class="events-list">
+            <div class="event-row">
+              <span class="event-time event-time--muted">16:30</span>
+              <div class="event-content">
+                <span class="event-title">
+                  Inventarios de petróleo crudo EIA (coincide con el vencimiento de opciones del
+                  crudo CL).
+                </span>
+              </div>
+            </div>
+            <div class="event-row">
+              <span class="event-time">22:05</span>
+              <div class="event-content">
+                <span class="tag-macro" aria-label="Evento importante">!</span>
+                <span class="event-title event-title--important">
+                  Foco en chips (tras el cierre): Resultados de Micron (MU) — termómetro clave del
+                  gasto en memoria e IA para el NQ.
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Jueves 17 -->
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-heading-left">
+              <span class="day-name">Jueves</span>
+              <span class="day-date-inline">17</span>
+            </div>
+            <div class="day-heading-right">
+              <span class="day-month">Diciembre</span>
+            </div>
+          </div>
+          <div class="events-list">
+            <div class="event-row">
+              <span class="event-time event-time--muted">14:30</span>
+              <div class="event-content">
+                <span class="event-title">
+                  Peticiones semanales de subsidio por desempleo + Fed de Filadelfia.
+                </span>
+              </div>
+            </div>
+            <div class="event-row">
+              <span class="event-time event-time--muted">16:30</span>
+              <div class="event-content">
+                <span class="event-title">Inventarios de gas natural (EIA).</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Viernes 18 — CIERRE TRIMESTRAL -->
+        <article class="day-card day-card--featured">
+          <div class="day-header">
+            <div class="day-heading-left">
+              <span class="day-name">Viernes</span>
+              <span class="day-date-inline">18</span>
+            </div>
+            <div class="day-heading-right">
+              <span class="day-highlight">Cierre trimestral</span>
+              <span class="day-month">Diciembre</span>
+            </div>
+          </div>
+          <div class="events-list">
+            <div class="event-row">
+              <span class="event-time event-time--stacked">15:30 /<br />22:00</span>
+              <div class="event-content">
+                <span class="tag-macro" aria-label="Evento importante">!</span>
+                <span class="event-title event-title--important">
+                  OpEx Trimestral (Triple Witching) — vencimiento conjunto de opciones y futuros
+                  sobre índices; esperar mayor volatilidad y barridas en niveles clave.
+                </span>
+              </div>
+            </div>
+            <div class="event-row">
+              <span class="event-time event-time--muted">16:00</span>
+              <div class="event-content">
+                <span class="event-title">Índice Líder (CB Leading Index).</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Zona inferior: FOCO DE LA SEMANA -->
+      <section class="focus-box" aria-label="Foco de la semana">
+        <span class="focus-label">Foco de la semana</span>
+        <p class="focus-text">
+          Lunes limpio (Pre-PPI) antes del plato fuerte macro del martes a las 14:30 con el PPI,
+          seguido por Micron el miércoles al cierre y el Triple Witching del viernes antes de la
+          baja liquidez de Navidad.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

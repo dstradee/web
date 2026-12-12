@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1.0" />
+  <title>DSTRADE — Corporate Radar · 14 — 18 Diciembre 2026</title>
+  <meta name="description" content="Empresas relevantes para S&P 500 (ES) y Nasdaq-100 (NQ) con movimiento esperado por opciones." />
+  <meta property="og:title" content="DSTRADE Corporate Radar · 14 — 18 Dic" />
+  <meta property="og:description" content="Empresas relevantes para S&P 500 (ES) y Nasdaq-100 (NQ) con movimiento esperado por opciones." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-main: #151B26;
+      --bg-day: #18202D;
+      --bg-day-peak: #1A2230;
+      --bg-quiet: #171E2B;
+      --bg-card: #1C2536;
+      --bg-card-mid: #1F283B;
+      --bg-card-secondary: #212B3E;
+      --bg-card-hero: #232C3F;
+      --orange: #E06E47;
+      --white: #FFFFFF;
+      --gray: #B8C0CC;
+      --gray-muted: #94A2B6;
+      --border-subtle: #252F42;
+      --border-day: #263145;
+      --border-card: #2D3950;
+      --border-mid: #47556D;
+      --border-secondary: #8391A7;
+    }
+
+    html {
+      background-color: var(--bg-main);
+    }
+
+    body {
+      width: 1080px;
+      min-height: 1920px;
+      margin: 0 auto;
+      background-color: var(--bg-main);
+      color: var(--white);
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Lienzo Editorial 1080x1920 */
+    .canvas {
+      width: 1080px;
+      min-height: 1920px;
+      padding: 36px 42px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      background-color: var(--bg-main);
+    }
+
+    /* 1. CABECERA */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .week-kicker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--orange);
+      text-transform: uppercase;
+    }
+
+    .week-tz {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--gray-muted);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      line-height: 1;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .brand-accent {
+      width: 100%;
+      height: 2px;
+      background-color: var(--orange);
+    }
+
+    .title {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.03;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 16.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--gray);
+    }
+
+    /* 2. FLUJO SEMANAL DE LOS CINCO DÍAS */
+    .week-flow {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Día sin catalizadores (Martes 15) */
+    .day-quiet {
+      background-color: var(--bg-quiet);
+      border: 1px solid var(--border-day);
+      border-radius: 4px;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .day-quiet-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: var(--gray);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .day-quiet-text {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--gray);
+      text-align: right;
+    }
+
+    /* Contenedor dedicado por día activo */
+    .day-panel {
+      background-color: var(--bg-day);
+      border: 1px solid var(--border-day);
+      border-radius: 4px;
+      padding: 15px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .day-panel--high {
+      border-color: #3D4B63;
+    }
+
+    .day-panel--peak {
+      background-color: var(--bg-day-peak);
+      border-color: #36435C;
+      border-top: 2px solid var(--orange);
+      padding: 16px 20px 18px;
+      gap: 12px;
+    }
+
+    .day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .day-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .day-title-num {
+      color: var(--gray);
+      margin-left: 4px;
+    }
+
+    .day-panel--peak .day-title-num {
+      color: var(--orange);
+    }
+
+    .day-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: var(--gray-muted);
+      text-transform: uppercase;
+    }
+
+    .day-panel--peak .day-tag {
+      color: var(--orange);
+    }
+
+    /* Bloques BMO / AMC con horario unificado en cabecera */
+    .session-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .session-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .session-name {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+
+    .session-time {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--gray-muted);
+    }
+
+    /* 3. TARJETAS HORIZONTALES DE EMPRESAS */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 3px;
+      padding: 11px 18px;
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr) 152px 176px;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Impacto MEDIO-ALTO: Accenture & Nike */
+    .card--mid {
+      background-color: var(--bg-card-mid);
+      border-color: var(--border-mid);
+      padding: 13px 18px;
+    }
+
+    /* Impacto ALTO (Énfasis Secundario): Oracle */
+    .card--secondary {
+      background-color: var(--bg-card-secondary);
+      border: 1.5px solid var(--border-secondary);
+      padding: 15px 20px;
+      grid-template-columns: 136px minmax(0, 1fr) 152px 184px;
+    }
+
+    /* Impacto EXTREMO (Protagonista absoluto): Micron Technology */
+    .card--hero {
+      background-color: var(--bg-card-hero);
+      border: 2.5px solid var(--orange);
+      padding: 18px 20px;
+      grid-template-columns: 112px minmax(0, 1fr) 166px 176px;
+      gap: 14px;
+    }
+
+    /* Columna 1: Ticker */
+    .ticker-box {
+      display: flex;
+      align-items: center;
+      padding-right: 14px;
+      border-right: 1px solid #2F3C53;
+      min-height: 38px;
+    }
+
+    .card--mid .ticker-box {
+      border-right-color: #3D4A62;
+    }
+
+    .card--secondary .ticker-box {
+      border-right-color: #55647E;
+      min-height: 46px;
+    }
+
+    .card--hero .ticker-box {
+      border-right-color: rgba(224, 110, 71, 0.5);
+      min-height: 58px;
+    }
+
+    .ticker {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--white);
+    }
+
+    .card--mid .ticker {
+      font-size: 29px;
+    }
+
+    .card--secondary .ticker {
+      font-size: 33px;
+    }
+
+    .card--hero .ticker {
+      font-size: 42px;
+      color: var(--orange);
+    }
+
+    /* Columna 2: Empresa y Sector */
+    .company-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .hero-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1px;
+    }
+
+    .secondary-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--white);
+      margin-bottom: 1px;
+    }
+
+    .company-name {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .card--mid .company-name {
+      font-size: 18px;
+    }
+
+    .card--secondary .company-name {
+      font-size: 20px;
+    }
+
+    .card--hero .company-name {
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .sector {
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--gray);
+    }
+
+    .card--hero .sector {
+      font-size: 13.5px;
+      color: var(--white);
+    }
+
+    /* Columna 3: Futuros e Impacto */
+    .meta-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+      padding-right: 14px;
+      border-right: 1px solid #2F3C53;
+    }
+
+    .card--secondary .meta-box {
+      border-right-color: #55647E;
+    }
+
+    .card--hero .meta-box {
+      border-right-color: rgba(224, 110, 71, 0.5);
+    }
+
+    .future-line {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-muted);
+      white-space: nowrap;
+    }
+
+    .future-code {
+      color: var(--white);
+      font-weight: 800;
+      margin-left: 4px;
+    }
+
+    .card--hero .future-code {
+      color: var(--orange);
+    }
+
+    .impact-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-muted);
+    }
+
+    .card--mid .impact-badge {
+      color: var(--white);
+    }
+
+    .card--secondary .impact-badge {
+      color: var(--white);
+      font-weight: 800;
+    }
+
+    .card--hero .impact-badge {
+      color: var(--orange);
+      font-weight: 800;
+    }
+
+    /* Columna 4: Movimiento esperado */
+    .move-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .move-value {
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--white);
+    }
+
+    .card--mid .move-value {
+      font-size: 27px;
+    }
+
+    .card--secondary .move-value {
+      font-size: 31px;
+    }
+
+    .card--hero .move-value {
+      font-size: 38px;
+      color: var(--orange);
+    }
+
+    .move-caption {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gray-muted);
+      text-align: right;
+    }
+
+    .card--hero .move-caption {
+      color: var(--gray);
+    }
+
+    /* 4. ZONA INFERIOR: RESUMEN, LEYENDA Y RIESGO */
+    .footer {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ops-summary {
+      background-color: var(--bg-day);
+      border: 1px solid var(--border-day);
+      border-radius: 3px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--gray);
+    }
+
+    .ops-summary strong {
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .ops-highlight {
+      color: var(--orange);
+      font-weight: 700;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border: 2px solid var(--orange);
+      background-color: var(--bg-card-hero);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .legend-code {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .footer-meta {
+      padding-top: 10px;
+      border-top: 1px solid #1E2737;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .footer-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13.5px;
+    }
+
+    .signature {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--white);
+    }
+
+    .signature-dot {
+      color: var(--orange);
+      margin: 0 6px;
+    }
+
+    .source {
+      font-weight: 500;
+      color: var(--gray-muted);
+    }
+
+    .risk-note {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--gray);
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <!-- 1. CABECERA -->
+    <header class="header">
+      <div class="header-top">
+        <div class="week-kicker num">
+          <span>SEMANA 14 — 18 DICIEMBRE 2026</span>
+          <span class="week-tz">(HORA ESP / NY)</span>
+        </div>
+        <div class="brand">
+          <div class="brand-name">DSTRADE</div>
+          <div class="brand-accent"></div>
+        </div>
+      </div>
+      <h1 class="title">CORPORATE RADAR</h1>
+      <p class="subtitle">Empresas relevantes para S&amp;P 500 (ES) y Nasdaq-100 (NQ) con movimiento esperado por opciones.</p>
+    </header>
+
+    <!-- 2. LOS CINCO DÍAS DE LA SEMANA -->
+    <section class="week-flow" aria-label="Calendario semanal de resultados empresariales">
+      <!-- LUNES 14/12 -->
+      <section class="day-panel day-panel--high" aria-label="Lunes 14 de diciembre">
+        <div class="day-head">
+          <h2 class="day-title">LUNES <span class="day-title-num num">14/12</span></h2>
+          <span class="day-tag">VENTANA DE APERTURA SEMANAL</span>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">TRAS EL CIERRE NY (AMC)</span>
+            <span class="session-time num">22:05 ESP / 16:05 NY</span>
+          </div>
+          <article class="card card--secondary">
+            <div class="ticker-box">
+              <div class="ticker">ORCL</div>
+            </div>
+            <div class="company-box">
+              <div class="secondary-kicker">IMPACTO ALTO · INFRAESTRUCTURA IA</div>
+              <div class="company-name">ORACLE</div>
+              <div class="sector">Cloud / Infraestructura IA (~302.000 M$)</div>
+            </div>
+            <div class="meta-box">
+              <div class="future-line">FUTUROS <span class="future-code">ES / NQ</span></div>
+              <div class="impact-badge">IMPACTO ALTO</div>
+            </div>
+            <div class="move-box">
+              <div class="move-value num">±13,4 %</div>
+              <div class="move-caption">Mov. esperado</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- MARTES 15/12 -->
+      <div class="day-quiet">
+        <h2 class="day-quiet-title num">MARTES 15/12</h2>
+        <p class="day-quiet-text">Sin catalizadores corporativos relevantes para índices.</p>
+      </div>
+
+      <!-- MIÉRCOLES 16/12 -->
+      <section class="day-panel" aria-label="Miércoles 16 de diciembre">
+        <div class="day-head">
+          <h2 class="day-title">MIÉRCOLES <span class="day-title-num num">16/12</span></h2>
+          <span class="day-tag">2 RESULTADOS</span>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">PRE-APERTURA NY (BMO)</span>
+            <span class="session-time num">ANTES 15:30 ESP / 09:30 NY</span>
+          </div>
+          <article class="card">
+            <div class="ticker-box">
+              <div class="ticker">JBL</div>
+            </div>
+            <div class="company-box">
+              <div class="company-name">JABIL</div>
+              <div class="sector">Manufactura Electrónica / Hardware (~24.000 M$)</div>
+            </div>
+            <div class="meta-box">
+              <div class="future-line">FUTUROS <span class="future-code">ES / NQ</span></div>
+              <div class="impact-badge">IMPACTO BAJO</div>
+            </div>
+            <div class="move-box">
+              <div class="move-value num">±8,5 %</div>
+              <div class="move-caption">Mov. esperado</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">TRAS EL CIERRE NY (AMC)</span>
+            <span class="session-time num">22:05 ESP / 16:05 NY</span>
+          </div>
+          <article class="card">
+            <div class="ticker-box">
+              <div class="ticker">LEN</div>
+            </div>
+            <div class="company-box">
+              <div class="company-name">LENNAR</div>
+              <div class="sector">Construcción / Vivienda (~18.000 M$)</div>
+            </div>
+            <div class="meta-box">
+              <div class="future-line">FUTURO <span class="future-code">ES</span></div>
+              <div class="impact-badge">IMPACTO BAJO</div>
+            </div>
+            <div class="move-box">
+              <div class="move-value num">±8,9 %</div>
+              <div class="move-caption">Mov. esperado</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- JUEVES 17/12 — DÍA REY DE EARNINGS -->
+      <section class="day-panel day-panel--peak" aria-label="Jueves 17 de diciembre">
+        <div class="day-head">
+          <h2 class="day-title">JUEVES <span class="day-title-num num">17/12</span></h2>
+          <span class="day-tag">DÍA REY DE EARNINGS · 5 RESULTADOS</span>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">PRE-APERTURA NY (BMO)</span>
+            <span class="session-time num">ANTES 15:30 ESP / 09:30 NY</span>
+          </div>
+
+          <article class="card card--mid">
+            <div class="ticker-box">
+              <div class="ticker">ACN</div>
+            </div>
+            <div class="company-box">
+              <div class="company-name">ACCENTURE</div>
+              <div class="sector">Consultoría IT / Software IA (~169.000 M$)</div>
+            </div>
+            <div class="meta-box">
+              <div class="future-line">FUTUROS <span class="future-code">ES / NQ</span></div>
+              <div class="impact-badge">MEDIO-ALTO</div>
+            </div>
+            <div class="move-box">
+              <div class="move-value num">±8,1 %</div>
+              <div class="move-caption">Mov. esperado</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="ticker-box">
+              <div class="ticker">CTAS</div>
+            </div>
+            <div class="company-box">
+              <div class="company-name">CINTAS</div>
+              <div class="sector">Servicios Industriales (~88.000 M$)</div>
+            </div>
+            <div class="meta-box">
+              <div class="future-line">FUTUROS <span class="future-code">ES / NQ</span></div>
+              <div class="impact-badge">IMPACTO BAJO</div>
+            </div>
+            <div class="move-box">
+              <div class="move-value num">±4,5 %</div>
+              <div class="move-caption">Mov. esperado</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="ticker-box">
+              <div class="ticker">GIS</div>
+            </div>
+            <div class="company-box">
+              <div class="company-name">GENERAL MILLS</div>
+              <div class="sector">Consumo Básico (~17.000 M$)</div>
+            </div>
+            <div class="meta-box">
+              <div class="future-line">FUTURO <span class="future-code">ES</span></div>
+              <div class="impact-badge">IMPACTO BAJO</div>
+            </div>
+            <div class="move-box">
+              <div class="move-value num">±4,5 %</div>
+              <div class="move-caption">Mov. esperado</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">TRAS EL CIERRE NY (AMC)</span>
+            <span class="session-time num">22:05–22:30 ESP / 16:05–16:30 NY</span>
+          </div>
+
+          <!-- MICRON TECHNOLOGY (MU) — EXTREMO / PROTAGONISTA DE LA SEMANA -->
+          <article class="card card--hero">
+            <div class="ticker-box">
+              <div class="ticker">MU</div>
+            </div>
+            <div class="company-box">
+              <div class="hero-kicker">IMPACTO EXTREMO · EL DATO CORPORATIVO DE LA SEMANA</div>
+              <div class="company-name">MICRON TECHNOLOGY</div>
+              <div class="sector">MEGACAP · Semiconductores / Memoria HBM IA (~852.000 M$)</div>
+            </div>
+            <div class="meta-box">
+              <div class="future-line">FUTUROS <span class="future-code">NQ / ES</span></div>
+              <div class="impact-badge">EXTREMO</div>
+            </div>
+            <div class="move-box">
+              <div class="move-value num">±13,7 %</div>
+              <div class="move-caption num">Rango ~±10%–15%</div>
+            </div>
+          </article>
+
+          <!-- NIKE (NKE) — MEDIO-ALTO -->
+          <article class="card card--mid">
+            <div class="ticker-box">
+              <div class="ticker">NKE</div>
+            </div>
+            <div class="company-box">
+              <div class="company-name">NIKE</div>
+              <div class="sector">Consumo Discrecional / Retail (~51.000 M$)</div>
+            </div>
+            <div class="meta-box">
+              <div class="future-line">FUTURO <span class="future-code">ES</span></div>
+              <div class="impact-badge">MEDIO-ALTO</div>
+            </div>
+            <div class="move-box">
+              <div class="move-value num">±8,3 %</div>
+              <div class="move-caption">Mov. esperado</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIERNES 18/12 -->
+      <section class="day-panel" aria-label="Viernes 18 de diciembre">
+        <div class="day-head">
+          <h2 class="day-title">VIERNES <span class="day-title-num num">18/12</span></h2>
+          <span class="day-tag">TRIPLE WITCHING · 2 RESULTADOS</span>
+        </div>
+
+        <div class="session-group">
+          <div class="session-header">
+            <span class="session-name">PRE-APERTURA NY (BMO)</span>
+            <span class="session-time num">ANTES 15:30 ESP / 09:30 NY</span>
+          </div>
+
+          <article class="card">
+            <div class="ticker-box">
+              <div class="ticker">DRI</div>
+            </div>
+            <div class="company-box">
+              <div class="company-name">DARDEN RESTAURANTS</div>
+              <div class="sector">Consumo / Restauración (~27.000 M$)</div>
+            </div>
+            <div class="meta-box">
+              <div class="future-line">FUTURO <span class="future-code">ES</span></div>
+              <div class="impact-badge">IMPACTO BAJO</div>
+            </div>
+            <div class="move-box">
+              <div class="move-value num">±3,5 %</div>
+              <div class="move-caption">Mov. esperado</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="ticker-box">
+              <div class="ticker">CCL</div>
+            </div>
+            <div class="company-box">
+              <div class="company-name">CARNIVAL</div>
+              <div class="sector">Ocio / Turismo (~30.000 M$)</div>
+            </div>
+            <div class="meta-box">
+              <div class="future-line">FUTURO <span class="future-code">ES</span></div>
+              <div class="impact-badge">IMPACTO BAJO</div>
+            </div>
+            <div class="move-box">
+              <div class="move-value num">±3,7 %</div>
+              <div class="move-caption">Mov. esperado</div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- 4. ZONA INFERIOR: RESUMEN OPERATIVO, LEYENDA Y RIESGO -->
+    <footer class="footer">
+      <div class="ops-summary">
+        <strong>Resumen operativo:</strong> Dos ventanas reales de impacto en índices: <strong>lunes al cierre con Oracle (ORCL)</strong> y, sobre todo, <span class="ops-highlight">jueves al cierre con Micron (MU)</span> + <strong>Nike (NKE)</strong> antes del Triple Witching del viernes. (FedEx no reporta esta semana).
+      </div>
+
+      <div class="legend-list">
+        <div class="legend-item">
+          <span class="legend-swatch" aria-hidden="true"></span>
+          <span>RESALTADO NARANJA: IMPACTO EXTREMO</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-code" aria-hidden="true">NQ / ES:</span>
+          <span>FUTUROS POTENCIALMENTE AFECTADOS</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-code" aria-hidden="true">± %:</span>
+          <span>ESTIMACIÓN IMPLÍCITA DE OPCIONES</span>
+        </div>
+      </div>
+
+      <div class="footer-meta">
+        <div class="footer-top-line">
+          <div class="signature">@Dstradeee <span class="signature-dot">·</span> ORDER FLOW &amp; LIQUIDITY</div>
+          <div class="source">Fuente: datos de Earnings proporcionados.</div>
+        </div>
+        <p class="risk-note">Nota de riesgo: Mapa informativo de volatilidad. La ejecución siempre la confirma el Order Flow.</p>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

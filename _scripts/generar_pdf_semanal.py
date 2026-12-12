@@ -70,12 +70,13 @@ def main():
         html_body = markdown.markdown(content, extensions=['extra', 'nl2br', 'tables', 'fenced_code'])
         
         sections_html += f"""
-        <section class="section">
-            <h2 class="section-title">{title}</h2>
-            <div class="section-content">
+        <div class="card">
+            <div class="card-accent"></div>
+            <div class="card-header">{title}</div>
+            <div class="card-content">
                 {html_body}
             </div>
-        </section>
+        </div>
         """
 
     if missing:
@@ -99,7 +100,7 @@ def main():
             }}
             @page {{
                 size: A4;
-                margin: 20mm 15mm 20mm 15mm;
+                margin: 15mm 10mm;
             }}
             * {{
                 box-sizing: border-box;
@@ -107,7 +108,7 @@ def main():
             html, body {{
                 margin: 0;
                 padding: 0;
-                background-color: var(--bg);
+                background-color: var(--bg) !important;
                 color: var(--text);
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -115,69 +116,84 @@ def main():
                 font-size: 11px;
                 line-height: 1.5;
             }}
+            .sheet {{
+                padding: 20px 25px;
+                background-color: var(--bg);
+            }}
             .main-header {{
                 text-align: center;
-                margin-bottom: 30px;
-                padding-bottom: 15px;
-                border-bottom: 2px solid var(--accent);
-                page-break-after: avoid;
+                margin-bottom: 20px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid var(--border);
             }}
             .main-header h1 {{
                 font-weight: 800;
                 text-transform: uppercase;
-                margin: 0 0 8px 0;
-                font-size: 22px;
+                margin: 0;
+                font-size: 20px;
                 letter-spacing: 2px;
-                color: var(--text);
             }}
             .main-header p {{
                 font-weight: 600;
-                margin: 0;
+                margin-top: 4px;
                 font-size: 14px;
                 color: var(--accent);
             }}
-            .section {{
-                margin-bottom: 25px;
+            .card {{
+                background-color: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                margin-bottom: 16px;
+                position: relative;
+                overflow: visible;
+                break-inside: auto;
                 page-break-inside: auto;
             }}
-            .section-title {{
+            .card-accent {{
+                position: absolute;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 3px;
+                background-color: var(--accent);
+            }}
+            .card-header {{
+                padding: 8px 16px;
                 font-weight: 700;
                 font-size: 13px;
                 color: var(--accent);
                 text-transform: uppercase;
-                letter-spacing: 1px;
-                margin: 0 0 12px 0;
-                padding-bottom: 6px;
                 border-bottom: 1px solid var(--border);
-                page-break-after: avoid;
+                background-color: rgba(255,255,255,0.01);
             }}
-            .section-content {{
-                font-size: 11px;
-                line-height: 1.55;
+            .card-content {{
+                padding: 12px 16px;
+                font-size: 12px;
+                line-height: 1.5;
             }}
-            .section-content h3 {{
-                font-size: 13px;
+            .card-content h3 {{
+                font-size: 14px;
                 color: var(--accent);
                 margin: 16px 0 8px 0;
                 page-break-after: avoid;
             }}
-            .section-content p {{
+            .card-content p {{
                 margin: 0 0 8px 0;
                 color: var(--text);
             }}
-            .section-content ul {{
-                padding-left: 20px;
+            .card-content ul {{
+                padding-left: 18px;
                 margin: 8px 0;
             }}
-            .section-content li {{
+            .card-content li {{
                 margin: 4px 0;
                 page-break-inside: avoid;
             }}
-            .section-content strong {{
+            .card-content strong {{
                 color: var(--text);
                 font-weight: 700;
             }}
-            .section-content em {{
+            .card-content em {{
                 color: var(--text-dim);
             }}
             table {{
@@ -192,8 +208,8 @@ def main():
             }}
             th {{
                 text-align: left;
-                border-bottom: 2px solid var(--accent);
-                padding: 8px 6px;
+                border-bottom: 1px solid var(--accent);
+                padding: 6px;
                 color: var(--accent);
                 text-transform: uppercase;
                 font-weight: 700;
@@ -207,22 +223,16 @@ def main():
             tr {{
                 page-break-inside: avoid;
             }}
-            /* Evitar que tablas se corten mal */
-            table {{
-                break-inside: auto;
-            }}
-            /* Forzar salto de página antes de cada sección principal si es necesario */
-            .section + .section {{
-                /* margin-top handled by section margin-bottom */
-            }}
         </style>
     </head>
     <body>
-        <header class="main-header">
-            <h1>Análisis Semanal DSTRADE</h1>
-            <p>Semana del {target_date}</p>
-        </header>
-        {sections_html}
+        <div class="sheet">
+            <div class="main-header">
+                <h1>Análisis Semanal DSTRADE</h1>
+                <p>Semana del {target_date}</p>
+            </div>
+            {sections_html}
+        </div>
     </body>
     </html>
     """
@@ -232,14 +242,13 @@ def main():
     
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        # Viewport ancho A4 a 96 DPI = 794px, altura no fija para permitir paginación natural
         page = browser.new_page(viewport={"width": 794, "height": 1123})
         page.set_content(full_html)
         page.wait_for_load_state("networkidle")
         page.pdf(path=str(pdf_path), 
                  format="A4", 
                  print_background=True,
-                 margin={"top": "20mm", "right": "15mm", "bottom": "20mm", "left": "15mm"},
+                 margin={"top": "15mm", "right": "10mm", "bottom": "15mm", "left": "10mm"},
                  prefer_css_page_size=True)
         browser.close()
 

@@ -33,6 +33,20 @@ Cuando el usuario diga **"procesa lo que hay en _raw_json/"** o **"procesa los d
 3. Procesar cualquier otro archivo (PDFs, imágenes) según reglas de enrutamiento (Sección 6).
 4. Ejecutar `python _scripts/build_web.py`.
 
+### 5.3 Archivos Macro Desktop + Móvil (UBICACIONES FIJAS)
+Tras procesar la semana, **actualizar siempre estos 6 archivos** en `06_ANALISIS_MACRO/` añadiendo la nueva semana arriba:
+
+| Archivo | Contenido | Imagen vinculada |
+|---------|-----------|------------------|
+| `01_CALENDARIO_ECONOMICO.md` | Calendario desktop 16:9 | `../99_ASSETS/YYYY-MM-DD_calendario-semanal.png` |
+| `02_EARNINGS.md` | Earnings desktop 16:9 | `../99_ASSETS/YYYY-MM-DD_earnings-semanales.png` |
+| `03_CONTEXTO_SEMANAL.md` | Contexto + sesgo + niveles | (sin imagen) |
+| `04_COT.md` | COT posicionamiento | (sin imagen) |
+| `05_CALENDARIO_MOVIL.md` | **Calendario móvil 9:16 (Instagram Stories)** | `../99_ASSETS/YYYY-MM-DD_calendario-semanal-movil.png` |
+| `06_EARNINGS_MOVIL.md` | **Earnings móvil 9:16 (Instagram Stories)** | `../99_ASSETS/YYYY-MM-DD_earnings-semanales-movil.png` |
+
+**Regla:** La semana nueva va **arriba** (encabezado `## Semana del YYYY-MM-DD`), la anterior se queda debajo. Frontmatter `fecha` = semana nueva.
+
 ### 5.2 Publicación en Discord (MANUAL)
 Cuando el usuario pida enviar un canal específico (ej. **"manda solo el COT"**, **"manda solo Earnings"**) o todos:
 1. Ejecutar `python _scripts/publicar_discord.py --canal <nombre>`, donde `<nombre>` ∈ {`analisis`, `cot`, `earnings`, `mensual`, `todos`}.

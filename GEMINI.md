@@ -45,6 +45,20 @@ Cuando el usuario pida enviar un canal específico (ej. **"manda solo el COT"**,
    - Adjunta capturas PNG correspondientes si existen.
    - **Seguridad**: El archivo `.env` con los webhooks NUNCA debe subirse a Git.
 
+### 5.3 Archivos Macro Desktop + Móvil (UBICACIONES FIJAS)
+Tras procesar la semana, **actualizar siempre estos 6 archivos** en `06_ANALISIS_MACRO/` añadiendo la nueva semana arriba:
+
+| Archivo | Contenido | Imagen vinculada |
+|---------|-----------|------------------|
+| `01_CALENDARIO_ECONOMICO.md` | Calendario desktop 16:9 | `../99_ASSETS/YYYY-MM-DD_calendario-semanal.png` |
+| `02_EARNINGS.md` | Earnings desktop 16:9 | `../99_ASSETS/YYYY-MM-DD_earnings-semanales.png` |
+| `03_CONTEXTO_SEMANAL.md` | Contexto + sesgo + niveles | (sin imagen) |
+| `04_COT.md` | COT posicionamiento | (sin imagen) |
+| `05_CALENDARIO_MOVIL.md` | **Calendario móvil 9:16 (Instagram Stories)** | `../99_ASSETS/YYYY-MM-DD_calendario-semanal-movil.png` |
+| `06_EARNINGS_MOVIL.md` | **Earnings móvil 9:16 (Instagram Stories)** | `../99_ASSETS/YYYY-MM-DD_earnings-semanales-movil.png` |
+
+**Regla:** La semana nueva va **arriba** (encabezado `## Semana del YYYY-MM-DD`), la anterior se queda debajo. Frontmatter `fecha` = semana nueva.
+
 ## 6. Clasificación de Bandeja (`_raw_json/`)
 Detectar tipo y procesar automáticamente sin preguntar:
 - **Backtest/Real**: `99_ASSETS/backtest|real/` + nota en `04_JOURNAL_BACKTEST|05_JOURNAL_REAL/`.

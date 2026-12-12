@@ -1,0 +1,84 @@
+{
+  "titulo": "Dominando el Order Flow: Por Qué los Gráficos Footprint Superan a Otros Análisis Tras 5 Años de Práctica",
+  "objetivo_educativo": "Capacitar al trader para interpretar la dinámica real de la oferta y la demanda utilizando gráficos Footprint, superando las limitaciones de los gráficos de velas tradicionales.",
+  "bloques": [
+    {
+      "numero": 1,
+      "nombre": "Introducción al Order Flow y la Psicología del Mercado",
+      "conceptos_clave": [
+        "Diferencia entre precio y volumen real",
+        "Sesgos comunes en el trading",
+        "La mentalidad del 'Secret Mindset'"
+      ],
+      "diapositivas_estimadas": 2,
+      "ejemplos_sugeridos": [
+        "Breve caso de estudio donde el precio engañó sin ver el volumen subyacente."
+      ]
+    },
+    {
+      "numero": 2,
+      "nombre": "Fundamentos del Footprint Chart: Lectura Básica",
+      "conceptos_clave": [
+        "Visualización bidireccional (compra/venta)",
+        "Agregación de volumen por nivel de precio",
+        "Identificación de absorción de órdenes"
+      ],
+      "diapositivas_estimadas": 3,
+      "ejemplos_sugeridos": [
+        "Comparación visual de un gráfico de velas vs. un Footprint en un rango lateral."
+      ]
+    },
+    {
+      "numero": 3,
+      "nombre": "Identificación de Agresividad y Desequilibrios (Imbalances)",
+      "conceptos_clave": [
+        "Clusters de volumen (zonas de interés)",
+        "Velas de absorción vs. velas de continuación",
+        "Detección de 'sweeps' de liquidez"
+      ],
+      "diapositivas_estimadas": 2,
+      "ejemplos_sugeridos": [
+        "Análisis de un rompimiento falso (fakeout) detectado por la asimetría de volumen en el Footprint."
+      ]
+    },
+    {
+      "numero": 4,
+      "nombre": "Estrategias Clave Basadas en Footprint",
+      "conceptos_clave": [
+        "Trading en zonas de liquidez (Stop Hunts)",
+        "Reversiones en niveles clave de volumen",
+        "Confirmación de tendencias por flujo neto"
+      ],
+      "diapositivas_estimadas": 3,
+      "ejemplos_sugeridos": [
+        "Ejemplo práctico de entrada en reversión tras un 'sweep' confirmado por el Footprint."
+      ]
+    },
+    {
+      "numero": 5,
+      "nombre": "Integración: Order Flow + Contexto de Mercado",
+      "conceptos_clave": [
+        "No es un reemplazo, sino un complemento",
+        "Uso de soportes/resistencias con validación de volumen",
+        "Gestión de riesgo basada en la intensidad del flujo"
+      ],
+      "diapositivas_estimadas": 2,
+      "ejemplos_sugeridos": [
+        "Caso donde un nivel técnico parecía fuerte, pero el Footprint mostraba baja convicción (volumen disperso)."
+      ]
+    },
+    {
+      "numero": 6,
+      "nombre": "Plan de Implementación y Práctica Sostenible",
+      "conceptos_clave": [
+        "Backtesting enfocado en la confirmación de flujo",
+        "Registro de sesgos y decisiones emocionales",
+        "Transición de teoría a ejecución consistente"
+      ],
+      "diapositivas_estimadas": 1,
+      "ejemplos_sugeridos": [
+        "Checklist de 3 pasos para validar una operación usando Footprint antes de ejecutar."
+      ]
+    }
+  ]
+}

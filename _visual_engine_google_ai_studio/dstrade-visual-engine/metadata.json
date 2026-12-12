@@ -1,0 +1,6 @@
+{
+  "name": "DSTRADE Visual Engine",
+  "description": "Sistema inteligente de visualización de Order Flow, Volume Profile, Footprint y Auction Market Theory para episodios educativos de DSTRADE.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

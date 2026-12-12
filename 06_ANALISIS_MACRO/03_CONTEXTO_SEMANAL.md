@@ -1,3 +1,18 @@
+## Semana del 2026-12-14
+
+**Resumen de la semana anterior:**
+- Veníamos de un cierre previo con el **ES** plano en **7,305**, el **NQ** en **26,937.75** (tras devolver ganancias por la caída del −7,81 % en Nvidia), el **CL** en **83.15 $**, el **VIX** en **21.67**, el **DXY** en **104.90** y el **Bono a 10 años (US10Y)** en el **5,02 %** (tras tocar el 5,10 % y después de un NFP negativo de −6K vs. +86K previo, con la tasa de paro bajando al 4,0 %).
+- Tres catalizadores marcaron la semana (7/12 – 11/12): la subida de 25 pb de la Fed el miércoles 9/12 (llevando tipos al rango 4,00 %–4,25 %) junto a las proyecciones de 2027 y el tono de Kevin Warsh; los resultados de Broadcom y Adobe al cierre del miércoles como primer examen del gasto en infraestructura de IA; y el CPI de noviembre, Costco y Ventas Minoristas entre jueves y viernes (con la inflación viniendo del 3,7 % interanual).
+
+**Contexto y sesgo para esta semana:**
+- Semana de transición crítica (14/12 – 18/12) que cierra la actividad limpia del año antes de la pausa de liquidez navideña (21 al 31 de diciembre).
+- **Eventos que mandan:** El **PPI de noviembre** el martes 15/12 (dato rey), los **inventarios EIA** junto al vencimiento de opciones del crudo (LOF7 sobre CLF7) el miércoles 16/12, los resultados de **Micron (MU)** el miércoles al cierre y el vencimiento trimestral de opciones y futuros (**Triple Witching / OpEx**) el viernes 18/12.
+- **Días de máxima prudencia:** Lunes 14/12 (día Pre-PPI, evitar forzar si el rango está comprimido), martes 15/12 a las 14:30 ESP (no operar la vela del dato; esperar barrida de liquidez y confirmación en apertura NY 09:30–11:00) y viernes 18/12 por desarme y roll de posiciones trimestrales de *dealers* antes del parón de Navidad.
+- **Sesgo general y niveles clave:**
+  - **ES (S&P 500) — Neutral / Condicionado:** Digestión post-FOMC y CPI. Eje semanal previo en **7,305** con techo de rechazo en **7,438.25** (rango implícito previo de ±223 puntos). Alcista si el US10Y consolida por debajo del 5,00 % y el PPI sale contenido (activando flujo estacional de cierre de año); rango lunes-jueves por roll hacia el OpEx; bajista si un PPI caliente devuelve el bono por encima del 5,00 %–5,10 %.
+  - **NQ (Nasdaq-100) — Neutral / Sensible a bonos:** Pendiente del muro del **5,00 %** en el Bono a 10 años y de las guías de semiconductores/IA en Micron (MU). Rango de referencia previo entre **26,768.25 y 27,792.75** (extensiones esperadas en **25,786.75** por abajo y **28,088.75** por arriba).
+  - **CL (Crudo WTI) — Bajista / Rango:** Rango de referencia entre **79.07 $ y 86.60 $** (extensión implícita por OVX en **78.30 $ – 88.00 $**). Acumulación de inventarios (422,2 M de barriles) y producción récord en EE. UU. frente al riesgo geopolítico en Ormuz; vigilancia al roll de volumen hacia el vencimiento del futuro CLF7 el lunes 21/12.
+
 ---
 fecha: "2026-12-07"
 activo: "NQ / ES"

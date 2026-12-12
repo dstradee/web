@@ -1,3 +1,8 @@
+## Semana del 2026-12-14
+
+- **NQ:** **COT Score 0/5 · Neutral** (datos cerrados al martes 8/12, previos a FOMC y CPI). Choque de flujos entre categorías del informe TFF: las *Asset Managers* (gestoras de fondos) mantenían sesgo comprador mensual cerca de máximos anuales, mientras que los *Leveraged Funds* (hedge funds y CTAs) venían girándose a corto con cortos nuevos. Con ambos grupos enfrentados, el COT permanece neutro y manda al 100 % el Order Flow intradía.
+- **ES:** **COT Score 0/5 · Neutral** (sin convicción direccional extrema; datos cerrados al martes 8/12). En el informe TFF se vigila si las *Asset Managers* continuaron cerrando cortos saliendo de su zona baja anual (venían en percentil 40) y si los *Leveraged Funds* (que venían reduciendo largos desde su extremo alto con caída de Open Interest de −84k) siguieron deshaciendo exposición antes de la Fed.
+
 ---
 fecha: "2026-12-07"
 activo: "NQ / ES"

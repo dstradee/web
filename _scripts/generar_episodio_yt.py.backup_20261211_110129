@@ -1,0 +1,1138 @@
+import argparse
+import os
+import sys
+import json
+import re
+import urllib.request
+import urllib.error
+from datetime import datetime
+import shutil
+
+# Configuración de rutas
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLANTILLA_DIR = os.path.join(BASE_DIR, "_plantilla_yt")
+EPISODIO_ACTUAL_PATH = os.path.join(PLANTILLA_DIR, "episodio_actual.js")
+HISTORIAL_DIR = os.path.join(PLANTILLA_DIR, "historial")
+EPISODIOS_DIR = os.path.join(PLANTILLA_DIR, "episodios")
+
+LLM_BASE_URL = "http://127.0.0.1:31415/v1"
+API_KEY = os.environ.get("FREELLM_API_KEY") or os.environ.get("FREELLMAPI_KEY")
+
+# Configuración de objetivos de generación
+TARGET_SLIDES = 20
+MIN_SLIDES = 15
+MAX_SLIDES = 22
+TARGET_TELEPROMPTER_WORDS = 3250  # Media entre 3000-3500
+MIN_TELEPROMPTER_WORDS = 2800
+MAX_TELEPROMPTER_WORDS = 3800
+MIN_WORDS_PER_SLIDE = 140
+
+
+def check_auth():
+    if not API_KEY:
+        print("\n[!] ERROR: No se detectó la clave de API en las variables de entorno (FREELLM_API_KEY o FREELLMAPI_KEY).")
+        print("Para solucionarlo, configura la clave:")
+        print("PowerShell: $env:FREELLM_API_KEY='tu_clave'")
+        print("CMD: set FREELLM_API_KEY=tu_clave")
+        sys.exit(1)
+
+
+def get_available_models():
+    url = f"{LLM_BASE_URL}/models"
+    try:
+        req = urllib.request.Request(url)
+        req.add_header("User-Agent", "DSTRADE-Script")
+        req.add_header("Authorization", f"Bearer {API_KEY}")
+        with urllib.request.urlopen(req, timeout=10) as response:
+            if response.status == 200:
+                data = json.loads(response.read().decode('utf-8'))
+                models = [m.get('id') for m in data.get('data', []) if m.get('id')]
+                return models
+    except Exception as e:
+        print(f"Error consultando modelos LLM: {e}")
+    return []
+
+
+def select_model(available_models):
+    # Forzar nemotron como primera opción (es el único que responde consistentemente)
+    for model in available_models:
+        if "nemotron-3.5-bolt" in model.lower() or "nemotron-3.5-super" in model.lower():
+            return model
+
+    for model in available_models:
+        if "gemini-3.8-flash" in model or "gemini-3.7-flash" in model or "gemini-3.6-flash" in model or "gemini-3.5-flash" in model:
+            return model
+
+    for model in available_models:
+        if "glm-5.3-flash" in model or "glm-5.3" in model or "glm-5" in model:
+            return model
+
+    for model in available_models:
+        if "deepseek" in model.lower() and "flash" in model.lower():
+            return model
+
+    for model in available_models:
+        if "qwen-3.8" in model or "qwen3.8" in model:
+            return model
+
+    for model in available_models:
+        if "llama-3.3" in model or "llama-3.1" in model:
+            return model
+
+    for model in available_models:
+        if "nemotron" not in model.lower() and "mini" not in model.lower() and "nano" not in model.lower() and "fusion" not in model.lower():
+            return model
+
+    if available_models:
+        return available_models[0]
+    return "default"
+
+
+def call_llm(model, prompt):
+    url = f"{LLM_BASE_URL}/chat/completions"
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": "Eres un asistente experto en Order Flow, lectura de mercado y educación financiera avanzada para DSTRADE. Respondes exclusivamente en formato JSON estricto."},
+            {"role": "user", "content": prompt}
+        ],
+        "temperature": 0.35,
+    }
+
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {API_KEY}"
+    }
+    data = json.dumps(payload).encode('utf-8')
+
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=300) as response:
+            if response.status == 200:
+                res_data = json.loads(response.read().decode('utf-8'))
+                content = res_data['choices'][0]['message']['content']
+                return content
+    except Exception as e:
+        print(f"Error al llamar al modelo {model}: {e}")
+    return None
+
+
+def clean_json_string(text):
+    text = re.sub(r'```json\s*', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'```\s*', '', text)
+    text = text.strip()
+    return text
+
+
+def parse_research(content: str) -> dict:
+    """Extrae información clave del archivo de investigación."""
+    research = {
+        "titulo": "",
+        "canal": "",
+        "url": "",
+        "descripcion": "",
+        "tags": [],
+        "tiene_transcripcion": False,
+        "duracion": "",
+        "visualizaciones": 0,
+        "likes": 0
+    }
+
+    if not content:
+        return research
+
+    lines = content.strip().split('\n')
+    for line in lines:
+        line = line.strip()
+        if line.startswith('Título:') or line.startswith('Titulo:'):
+            research['titulo'] = line.split(':', 1)[1].strip()
+        elif line.startswith('Canal:'):
+            research['canal'] = line.split(':', 1)[1].strip()
+        elif line.startswith('URL:'):
+            research['url'] = line.split(':', 1)[1].strip()
+        elif line.startswith('DESCRIPCIÓN:') or line.startswith('DESCRIPCION:'):
+            research['descripcion'] = line.split(':', 1)[1].strip()
+        elif line.startswith('TAGS:') or line.startswith('Tags:'):
+            tags_str = line.split(':', 1)[1].strip()
+            research['tags'] = [t.strip() for t in tags_str.split(',')]
+        elif 'SIN TRANSCRIPCIÓN' in line or 'SIN TRANSCRIPCION' in line:
+            research['tiene_transcripcion'] = False
+        elif 'Subtítulos manuales:' in line:
+            research['tiene_transcripcion'] = 'No' not in line
+        elif 'Duración:' in line or 'Duracion:' in line:
+            research['duracion'] = line.split(':', 1)[1].strip()
+        elif 'Visualizaciones:' in line:
+            try:
+                research['visualizaciones'] = int(re.sub(r'[^\d]', '', line.split(':', 1)[1].strip()))
+            except:
+                pass
+        elif 'Likes:' in line:
+            try:
+                research['likes'] = int(re.sub(r'[^\d]', '', line.split(':', 1)[1].strip()))
+            except:
+                pass
+
+    return research
+
+
+def determine_episode_type(research: dict) -> str:
+    """Determina el tipo de episodio basado en la investigación."""
+    titulo = research.get('titulo', '').lower()
+    tags = [t.lower() for t in research.get('tags', [])]
+    descripcion = research.get('descripcion', '').lower()
+
+    if any(kw in titulo for kw in ['stacked imbalance', 'stacked imbalances', 'imbalance apilado']):
+        return 'stacked_imbalance'
+
+    if any(kw in titulo for kw in ['footprint chart', 'footprint charts', 'leer footprint', 'read footprint']):
+        return 'footprint_general'
+
+    if any(kw in titulo for kw in ['order flow', 'orderflow']):
+        return 'order_flow_general'
+
+    if 'stacked imbalance' in tags or 'stacked imbalances' in tags:
+        return 'stacked_imbalance'
+    if 'footprint' in tags:
+        return 'footprint_general'
+    if 'order flow' in tags or 'orderflow' in tags:
+        return 'order_flow_general'
+
+    return 'order_flow_general'
+
+
+def build_episode(tema: str, research: dict, episode_type: str) -> dict:
+    """Construye el episodio completo según el tipo."""
+    import re
+
+    safe_tema = re.sub(r'[^\w\s-]', '', tema)
+    safe_tema = re.sub(r'[\s]+', ' ', safe_tema).strip()
+    safe_tema_upper = safe_tema.upper()
+
+    # Traducir el título principal si está en inglés
+    titulo_principal = traducir_titulo_si_ingles(safe_tema_upper)
+
+    base_datos = {
+        "etiqueta": "EPISODIO EDUCATIVO · ORDER FLOW",
+        "mercado": "Futuros (NQ, ES, CL, GC)",
+        "enfoque": "Microestructura, Liquidez, Footprint, Volume Profile"
+    }
+
+    slides = [
+        build_portada(titulo_principal, research, episode_type),
+        build_conceptos_fundamentales(research, episode_type),
+        build_comparativa_tradicional_vs_flow(research, episode_type),
+        build_proceso_desplazamiento(),
+    ]
+
+    if episode_type == 'stacked_imbalance':
+        slides.extend([
+            build_stacked_imbalance_detalle(research),
+            build_stacked_imbalance_ejemplos(research),
+            build_stacked_imbalance_errores(),
+            build_volume_profile_aplicado(research),
+        ])
+    elif episode_type == 'footprint_general':
+        slides.extend([
+            build_footprint_desequilibrio_absorcion(research),
+            build_volume_profile_general(),
+            build_analisis_clave_precio_liquidez(),
+        ])
+    else:
+        slides.extend([
+            build_footprint_desequilibrio_absorcion(research),
+            build_volume_profile_general(),
+            build_analisis_clave_precio_liquidez(),
+        ])
+
+    slides.extend([
+        build_glosario_tecnico(episode_type),
+        build_errores_habituales(episode_type),
+        build_cierre(episode_type),
+    ])
+
+    return {
+        "titulo": titulo_principal,
+        "marca": "DSTRADE",
+        "diapositivas": slides
+    }
+
+
+def traducir_titulo_si_ingles(titulo: str) -> str:
+    """Traduce títulos comunes en inglés al español si están en inglés."""
+    traducciones = {
+        "I STUDIED ORDER FLOW TRADING FOR 5 YEARS FOOTPRINT CHARTS BEAT EVERYTHING": "ESTUDIE ORDER FLOW TRADING DURANTE 5 AÑOS: LOS FOOTPRINT CHARTS SUPERAN A TODO",
+        "HOW I READ STACKED IMBALANCES ON A FOOTPRINT": "CÓMO LEO DESEQUILIBRIOS APILADOS EN UN FOOTPRINT",
+    }
+    # Si el título está en mayúsculas y parece inglés, intentar traducir
+    if titulo.upper() == titulo and len(titulo.split()) > 3:
+        for eng, esp in traducciones.items():
+            if eng.upper() in titulo.upper():
+                return titulo.upper().replace(eng.upper(), esp.upper())
+    return titulo
+
+
+def build_portada(titulo: str, research: dict, episode_type: str) -> dict:
+    subtitulos = {
+        'stacked_imbalance': "Lectura avanzada de desequilibrios apilados en Footprint: identificación, interpretación y aplicación práctica.",
+        'footprint_general': "Fundamentos de lectura de Footprint: desequilibrios, absorción y estructura de mercado.",
+        'order_flow_general': "Fundamentos de Order Flow: microestructura, liquidez y lectura de mercado."
+    }
+
+    titulo_traducido = traducir_titulo_si_ingles(titulo)
+
+    return {
+        "id": 1,
+        "tipo": "portada",
+        "titulo": titulo_traducido,
+        "subtitulo": subtitulos.get(episode_type, subtitulos['order_flow_general']),
+        "datos": {
+            "etiqueta": "EPISODIO EDUCATIVO · ORDER FLOW",
+            "mercado": "Futuros (NQ, ES, CL, GC)",
+            "enfoque": "Microestructura, Liquidez, Footprint, Volume Profile"
+        },
+        "guion_teleprompter": f"Bienvenidos a DSTRADE. En este episodio vamos a explorar {research.get('titulo', 'el tema seleccionado')}, un concepto fundamental para entender como se mueve realmente el precio en los mercados de futuros. No nos basaremos en indicadores rezagados, sino en la microestructura real: quien compra, quien vende, y por que el precio se desplaza de un tick a otro. La lectura del mercado a traves del Order Flow nos permite ver lo que los indicadores tradicionales no muestran: la intencion real de los participantes, la lucha entre compradores y vendedores en cada nivel de precio, y la dinamica que genera el movimiento. Vamos a desglosar los conceptos fundamentales, analizar como leer el Footprint, el DOM y el Volume Profile, y entender como aplicar esto en nuestra operativa diaria. No buscamos promesas de rentabilidad ni metodos magicos, sino una comprension profunda de la mecanica del mercado. El Order Flow es la ventana a la intencion real de los participantes: nos muestra quien compra, quien vende, con que urgencia, y en que niveles. Cuando leemos el Footprint, vemos dentro de cada vela: separa el volumen ejecutado en el Bid de las ventas agresivas, del volumen en el Ask de las compras agresivas. El Delta nos da el balance neto por vela, y el CVD nos muestra la intencion acumulada de los grandes participantes a lo largo de la sesion. El Volume Profile nos dice donde se ha negociado mas volumen: el POC marca el punto de control, el VAH y VAL delimitan la zona de valor. El DOM nos muestra la liquidez en tiempo real. Todo esto junto forma un mapa completo de la subasta. En este episodio, basandonos en la investigacion del video \"{research.get('titulo', 'el tema')}\" del canal {research.get('canal', 'desconocido')}, vamos a desarrollar estos conceptos con profundidad tecnica y ejemplos practicos. No buscamos promesas de rentabilidad ni metodos magicos, sino una comprension profunda y aplicable de la mecanica del mercado para que puedas operar con claridad y precision."
+    }
+
+
+def build_conceptos_fundamentales(research: dict, episode_type: str) -> dict:
+    if episode_type == 'stacked_imbalance':
+        conceptos = [
+            {"icono": "📊", "titulo": "Liquidez Pasiva y Agresiva", "descripcion": "La base de todo Stacked Imbalance: la liquidez pasiva descansa en el libro (BID/ASK) esperando contrapartida, mientras la agresion a mercado cruza el spread y consume esa liquidez. El desequilibrio ocurre cuando la agresion supera ampliamente a la liquidez disponible en un lado.", "tags": ["BID", "ASK", "DESEQUILIBRIO"]},
+            {"icono": "⚡", "titulo": "Desequilibrio Diagonal", "descripcion": "En el Footprint, la lectura es diagonal: el Bid de un precio se compara con el Ask del tick superior. Un Stacked Imbalance ocurre cuando este desequilibrio se repite en tres o mas niveles consecutivos en la misma direccion.", "tags": ["DIAGONAL", "STACKED", "CONSECUTIVO"]},
+            {"icono": "🔄", "titulo": "Delta y CVD en Imbalances", "descripcion": "El Delta por vela confirma la direccion del desequilibrio. El CVD (Cumulative Volume Delta) revela si la iniciativa agresiva es sostenida o momentanea. Un CVD divergente del precio durante un Stacked Imbalance senala agotamiento.", "tags": ["DELTA", "CVD", "DIVERGENCIA"]}
+        ]
+        kicker = "FUNDAMENTOS DE STACKED IMBALANCE"
+        titulo = "FUNDAMENTOS DE STACKED IMBALANCE"
+        subtitulo = "Que son, como se forman y por que revelan la iniciativa agresiva real."
+        guion = "Para entender los Stacked Imbalances, primero hay que separar dos fuerzas opuestas que conviven en el libro de ordenes. La liquidez pasiva son ordenes limite que esperan pacientemente un precio fijo en el BID o en el ASK. Son los participantes que proporcionan profundidad al mercado. La agresion a mercado son ordenes que cruzan el spread al instante, consumen esa liquidez y obligan al precio a desplazarse al siguiente tick. No hay movimiento de precio sin consumo de liquidez. Un Stacked Imbalance ocurre cuando la agresion supera ampliamente a la liquidez pasiva en tres o mas niveles consecutivos en la misma direccion. En el Footprint, leemos esto en diagonal: el Bid de un precio se compara con el Ask del tick superior. Si el Ask supera ampliamente al Bid en tres o mas niveles consecutivos, hay Stacked Imbalance alcista. Si el Bid supera al Ask, hay Stacked Imbalance bajista. El Delta por vela nos dice el balance neto de agresividad. Un Delta positivo sostenido indica presion compradora real. El CVD nos da el contexto temporal: si el CVD hace maximos crecientes mientras el precio hace maximos decrecientes, hay divergencia bajista. Si el CVD hace minimos decrecientes mientras el precio hace minimos crecientes, hay divergencia alcista. Estas divergencias durante un Stacked Imbalance son senales de alerta temprana de posible agotamiento o continuacion."
+    elif episode_type == 'footprint_general':
+        conceptos = [
+            {"icono": "📊", "titulo": "Liquidez Pasiva", "descripcion": "Órdenes limite que descansan en el libro (BID/ASK) esperando contrapartida. Proporcionan profundidad y actuan como freno o muro. No garantizan ejecucion inmediata.", "tags": ["BID", "ASK", "PROFUNDIDAD"]},
+            {"icono": "⚡", "titulo": "Iniciativa Agresiva", "descripcion": "Órdenes a mercado (Market) que cruzan el spread al instante. Consumen la liquidez disponible y son el unico combustible capaz de desplazar el precio tick a tick. Reflejan urgencia real.", "tags": ["MARKET", "CONSUMO", "URGENCIA"]},
+            {"icono": "🔄", "titulo": "Delta y CVD", "descripcion": "El Delta mide la diferencia neta entre volumen agresivo comprador y vendedor por vela. El CVD (Cumulative Volume Delta) acumula esa diferencia en el tiempo, revelando la intencion neta de los participantes de gran tamano.", "tags": ["DELTA", "CVD", "INTENCIÓN NETA"]}
+        ]
+        kicker = "FUNDAMENTOS DE ORDER FLOW"
+        titulo = "CONCEPTOS FUNDAMENTALES: LIQUIDEZ Y AGRESIÓN"
+        subtitulo = "Las dos fuerzas que mueven el mercado: quien provee y quien consume."
+        guion = "Para entender Order Flow, primero hay que separar dos fuerzas opuestas que conviven en el libro de ordenes. La liquidez pasiva son ordenes limite que esperan pacientemente un precio fijo en el BID o en el ASK. Son los participantes que proporcionan profundidad al mercado, que ponen contrapartida disponible para quien quiera ejecutar ya. La agresion a mercado son ordenes que cruzan el spread al instante, consumen esa liquidez y obligan al precio a desplazarse al siguiente tick. No hay movimiento de precio sin consumo de liquidez. El Delta nos dice quien está ganando esa batalla vela a vela: si hay mas volumen agresivo comprador que vendedor, el Delta es positivo y el precio tiende a subir. El CVD, o Cumulative Volume Delta, acumula esa diferencia en el tiempo y nos muestra la intencion neta acumulada de los participantes de gran tamano a lo largo de la sesion. Si el CVD sube mientras el precio se mantiene plano, hay acumulacion silenciosa. Si el CVD diverge del precio, hay una señal de alerta. Estos conceptos no son teoricos: son la base de toda lectura de Order Flow profesional. La liquidez pasiva no es estatica: se coloca, se cancela, se modifica. Los market makers y participantes de gran tamano gestionan su liquidez activamente. Cuando vemos un muro de liquidez en el DOM, no significa que vaya a aguantar: puede ser retirado en milisegundos. Por eso el Footprint es clave: nos muestra lo que realmente se ejecuto, no lo que se anuncio. El Delta por vela nos dice el balance neto de agresividad. Un Delta positivo sostenido indica presion compradora real. Un Delta negativo sostenido indica presion vendedora real. El CVD nos da el contexto temporal: si el CVD hace maximos crecientes mientras el precio hace maximos decrecientes, hay divergencia bajista. Si el CVD hace minimos decrecientes mientras el precio hace minimos crecientes, hay divergencia alcista. Estas divergencias son senales de alerta temprana de posibles giros. La liquidez pasiva no es estatica: se coloca, se cancela, se modifica. Los market makers y participantes de gran tamano gestionan su liquidez activamente. Cuando vemos un muro de liquidez en el DOM, no significa que vaya a aguantar: puede ser retirado en milisegundos. Por eso el Footprint es clave: nos muestra lo que realmente se ejecuto, no lo que se anuncio. El Delta por vela nos dice el balance neto de agresividad. Un Delta positivo sostenido indica presion compradora real. Un Delta negativo sostenido indica presion vendedora real. El CVD nos da el contexto temporal: si el CVD hace maximos crecientes mientras el precio hace maximos decrecientes, hay divergencia bajista. Si el CVD hace minimos decrecientes mientras el precio hace minimos crecientes, hay divergencia alcista. Estas divergencias son senales de alerta temprana de posibles giros."
+    else:
+        conceptos = [
+            {"icono": "📊", "titulo": "Liquidez Pasiva", "descripcion": "Órdenes limite que descansan en el libro (BID/ASK) esperando contrapartida. Proporcionan profundidad y actuan como freno o muro. No garantizan ejecucion inmediata.", "tags": ["BID", "ASK", "PROFUNDIDAD"]},
+            {"icono": "⚡", "titulo": "Iniciativa Agresiva", "descripcion": "Órdenes a mercado (Market) que cruzan el spread al instante. Consumen la liquidez disponible y son el unico combustible capaz de desplazar el precio tick a tick. Reflejan urgencia real.", "tags": ["MARKET", "CONSUMO", "URGENCIA"]},
+            {"icono": "🔄", "titulo": "Delta y CVD", "descripcion": "El Delta mide la diferencia neta entre volumen agresivo comprador y vendedor por vela. El CVD (Cumulative Volume Delta) acumula esa diferencia en el tiempo, revelando la intencion neta de los participantes de gran tamano.", "tags": ["DELTA", "CVD", "INTENCIÓN NETA"]}
+        ]
+        kicker = "FUNDAMENTOS DE ORDER FLOW"
+        titulo = "CONCEPTOS FUNDAMENTALES: LIQUIDEZ Y AGRESIÓN"
+        subtitulo = "Las dos fuerzas que mueven el mercado: quien provee y quien consume."
+        guion = "Para entender Order Flow, primero hay que separar dos fuerzas opuestas que conviven en el libro de ordenes. La liquidez pasiva son ordenes limite que esperan pacientemente un precio fijo en el BID o en el ASK. Son los participantes que proporcionan profundidad al mercado, que ponen contrapartida disponible para quien quiera ejecutar ya. La agresion a mercado son ordenes que cruzan el spread al instante, consumen esa liquidez y obligan al precio a desplazarse al siguiente tick. No hay movimiento de precio sin consumo de liquidez. El Delta nos dice quien está ganando esa batalla vela a vela: si hay mas volumen agresivo comprador que vendedor, el Delta es positivo y el precio tiende a subir. El CVD, o Cumulative Volume Delta, acumula esa diferencia en el tiempo y nos muestra la intencion neta acumulada de los participantes de gran tamano a lo largo de la sesion. Si el CVD sube mientras el precio se mantiene plano, hay acumulacion silenciosa. Si el CVD diverge del precio, hay una señal de alerta. Estos conceptos no son teoricos: son la base de toda lectura de Order Flow profesional."
+
+    return {
+        "id": 2,
+        "tipo": "concept-card",
+        "titulo": titulo,
+        "subtitulo": subtitulo,
+        "datos": {
+            "kicker": kicker,
+            "conceptos": conceptos
+        },
+        "guion_teleprompter": guion
+    }
+
+
+def build_comparativa_tradicional_vs_flow(research: dict, episode_type: str) -> dict:
+    if episode_type == 'stacked_imbalance':
+        izquierda_items = [
+            "Ve un desequilibrio y asume que el precio ira en esa direccion indefinidamente.",
+            "No distingue entre un Stacked Imbalance genuino y un desequilibrio momentaneo de una sola vela.",
+            "Ignora el contexto del Volume Profile (POC, VAH, VAL) donde ocurre el imbalance.",
+            "Entrada inmediata sin validar CVD ni absorcion en el extremo opuesto."
+        ]
+        derecha_items = [
+            "Valida que sean tres o mas niveles consecutivos con desequilibrio en la misma direccion.",
+            "Analiza el CVD: ¿acompaña la direccion del imbalance o diverge?",
+            "Verifica el contexto: ¿ocurre en POC, VAH, VAL, LVN, HVN?",
+            "Espera pullback a zona de liquidez o confirmacion de CVD antes de entrar."
+        ]
+        izquierda_titulo = "ERRORES COMUNES AL LEER STACKED IMBALANCE"
+        derecha_titulo = "LECTURA CORRECTA DE STACKED IMBALANCE"
+        kicker = "STACKED IMBALANCE: LECTURA SUPERFICIAL VS PROFUNDA"
+        guion = "Cuando miramos un Footprint y vemos un desequilibrio claro, el error mas comun es asumir que el precio continuara en esa direccion sin mas. Un Stacked Imbalance genuino requiere tres o mas niveles consecutivos con desequilibrio en la misma direccion. Pero no basta con verlo: hay que validar el contexto. El CVD debe acompañar la direccion del imbalance. Si el CVD diverge, hay agotamiento. El Volume Profile nos dice donde estamos: un Stacked Imbalance en el POC tiene distinta implicacion que uno en el VAH o en un LVN. La lectura superficial ve numeros; la lectura profunda ve contexto, CVD, Volume Profile y estructura de mercado. La diferencia entre reaccionar a un numero y entender lo que ese numero significa en contexto es la diferencia entre operar por intuicion y operar por estructura."
+    else:
+        izquierda_items = [
+            "Muestra solo apertura, maximo, minimo y cierre.",
+            "Oculta cuántos contratos fueron necesarios para romper un nivel.",
+            "No distingue si un giro es por falta de demanda o por absorcion.",
+            "Obliga a reaccionar cuando el desplazamiento ya termino."
+        ]
+        derecha_items = [
+            "Separa volumen ejecutado en BID (ventas agresivas) vs ASK (compras agresivas).",
+            "Identifica donde la liquidez pasiva frena una iniciativa agresiva.",
+            "Detecta desequilibrios reales (Delta) antes del cierre de vela.",
+            "Permite validar si una ruptura tiene participacion real detrás."
+        ]
+        izquierda_titulo = "ANALISIS SUPERFICIAL"
+        derecha_titulo = "LECTURA DE FLUJO"
+        kicker = "LECTURA TRADICIONAL VS ORDER FLOW"
+        guion = "Cuando miramos un gráfico de velas tradicional solo vemos el resultado final: cuatro precios aislados. No sabemos si esa vela alcista se construyo con conviccion real o con muy poca liquidez en el libro. Con el Footprint abrimos la vela por dentro y separamos quien espera con ordenes limite y quien golpea a mercado. El desequilibrio diagonal entre Bid y Ask nos dice si hay conviccion real o si el movimiento es frágil."
+
+    return {
+        "id": 3,
+        "tipo": "comparativa",
+        "titulo": "LECTURA SUPERFICIAL VS LECTURA PROFUNDA" if episode_type == 'stacked_imbalance' else "LECTURA TRADICIONAL VS ORDER FLOW",
+        "subtitulo": "Lo que muestra una lectura superficial frente a lo que revela el analisis contextual profundo." if episode_type == 'stacked_imbalance' else "Lo que muestra una vela japonesa frente a lo que ocurre dentro del libro de ordenes.",
+        "datos": {
+            "izquierda": {
+                "etiqueta": "LECTURA SUPERFICIAL" if episode_type == 'stacked_imbalance' else "ANALISIS SUPERFICIAL",
+                "titulo": "ERRORES COMUNES AL LEER STACKED IMBALANCE" if episode_type == 'stacked_imbalance' else "ANALISIS SUPERFICIAL",
+                "items": [
+                    "Ve un desequilibrio y asume que el precio ira en esa direccion indefinidamente." if episode_type == 'stacked_imbalance' else "Muestra solo apertura, maximo, minimo y cierre.",
+                    "No distingue entre un Stacked Imbalance genuino y un desequilibrio momentaneo de una sola vela." if episode_type == 'stacked_imbalance' else "Oculta cuántos contratos fueron necesarios para romper un nivel.",
+                    "Ignora el contexto del Volume Profile (POC, VAH, VAL) donde ocurre el imbalance." if episode_type == 'stacked_imbalance' else "No distingue si un giro es por falta de demanda o por absorcion.",
+                    "Entrada inmediata sin validar CVD ni absorcion en el extremo opuesto." if episode_type == 'stacked_imbalance' else "Obliga a reaccionar cuando el desplazamiento ya termino."
+                ]
+            },
+            "derecha": {
+                "etiqueta": "LECTURA CON CONTEXTO" if episode_type == 'stacked_imbalance' else "LECTURA DE FLUJO",
+                "titulo": "LECTURA CORRECTA DE STACKED IMBALANCE" if episode_type == 'stacked_imbalance' else "LECTURA DE FLUJO",
+                "items": [
+                    "Valida que sean tres o mas niveles consecutivos con desequilibrio en la misma direccion." if episode_type == 'stacked_imbalance' else "Separa volumen ejecutado en BID (ventas agresivas) vs ASK (compras agresivas).",
+                    "Analiza el CVD: ¿acompaña la direccion del imbalance o diverge?" if episode_type == 'stacked_imbalance' else "Identifica donde la liquidez pasiva frena una iniciativa agresiva.",
+                    "Verifica el contexto: ¿ocurre en POC, VAH, VAL, LVN, HVN?" if episode_type == 'stacked_imbalance' else "Detecta desequilibrios reales (Delta) antes del cierre de vela.",
+                    "Espera pullback a zona de liquidez o confirmacion de CVD antes de entrar." if episode_type == 'stacked_imbalance' else "Permite validar si una ruptura tiene participacion real detrás."
+                ]
+            }
+        },
+            "guion_teleprompter": "Cuando miramos un Footprint y vemos un desequilibrio claro, el error mas comun es asumir que el precio continuara en esa direccion sin mas. Un Stacked Imbalance genuino requiere tres o mas niveles consecutivos con desequilibrio en la misma direccion. Pero no basta con verlo: hay que validar el contexto. El CVD debe acompañar la direccion del imbalance. Si el CVD diverge, hay agotamiento. El Volume Profile nos dice donde estamos: un Stacked Imbalance en el POC tiene distinta implicacion que uno en el VAH o en un LVN. La lectura superficial ve numeros; la lectura profunda ve contexto, CVD, Volume Profile y estructura de mercado. La diferencia entre reaccionar a un numero y entender lo que ese numero significa en contexto es la diferencia entre operar por intuicion y operar por estructura." if episode_type == 'stacked_imbalance' else "Cuando miramos un gráfico de velas tradicional solo vemos el resultado final: cuatro precios aislados: apertura, maximo, minimo y cierre. No sabemos si esa vela alcista se construyo con conviccion real o con muy poca liquidez en el libro. No sabemos cuantos contratos fueron necesarios para romper un nivel, ni si un giro es por falta de demanda o por absorcion. Con el Footprint abrimos la vela por dentro y separamos quien espera con ordenes limite y quien golpea a mercado. El desequilibrio diagonal entre Bid y Ask nos dice si hay conviccion real o si el movimiento es frágil. Una vela tradicional te dice el que: abrio aqui, cerro aqui, maximo aqui, minimo aqui. El Footprint te dice el como y el por que: en cada nivel de precio, cuantos contratos se compraron agresivamente en el Ask y cuantos se vendieron agresivamente en el Bid. El desequilibrio diagonal es la clave: comparas el Bid de un precio con el Ask del tick superior. Si el Ask supera ampliamente al Bid en varios niveles consecutivos, hay desequilibrio comprador. Si el Bid supera al Ask, hay desequilibrio vendedor. Un Stacked Imbalance —tres o mas niveles consecutivos con desequilibrio en la misma direccion— confirma iniciativa agresiva sostenida. La absorcion es lo opuesto: volumen agresivo elevado en un extremo pero sin avance de precio. La liquidez pasiva absorbe la agresividad y frena el movimiento. La lectura tradicional reacciona; la lectura de flujo anticipa. Una vela tradicional te dice el que: abrio aqui, cerro aqui, maximo aqui, minimo aqui. El Footprint te dice el como y el por que: en cada nivel de precio, cuantos contratos se compraron agresivamente en el Ask y cuantos se vendieron agresivamente en el Bid. El desequilibrio diagonal es la clave: comparas el Bid de un precio con el Ask del tick superior. Si el Ask supera ampliamente al Bid en varios niveles consecutivos, hay desequilibrio comprador. Si el Bid supera al Ask, hay desequilibrio vendedor. Un Stacked Imbalance —tres o mas niveles consecutivos con desequilibrio en la misma direccion— confirma iniciativa agresiva sostenida. La absorcion es lo opuesto: volumen agresivo elevado en un extremo pero sin avance de precio. La liquidez pasiva absorbe la agresividad y frena el movimiento. La lectura tradicional reacciona; la lectura de flujo anticipa. Una vela tradicional te dice el que: abrio aqui, cerro aqui, maximo aqui, minimo aqui. El Footprint te dice el como y el por que: en cada nivel de precio, cuantos contratos se compraron agresivamente en el Ask y cuantos se vendieron agresivamente en el Bid. El desequilibrio diagonal es la clave: comparas el Bid de un precio con el Ask del tick superior. Si el Ask supera ampliamente al Bid en varios niveles consecutivos, hay desequilibrio comprador. Si el Bid supera al Ask, hay desequilibrio vendedor. Un Stacked Imbalance —tres o mas niveles consecutivos con desequilibrio en la misma direccion— confirma iniciativa agresiva sostenida. La absorcion es lo opuesto: volumen agresivo elevado en un extremo pero sin avance de precio. La liquidez pasiva absorbe la agresividad y frena el movimiento. La lectura tradicional reacciona; la lectura de flujo anticipa."
+    }
+
+
+def build_proceso_desplazamiento() -> dict:
+    return {
+        "id": 4,
+        "tipo": "proceso",
+        "titulo": "ANATOMÍA DE UN DESPLAZAMIENTO DE PRECIO",
+        "subtitulo": "Secuencia exacta desde el reposo de liquidez hasta el cambio de cotizacion.",
+        "datos": {
+            "pasos": [
+                { "numero": "01", "titulo": "LIQUIDEZ PASIVA", "descripcion": "Órdenes limite descansan en BID y ASK esperando contrapartida a precio fijo." },
+                { "numero": "02", "titulo": "INICIATIVA AGRESIVA", "descripcion": "Entran ordenes Market con urgencia aceptando pagar el ASK o vender directo al BID." },
+                { "numero": "03", "titulo": "CONSUMO DEL NIVEL", "descripcion": "Los contratos agresivos agotan la totalidad de contratos disponibles en ese tick." },
+                { "numero": "04", "titulo": "DESPLAZAMIENTO", "descripcion": "Sin liquidez restante, la subasta salta al siguiente precio disponible." }
+            ]
+        },
+        "guion_teleprompter": "Todo desplazamiento de precio sigue siempre cuatro fases ineludibles. Primero, la liquidez pasiva se coloca en el libro mediante ordenes limite en BID y ASK. Segundo, entra un participante agresivo a mercado buscando ejecucion inmediata. Tercero, esa agresividad consume todos los contratos disponibles en ese nivel de precio. Cuarto, al quedarse vacio el escalon, la subasta no tiene mas remedio que saltar al siguiente tick disponible. Entender esta secuencia te permite anticipar donde se detendra el precio."
+    }
+
+
+def build_stacked_imbalance_detalle(research: dict) -> dict:
+    return {
+        "id": 5,
+        "tipo": "footprint",
+        "titulo": "STACKED IMBALANCE: ANATOMIA DE UN DESEQUILIBRIO SOSTENIDO",
+        "subtitulo": "Como se ve, como se mide y que significa un desequilibrio apilado genuino.",
+        "datos": {
+            "vela_1": {
+                "tipo": "alcista",
+                "etiqueta": "STACKED IMBALANCE ALCISTA (ASK DOMINANTE)",
+                "niveles": [
+                    { "precio": "21451.00", "bid": 12, "ask": 89, "resaltado": "ask" },
+                    { "precio": "21450.75", "bid": 18, "ask": 156, "resaltado": "ask" },
+                    { "precio": "21450.50", "bid": 22, "ask": 134, "resaltado": "ask" },
+                    { "precio": "21450.25", "bid": 15, "ask": 98, "resaltado": "ask" }
+                ]
+            },
+            "vela_2": {
+                "tipo": "bajista",
+                "etiqueta": "STACKED IMBALANCE BAJISTA (BID DOMINANTE)",
+                "niveles": [
+                    { "precio": "21451.50", "bid": 234, "ask": 31, "resaltado": "bid" },
+                    { "precio": "21451.25", "bid": 198, "ask": 24, "resaltado": "bid" },
+                    { "precio": "21451.00", "bid": 167, "ask": 19, "resaltado": "bid" },
+                    { "precio": "21450.75", "bid": 145, "ask": 28, "resaltado": "bid" }
+                ]
+            },
+            "explicacion": "Stacked Imbalance = tres o mas niveles consecutivos con desequilibrio en la misma direccion (ratio Ask/Bid > 3:1 o Bid/Ask > 3:1). La comparacion siempre es diagonal: el BID de un precio frente al ASK del tick inmediatamente superior."
+        },
+        "guion_teleprompter": "Un Stacked Imbalance genuino no es un simple desequilibrio en una vela. Requiere tres o mas niveles consecutivos donde la agresion en un lado supera ampliamente a la liquidez pasiva en el lado opuesto. En el Footprint, esto se ve como una escalera de desequilibrios en la misma direccion. En nuestro ejemplo alcista, vemos cuatro niveles consecutivos donde el Ask supera al Bid por ratios de 7:1, 8:1, 6:1 y 6:1 respectivamente. En el bajista, el Bid domina al Ask por ratios de 7:1, 8:1, 8:1 y 5:1. La clave no es solo el ratio en un nivel, sino la persistencia: la agresion se sostiene nivel tras nivel, consumiendo toda la liquidez pasiva que encuentra a su paso. Esto no es ruido; es iniciativa agresiva sostenida. Cuando vemos esto, sabemos que hay un participante grande ejecutando con urgencia. El ratio minimo que buscamos es 3:1 en al menos tres niveles consecutivos. Por debajo de eso, es ruido; por encima, es señal. Un Stacked Imbalance genuino no es un simple desequilibrio en una vela. Requiere tres o mas niveles consecutivos donde la agresion en un lado supera ampliamente a la liquidez pasiva en el lado opuesto. En el Footprint, esto se ve como una escalera de desequilibrios en la misma direccion. En nuestro ejemplo alcista, vemos cuatro niveles consecutivos donde el Ask supera al Bid por ratios de 7:1, 8:1, 6:1 y 6:1 respectivamente. En el bajista, el Bid domina al Ask por ratios de 7:1, 8:1, 8:1 y 5:1. La clave no es solo el ratio en un nivel, sino la persistencia: la agresion se sostiene nivel tras nivel, consumiendo toda la liquidez pasiva que encuentra a su paso. Esto no es ruido; es iniciativa agresiva sostenida. Cuando vemos esto, sabemos que hay un participante grande ejecutando con urgencia. El ratio minimo que buscamos es 3:1 en al menos tres niveles consecutivos. Por debajo de eso, es ruido; por encima, es señal. Ademas, debemos observar los Single Prints consecutivos que acompañan al imbalance: confirman que la agresion no tiene pausa. Y debemos mirar el CVD: si el CVD acompaña la direccion del imbalance, la señal es fuerte; si diverge, es advertencia de absorcion."
+    }
+
+
+def build_stacked_imbalance_ejemplos(research: dict) -> dict:
+    return {
+        "id": 6,
+        "tipo": "analysis-card",
+        "titulo": "STACKED IMBALANCE EN CONTEXTO: POC, VAH, VAL Y LVN",
+        "subtitulo": "Donde ocurre el imbalance cambia radicalmente su significado.",
+        "datos": {
+            "titulo": "El Contexto Lo Es Todo",
+            "points": [
+                "Stacked Imbalance en POC: suele indicar continuacion de la subasta actual, no necesariamente ruptura.",
+                "Stacked Imbalance en VAH/VAL: señal de posible ruptura o rechazo de la Value Area. Contexto critico.",
+                "Stacked Imbalance en LVN (Low Volume Node): alta probabilidad de continuidad direccional, el precio 'vuela' a traves de zonas de bajo volumen.",
+                "Stacked Imbalance en HVN/POC con CVD divergente: alta probabilidad de absorcion y giro. La agresion se agota contra liquidez pasiva concentrada.",
+                "Stacked Imbalance durante apertura (RTH) vs ETH: la liquidez es distinta; los imbalances en RTH tienen mas peso.",
+                "Stacked Imbalance con Single Prints consecutivos: confirmacion adicional de iniciativa agresiva sin pausa."
+            ],
+            "quote": "Un Stacked Imbalance sin contexto es solo un patron bonito. Con contexto, es una ventaja estadistica."
+        },
+        "guion_teleprompter": "Aqui es donde la mayoria de traders falla: ven un Stacked Imbalance y entran sin mas. Pero donde ocurre el imbalance cambia radicalmente su significado. Un Stacked Imbalance en el POC, en el centro de la Value Area, suele ser continuacion de la subasta actual, no una ruptura explosiva. En cambio, un Stacked Imbalance en el VAH o VAL, en el borde de la Value Area, es señal de posible ruptura o rechazo critico. Si ocurre en un LVN, en una zona de bajo volumen, el precio tiende a 'volar' a traves de esa zona con alta continuidad direccional. Pero si vemos un Stacked Imbalance en el POC o HVN con CVD divergente, estamos ante absorcion: la agresion se agota contra la liquidez pasiva concentrada y el precio gira. El contexto del Volume Profile no es opcional; es lo que convierte un patron en una ventaja estadistica. Ademas, la hora importa: un Stacked Imbalance en la apertura de RTH, con liquidez real, tiene mucho mas peso que uno en horas de baja liquidez. Y si vemos Single Prints consecutivos acompañando al imbalance, tenemos confirmacion adicional de iniciativa agresiva sin pausa. Aqui es donde la mayoria de traders falla: ven un Stacked Imbalance y entran sin mas. Pero donde ocurre el imbalance cambia radicalmente su significado. Un Stacked Imbalance en el POC, en el centro de la Value Area, suele ser continuacion de la subasta actual, no una ruptura explosiva. En cambio, un Stacked Imbalance en el VAH o VAL, en el borde de la Value Area, es señal de posible ruptura o rechazo critico. Si ocurre en un LVN, en una zona de bajo volumen, el precio tiende a 'volar' a traves de esa zona con alta continuidad direccional. Pero si vemos un Stacked Imbalance en el POC o HVN con CVD divergente, estamos ante absorcion: la agresion se agota contra la liquidez pasiva concentrada y el precio gira. El contexto del Volume Profile no es opcional; es lo que convierte un patron en una ventaja estadistica. Ademas, la hora importa: un Stacked Imbalance en la apertura de RTH, con liquidez real, tiene mucho mas peso que uno en horas de baja liquidez. Y si vemos Single Prints consecutivos acompañando al imbalance, tenemos confirmacion adicional de iniciativa agresiva sin pausa. El contexto lo es todo: un Stacked Imbalance en el POC, en el centro de la Value Area, suele ser continuacion de la subasta actual, no una ruptura explosiva. En cambio, un Stacked Imbalance en el VAH o VAL, en el borde de la Value Area, es señal de posible ruptura o rechazo critico. Si ocurre en un LVN, en una zona de bajo volumen, el precio tiende a 'volar' a traves de esa zona con alta continuidad direccional. Pero si vemos un Stacked Imbalance en el POC o HVN con CVD divergente, estamos ante absorcion: la agresion se agota contra la liquidez pasiva concentrada y el precio gira. El contexto del Volume Profile no es opcional; es lo que convierte un patron en una ventaja estadistica."
+    }
+
+
+def build_stacked_imbalance_errores() -> dict:
+    return {
+        "id": 7,
+        "tipo": "key-points-card",
+        "titulo": "ERRORES HABITUALES CON STACKED IMBALANCES Y COMO EVITARLOS",
+        "subtitulo": "Trampas especificas al operar desequilibrios apilados.",
+        "datos": {
+            "kicker": "ERRORES ESPECIFICOS DE STACKED IMBALANCE",
+            "izquierda": {
+                "etiqueta": "ERRORES DE ENTRADA",
+                "titulo": "Que NO hacer",
+                "items": [
+                    "Operar solo por ver un imbalance sin validar que sea 'stacked' (3+ niveles).",
+                    "Ignorar el CVD: entrar con imbalance alcista pero CVD bajista/divergente.",
+                    "Entrar en imbalance en POC/HVN sin verificar absorcion en el extremo opuesto.",
+                    "Persiguir el precio tras un movimiento ya extendido sin pullback a zona de liquidez."
+                ]
+            },
+            "derecha": {
+                "etiqueta": "BUENAS PRACTICAS",
+                "titulo": "Que SÍ hacer",
+                "items": [
+                    "Validar 3+ niveles consecutivos con ratio > 3:1 antes de considerar entrada.",
+                    "Confirmar CVD: debe acompañar la direccion del imbalance o al menos no divergir fuertemente.",
+                    "Esperar pullback a zona de liquidez (POC, VAH, VAL, LVN) tras el imbalance inicial.",
+                    "Definir stop loss en estructura: LVN, otro lado del POC, zona de absorcion previa."
+                ]
+            }
+        },
+        "guion_teleprompter": "Tres errores especificos de Stacked Imbalances que veo constantemente. Primero, operar cualquier desequilibrio como si fuera 'stacked'. Un solo nivel con ratio 5:1 no es Stacked Imbalance; necesitas tres o mas niveles consecutivos. Segundo, ignorar el CVD. Un Stacked Imbalance alcista con CVD bajista es una trampa de absorcion: la agresion compradora se esta agotando. Tercero, entrar en el POC o HVN sin verificar absorcion. Si ves un Stacked Imbalance alcista en el POC pero el Bid en el extremo inferior empieza a crecer agresivamente, las manos fuertes estan absorbiendo. La solucion: valida 3+ niveles, confirma CVD, espera pullback a zona de liquidez, y define tu stop en estructura. Un LVN, el otro lado del POC, una zona de absorcion previa: ahi va tu stop. No en un porcentaje arbitrario, en un nivel estructural. Tres errores especificos de Stacked Imbalances que veo constantemente. Primero, operar cualquier desequilibrio como si fuera 'stacked'. Un solo nivel con ratio 5:1 no es Stacked Imbalance; necesitas tres o mas niveles consecutivos. Segundo, ignorar el CVD. Un Stacked Imbalance alcista con CVD bajista es una trampa de absorcion: la agresion compradora se esta agotando. Tercero, entrar en el POC o HVN sin verificar absorcion. Si ves un Stacked Imbalance alcista en el POC pero el Bid en el extremo inferior empieza a crecer agresivamente, las manos fuertes estan absorbiendo. La solucion: valida 3+ niveles, confirma CVD, espera pullback a zona de liquidez, y define tu stop en estructura. Un LVN, el otro lado del POC, una zona de absorcion previa: ahi va tu stop. No en un porcentaje arbitrario, en un nivel estructural. Tres errores especificos de Stacked Imbalances que veo constantemente. Primero, operar cualquier desequilibrio como si fuera 'stacked'. Un solo nivel con ratio 5:1 no es Stacked Imbalance; necesitas tres o mas niveles consecutivos. Segundo, ignorar el CVD. Un Stacked Imbalance alcista con CVD bajista es una trampa de absorcion: la agresion compradora se esta agotando. Tercero, entrar en el POC o HVN sin verificar absorcion. Si ves un Stacked Imbalance alcista en el POC pero el Bid en el extremo inferior empieza a crecer agresivamente, las manos fuertes estan absorbiendo. La solucion: valida 3+ niveles, confirma CVD, espera pullback a zona de liquidez, y define tu stop en estructura. Un LVN, el otro lado del POC, una zona de absorcion previa: ahi va tu stop. No en un porcentaje arbitrario, en un nivel estructural."
+    }
+
+
+def build_volume_profile_aplicado(research: dict) -> dict:
+    return {
+        "id": 8,
+        "tipo": "volume_profile",
+        "titulo": "VOLUME PROFILE APLICADO A STACKED IMBALANCES",
+        "subtitulo": "Como el Volume Profile filtra y confirma los desequilibrios apilados.",
+        "datos": {
+            "poc": "21448.50",
+            "vah": "21451.25",
+            "val": "21445.75",
+            "niveles": [
+                { "precio": "21452.50", "volumen": 24, "zona": "lvn" },
+                { "precio": "21451.25", "volumen": 68, "zona": "vah" },
+                { "precio": "21450.00", "volumen": 82, "zona": "va" },
+                { "precio": "21448.50", "volumen": 100, "zona": "poc" },
+                { "precio": "21447.25", "volumen": 79, "zona": "va" },
+                { "precio": "21445.75", "volumen": 64, "zona": "val" },
+                { "precio": "21444.50", "volumen": 21, "zona": "lvn" }
+            ]
+        },
+        "guion_teleprompter": "El Volume Profile es el filtro definitivo para los Stacked Imbalances. El POC marca donde el mercado ha pasado mas tiempo y donde hay maxima aceptacion. Un Stacked Imbalance en el POC suele ser continuacion, no ruptura. El VAH y el VAL son los bordes de la Value Area: un Stacked Imbalance aqui es señal de posible ruptura o rechazo. Los LVN son zonas de bajo volumen donde el precio no encuentra aceptacion; un Stacked Imbalance empujando a traves de un LVN tiene alta probabilidad de continuidad. El POC es el HVN principal; si vemos absorcion aqui con CVD divergente, el giro es muy probable. No operes un Stacked Imbalance sin saber en que zona del Volume Profile esta ocurriendo. El mismo patron en el POC, en el VAH o en un LVN tiene implicaciones radicalmente distintas. El Volume Profile no es un adorno; es el mapa de donde el mercado ha aceptado precio y donde lo ha rechazado. El Volume Profile es el filtro definitivo para los Stacked Imbalances. El POC marca donde el mercado ha pasado mas tiempo y donde hay maxima aceptacion. Un Stacked Imbalance en el POC suele ser continuacion, no ruptura. El VAH y el VAL son los bordes de la Value Area: un Stacked Imbalance aqui es señal de posible ruptura o rechazo. Los LVN son zonas de bajo volumen donde el precio no encuentra aceptacion; un Stacked Imbalance empujando a traves de un LVN tiene alta probabilidad de continuidad. El POC es el HVN principal; si vemos absorcion aqui con CVD divergente, el giro es muy probable. No operes un Stacked Imbalance sin saber en que zona del Volume Profile esta ocurriendo. El mismo patron en el POC, en el VAH o en un LVN tiene implicaciones radicalmente distintas. El Volume Profile no es un adorno; es el mapa de donde el mercado ha aceptado precio y donde lo ha rechazado. El Volume Profile es el filtro definitivo para los Stacked Imbalances. El POC marca donde el mercado ha pasado mas tiempo y donde hay maxima aceptacion. Un Stacked Imbalance en el POC suele ser continuacion, no ruptura. El VAH y el VAL son los bordes de la Value Area: un Stacked Imbalance aqui es señal de posible ruptura o rechazo. Los LVN son zonas de bajo volumen donde el precio no encuentra aceptacion; un Stacked Imbalance empujando a traves de un LVN tiene alta probabilidad de continuidad. El POC es el HVN principal; si vemos absorcion aqui con CVD divergente, el giro es muy probable. No operes un Stacked Imbalance sin saber en que zona del Volume Profile esta ocurriendo. El mismo patron en el POC, en el VAH o en un LVN tiene implicaciones radicalmente distintas. El Volume Profile no es un adorno; es el mapa de donde el mercado ha aceptado precio y donde lo ha rechazado."
+    }
+
+
+def build_footprint_desequilibrio_absorcion(research: dict) -> dict:
+    return {
+        "id": 5,
+        "tipo": "footprint",
+        "titulo": "FOOTPRINT: DESEQUILIBRIO Y ABSORCIÓN",
+        "subtitulo": "Cruce diagonal Bid x Ask dentro de cada nivel de precio de la vela.",
+        "datos": {
+            "vela_1": {
+                "tipo": "alcista",
+                "etiqueta": "VELA ALCISTA · DESEQUILIBRIO EN ASK",
+                "niveles": [
+                    { "precio": "21451.00", "bid": 14, "ask": 68, "resaltado": "ask" },
+                    { "precio": "21450.75", "bid": 22, "ask": 118, "resaltado": "ask" },
+                    { "precio": "21450.50", "bid": 19, "ask": 94, "resaltado": "ask" },
+                    { "precio": "21450.25", "bid": 31, "ask": 42, "resaltado": "none" }
+                ]
+            },
+            "vela_2": {
+                "tipo": "bajista",
+                "etiqueta": "VELA BAJISTA · ABSORCIÓN EN MÁXIMOS",
+                "niveles": [
+                    { "precio": "21451.50", "bid": 45, "ask": 312, "resaltado": "absorcion" },
+                    { "precio": "21451.25", "bid": 140, "ask": 285, "resaltado": "absorcion" },
+                    { "precio": "21451.00", "bid": 168, "ask": 64, "resaltado": "bid" },
+                    { "precio": "21450.75", "bid": 195, "ask": 29, "resaltado": "bid" }
+                ]
+            },
+            "explicacion": "La comparacion siempre es diagonal: el BID de un precio frente al ASK del tick inmediatamente superior."
+        },
+        "guion_teleprompter": "En el Footprint leemos el cruce en diagonal: el Bid de un precio se compara con el Ask del tick superior. En la vela alcista, los compradores agresivos superan por mas de tres a uno a los vendedores en diagonal, generando un desequilibrio alcista limpio. En la vela bajista ocurre lo contrario: entran cientos de compras agresivas en el maximo, pero un muro de liquidez pasiva las absorbe y el precio gira a la baja. Esa es la absorcion: mucho volumen agresivo sin avance de precio. Cuando observamos el Footprint en tiempo real, vemos como se construye cada vela tick a tick. El desequilibrio diagonal nos dice si hay participacion real detras del movimiento. Un Stacked Imbalance, que son tres o mas niveles consecutivos con desequilibrio en la misma direccion, confirma que hay iniciativa agresiva sostenida. Por el contrario, cuando vemos volumen elevado en un extremo pero el precio no avanza, estamos ante absorcion: la liquidez pasiva esta absorbiendo la agresividad y el precio no puede avanzar. Este patron es clave para identificar giros de mercado y zonas de rechazo."
+    }
+
+
+def build_volume_profile_general() -> dict:
+    return {
+        "id": 6,
+        "tipo": "volume_profile",
+        "titulo": "VOLUME PROFILE: MEMORIA DE LA SUBASTA",
+        "subtitulo": "Distribucion horizontal del volumen negociado y zonas de aceptacion del precio.",
+        "datos": {
+            "poc": "21448.50",
+            "vah": "21451.25",
+            "val": "21445.75",
+            "niveles": [
+                { "precio": "21452.50", "volumen": 24, "zona": "lvn" },
+                { "precio": "21451.25", "volumen": 68, "zona": "vah" },
+                { "precio": "21450.00", "volumen": 82, "zona": "va" },
+                { "precio": "21448.50", "volumen": 100, "zona": "poc" },
+                { "precio": "21447.25", "volumen": 79, "zona": "va" },
+                { "precio": "21445.75", "volumen": 64, "zona": "val" },
+                { "precio": "21444.50", "volumen": 21, "zona": "lvn" }
+            ]
+        },
+        "guion_teleprompter": "Al acumular todo el volumen por nivel de precio aparece el Volume Profile, que es la memoria grafica de la subasta. El POC, Point of Control, marca el nivel exacto donde mas contratos se intercambiaron: es la zona de maxima aceptacion y equilibrio entre compradores y vendedores. El VAH y el VAL delimitan el setenta por ciento de la actividad total: la Value Area, donde el precio ha pasado mas tiempo y donde hay mayor equilibrio. Cuando el precio sale fuera de esa area con desequilibrio real, nace una nueva subasta direccional. Los LVN, Low Volume Nodes, son zonas de rechazo rapido donde el precio no encuentra aceptacion y suele atravesarlas con rapidez. El HVN, High Volume Node, es lo contrario: una zona de alto volumen donde el precio tiende a quedarse. El POC es el HVN principal. Entender el Volume Profile te permite anticipar donde el precio encontrara soporte o resistencia, donde es probable que se detenga y donde tiene espacio para moverse. No es una bola de cristal, es el mapa de donde se ha negociado de verdad."
+    }
+
+
+def build_analisis_clave_precio_liquidez() -> dict:
+    return {
+        "id": 7,
+        "tipo": "analysis-card",
+        "titulo": "CLAVE: EL PRECIO SIGUE A LA LIQUIDEZ",
+        "subtitulo": "Por que la agresividad sola no basta sin liquidez que la reciba.",
+        "datos": {
+            "titulo": "La Regla de la Atraccion",
+            "points": [
+                "Los bloques de liquidez pasiva actuan como imanes: el precio tiende a moverse hacia donde hay volumen esperando.",
+                "Una ruptura sin volumen agresivo real en el Footprint suele derivar en fallo de subasta y regreso al rango.",
+                "Mucho volumen ejecutado en un extremo sin avance de precio indica absorcion: la liquidez pasiva esta frenando el movimiento."
+            ],
+            "quote": "El precio no va donde quiere, va donde puede: donde hay liquidez pasiva dispuesta a recibir la agresion."
+        },
+        "guion_teleprompter": "Quedate con esta idea clave: el precio no va donde quiere, va donde puede. Los bloques de liquidez pasiva son imanes que atraen el precio porque alli es donde los participantes de gran tamano pueden ejecutar sin deslizamiento. Una ruptura sin volumen agresivo real en el Footprint falla casi siempre y el precio regresa al rango. Y cuando ves mucho volumen ejecutado en un extremo sin que el precio avance, estas viendo absorcion: las manos fuertes estan conteniendo el movimiento con liquidez pasiva. Esta regla es fundamental: antes de entrar en una ruptura, pregunta: ¿hay liquidez pasiva detras de ese nivel? Si no la hay, el precio no tiene donde ir. Si la hay, el precio ira hacia ella. El precio busca liquidez como el agua busca su nivel. Los participantes de gran tamano necesitan contrapartida para ejecutar sus ordenes grandes, y esa contrapartida esta en los bloques de liquidez pasiva. Por eso el precio a menudo vuelve al POC, rebota en el VAH o VAL, y se detiene en los HVN. No es magia, es mecanica de mercado."
+    }
+
+
+def build_glosario_tecnico(episode_type: str) -> dict:
+    if episode_type == 'stacked_imbalance':
+        definiciones = [
+            {"termino": "Stacked Imbalance", "descripcion": "Secuencia de tres o mas niveles consecutivos con desequilibrio en la misma direccion (ej. Ask > 3x Bid en tres ticks seguidos). Indica iniciativa agresiva sostenida.", "ejemplo": "Stacked Imbalance alcista en el Footprint confirma la ruptura del VAH."},
+            {"termino": "Single Prints", "descripcion": "Niveles de precio donde solo se negocio en un lado (solo Bid o solo Ask) sin contrapartida en el otro lado. Indica iniciativa agresiva sin pausa.", "ejemplo": "Single Prints consecutivos acompañando un Stacked Imbalance confirman iniciativa agresiva sin pausa."},
+            {"termino": "Absorcion", "descripcion": "Situacion donde entra gran volumen agresivo en un nivel pero el precio no avanza, porque la liquidez pasiva lo absorbe. Senal de rechazo y posible giro.", "ejemplo": "Vimos absorcion clara en el VAH: 300 contratos comprados y precio estancado."},
+            {"termino": "CVD Divergence", "descripcion": "Divergencia entre el Cumulative Volume Delta y el precio. Si el precio hace maximos crecientes pero el CVD hace maximos decrecientes, hay agotamiento comprador.", "ejemplo": "Stacked Imbalance alcista con CVD divergente senala absorcion y probable giro."},
+            {"termino": "LVN / HVN", "descripcion": "Low Volume Node / High Volume Node. Niveles de precio con volumen anormalmente bajo (rechazo rapido) o alto (aceptacion/estancia).", "ejemplo": "Stacked Imbalance atravesando un LVN tiene alta probabilidad de continuidad direccional."}
+        ]
+        titulo = "GLOSARIO TECNICO: TERMINOS CLAVE DE STACKED IMBALANCE"
+        subtitulo = "Definiciones precisas para operar desequilibrios apilados con precision."
+    elif episode_type == 'footprint_general':
+        definiciones = [
+            {"termino": "Order Flow", "descripcion": "Flujo total de ordenes que llegan al mercado. Incluye ordenes limite (pasivas) y ordenes a mercado (agresivas). Es la materia prima del analisis de microestructura.", "ejemplo": "El Order Flow del Nasdaq hoy muestra absorcion clara en el POC."},
+            {"termino": "Footprint", "descripcion": "Grafico que separa el volumen ejecutado en el Bid (ventas agresivas) y en el Ask (compras agresivas) dentro de cada vela. Revela la intencion real detras del precio.", "ejemplo": "El Footprint muestra absorcion clara en el maximo de la sesion."},
+            {"termino": "POC", "descripcion": "Point of Control. Nivel de precio donde se negocio el mayor volumen en el periodo analizado. Zona de maxima aceptacion y equilibrio entre compradores y vendedores.", "ejemplo": "El precio regresa al POC tras la expansion matutina."},
+            {"termino": "Absorcion", "descripcion": "Situacion donde entra gran volumen agresivo en un nivel pero el precio no avanza, porque la liquidez pasiva lo absorbe. Senal de rechazo y posible giro.", "ejemplo": "Vimos absorcion clara en el VAH: 300 contratos comprados y precio estancado."},
+            {"termino": "Stacked Imbalance", "descripcion": "Secuencia de tres o mas niveles consecutivos con desequilibrio en la misma direccion (ej. Ask > 3x Bid en tres ticks seguidos). Indica iniciativa agresiva sostenida.", "ejemplo": "Stacked Imbalance alcista en el Footprint confirma la ruptura del VAH."}
+        ]
+        titulo = "GLOSARIO TECNICO: TERMINOS CLAVE DE ORDER FLOW"
+        subtitulo = "Definiciones precisas para operar con precision."
+    else:
+        definiciones = [
+            {"termino": "Order Flow", "descripcion": "Flujo total de ordenes que llegan al mercado. Incluye ordenes limite (pasivas) y ordenes a mercado (agresivas). Es la materia prima del analisis de microestructura.", "ejemplo": "El Order Flow del Nasdaq hoy muestra absorcion clara en el POC."},
+            {"termino": "Footprint", "descripcion": "Grafico que separa el volumen ejecutado en el Bid (ventas agresivas) y en el Ask (compras agresivas) dentro de cada vela. Revela la intencion real detras del precio.", "ejemplo": "El Footprint muestra absorcion clara en el maximo de la sesion."},
+            {"termino": "POC", "descripcion": "Point of Control. Nivel de precio donde se negocio el mayor volumen en el periodo analizado. Zona de maxima aceptacion y equilibrio entre compradores y vendedores.", "ejemplo": "El precio regresa al POC tras la expansion matutina."},
+            {"termino": "Absorcion", "descripcion": "Situacion donde entra gran volumen agresivo en un nivel pero el precio no avanza, porque la liquidez pasiva lo absorbe. Senal de rechazo y posible giro.", "ejemplo": "Vimos absorcion clara en el VAH: 300 contratos comprados y precio estancado."},
+            {"termino": "Stacked Imbalance", "descripcion": "Secuencia de tres o mas niveles consecutivos con desequilibrio en la misma direccion (ej. Ask > 3x Bid en tres ticks seguidos). Indica iniciativa agresiva sostenida.", "ejemplo": "Stacked Imbalance alcista en el Footprint confirma la ruptura del VAH."}
+        ]
+        titulo = "GLOSARIO TECNICO: TERMINOS CLAVE DE ORDER FLOW"
+        subtitulo = "Definiciones precisas para operar con precision."
+
+    if episode_type == 'stacked_imbalance':
+        guion = "Para operar Stacked Imbalances con precision, necesitas tener claros estos cinco terminos. Stacked Imbalance: secuencia de tres o mas niveles consecutivos con desequilibrio en la misma direccion. Single Prints: niveles donde solo se negocio en un lado, indicando iniciativa agresiva sin pausa. Absorcion: mucho volumen agresivo sin avance de precio, las manos fuertes frenan el movimiento. CVD Divergence: divergencia entre CVD y precio, senala agotamiento. LVN/HVN: nodos de bajo y alto volumen, zonas de rechazo o aceptacion. Domina estos terminos y leerás los Stacked Imbalances con otra claridad. No son jerga para impresionar, son las herramientas basicas para leer lo que realmente pasa en el libro de ordenes. Si no sabes que es un Single Print, no puedes confirmar la calidad de un Stacked Imbalance. Si no sabes que es CVD Divergence, no puedes detectar absorcion durante un imbalance. La terminologia no es opcional, es el idioma del mercado."
+    elif episode_type == 'footprint_general':
+        guion = "Para operar con precision, necesitas tener claros estos cinco terminos. Order Flow es el flujo total de ordenes: todo lo que entra al mercado, tanto pasivo como agresivo. Footprint separa Bid y Ask dentro de cada vela, te muestra el interior de la vela. POC es el nivel de mayor volumen negociado, el punto de control de la subasta. Absorcion es mucho volumen agresivo sin avance de precio: las manos fuertes frenan el movimiento. Y Stacked Imbalance es una secuencia de desequilibrios consecutivos en la misma direccion, confirmando iniciativa agresiva sostenida. Domina estos terminos y leerás el mercado con otra claridad. No son jerga para impresionar, son las herramientas basicas para leer lo que realmente pasa en el libro de ordenes. Si no sabes que es un Stacked Imbalance, no puedes confirmar una ruptura. Si no sabes que es absorcion, no puedes identificar un giro. La terminologia no es opcional, es el idioma del mercado."
+    else:
+        guion = "Para operar con precision, necesitas tener claros estos cinco terminos. Order Flow es el flujo total de ordenes: todo lo que entra al mercado, tanto pasivo como agresivo. Footprint separa Bid y Ask dentro de cada vela, te muestra el interior de la vela. POC es el nivel de mayor volumen negociado, el punto de control de la subasta. Absorcion es mucho volumen agresivo sin avance de precio: las manos fuertes frenan el movimiento. Y Stacked Imbalance es una secuencia de desequilibrios consecutivos en la misma direccion, confirmando iniciativa agresiva sostenida. Domina estos terminos y leerás el mercado con otra claridad. No son jerga para impresionar, son las herramientas basicas para leer lo que realmente pasa en el libro de ordenes. Si no sabes que es un Stacked Imbalance, no puedes confirmar una ruptura. Si no sabes que es absorcion, no puedes identificar un giro. La terminologia no es opcional, es el idioma del mercado."
+
+    return {
+        "id": 8 if episode_type != 'stacked_imbalance' else 9,
+        "tipo": "definition-card",
+        "titulo": titulo,
+        "subtitulo": subtitulo,
+        "datos": {
+            "definiciones": definiciones
+        },
+        "guion_teleprompter": guion
+    }
+
+
+def build_errores_habituales(episode_type: str) -> dict:
+    if episode_type == 'stacked_imbalance':
+        izquierda_items = [
+            "Operar solo por ver un imbalance sin validar que sea 'stacked' (3+ niveles).",
+            "Ignorar el CVD: entrar con imbalance alcista pero CVD bajista/divergente.",
+            "Entrar en imbalance en POC/HVN sin verificar absorcion en el extremo opuesto.",
+            "Persiguir el precio tras un movimiento ya extendido sin pullback a zona de liquidez."
+        ]
+        derecha_items = [
+            "Validar 3+ niveles consecutivos con ratio > 3:1 antes de considerar entrada.",
+            "Confirmar CVD: debe acompañar la direccion del imbalance o al menos no divergir fuertemente.",
+            "Esperar pullback a zona de liquidez (POC, VAH, VAL, LVN) tras el imbalance inicial.",
+            "Definir stop loss en estructura: LVN, otro lado del POC, zona de absorcion previa."
+        ]
+        kicker = "ERRORES ESPECIFICOS DE STACKED IMBALANCE"
+        guion = "Tres errores especificos de Stacked Imbalances que veo constantemente. Primero, operar cualquier desequilibrio como si fuera 'stacked'. Un solo nivel con ratio 5:1 no es Stacked Imbalance; necesitas tres o mas niveles consecutivos. Segundo, ignorar el CVD. Un Stacked Imbalance alcista con CVD bajista es una trampa de absorcion: la agresion compradora se esta agotando. Tercero, entrar en el POC o HVN sin verificar absorcion. Si ves un Stacked Imbalance alcista en el POC pero el Bid en el extremo inferior empieza a crecer agresivamente, las manos fuertes estan absorbiendo. La solucion: valida 3+ niveles, confirma CVD, espera pullback a zona de liquidez, y define tu stop en estructura. Un LVN, el otro lado del POC, una zona de absorcion previa: ahi va tu stop. No en un porcentaje arbitrario, en un nivel estructural."
+    else:
+        izquierda_items = [
+            "Operar solo por Delta sin confirmar en Footprint.",
+            "Entrar en rupturas sin validar volumen agresivo real.",
+            "Ignorar el contexto del Volume Profile (POC, VAH, VAL).",
+            "Persiguir el precio tras un movimiento ya extendido."
+        ]
+        derecha_items = [
+            "Validar desequilibrios en Footprint antes de entrar.",
+            "Esperar pullback a zona de liquidez (POC, VAH, VAL).",
+            "Usar CVD para confirmar intencion neta de gran tamano.",
+            "Definir stop loss basado en estructura (LVN, absorcion)."
+        ]
+        kicker = "ERRORES COMUNES"
+        guion = "Para terminar la parte tecnica, tres errores que veo constantemente y como evitarlos. Primero, operar solo por Delta sin confirmar en el Footprint: el Delta solo te dice el balance neto, el Footprint te muestra donde y como ocurrio. El Delta es un resumen, el Footprint es el detalle. Segundo, entrar en rupturas sin validar volumen agresivo real: una ruptura sin pies es una trampa. El precio rompe un nivel, pero si no hay volumen agresivo detras, es una ruptura falsa y el precio regresa. Tercero, ignorar el contexto del Volume Profile: el POC, VAH y VAL son tus referencias de estructura. Operar sin saber donde esta el POC es como conducir sin mapa. La solucion: valida en Footprint, espera pullback a zona de liquidez, usa CVD para confirmar, y define tu riesgo en estructura. El stop loss no va donde tu ego quiere, va donde la estructura dice que la tesis es invalida. Un LVN, una zona de absorcion, el otro lado del POC: ahi va tu stop. No en un porcentaje arbitrario, en un nivel estructural."
+
+    return {
+        "id": 9 if episode_type != 'stacked_imbalance' else 10,
+        "tipo": "key-points-card",
+        "titulo": "ERRORES HABITUALES Y COMO EVITARLOS" if episode_type != 'stacked_imbalance' else "ERRORES ESPECIFICOS DE STACKED IMBALANCE Y COMO EVITARLOS",
+        "subtitulo": "Trampas comunes al empezar con Order Flow." if episode_type != 'stacked_imbalance' else "Trampas especificas al operar desequilibrios apilados.",
+        "datos": {
+            "kicker": kicker,
+            "izquierda": {
+                "etiqueta": "ERRORES DE ENTRADA",
+                "titulo": "Que NO hacer",
+                "items": izquierda_items
+            },
+            "derecha": {
+                "etiqueta": "BUENAS PRACTICAS",
+                "titulo": "Que SÍ hacer",
+                "items": derecha_items
+            }
+        },
+        "guion_teleprompter": guion
+    }
+
+
+def build_cierre(episode_type: str) -> dict:
+    if episode_type == 'stacked_imbalance':
+        puntos = [
+            { "numero": "01", "titulo": "VALIDA EL STACKED IMBALANCE COMPLETO", "detalle": "Tres o mas niveles consecutivos, ratio > 3:1, CVD acompañando. Sin esto, es ruido, no señal." },
+            { "numero": "02", "titulo": "EL CONTEXTO DEL VOLUME PROFILE ES OBLIGATORIO", "detalle": "Un Stacked Imbalance en POC, VAH, VAL, LVN o HVN tiene implicaciones radicalmente distintas. Contexto o apuesta." },
+            { "numero": "03", "titulo": "CVD Y ABSORCION SON TUS FILTROS DE SEGURIDAD", "detalle": "CVD divergente = no entres. Absorcion en extremo opuesto = no entres. Protege tu capital." }
+        ]
+        llamada = "Domina el Stacked Imbalance, respeta el contexto, protege tu capital. DSTRADE."
+        guion = "Para cerrar, tres reglas inquebrantables para operar Stacked Imbalances. Primera: valida el Stacked Imbalance completo. Tres o mas niveles consecutivos, ratio mayor a tres a uno, CVD acompañando la direccion. Sin esto, es ruido, no señal. Segunda: el contexto del Volume Profile es obligatorio. Un Stacked Imbalance en el POC, en el VAH, en el VAL, en un LVN o en un HVN tiene implicaciones radicalmente distintas. Contexto o apuesta a ciegas. Tercera: CVD y absorcion son tus filtros de seguridad. CVD divergente, no entres. Absorcion en el extremo opuesto, no entres. Protege tu capital siempre. Domina el Stacked Imbalance, respeta el contexto, protege tu capital. Esto ha sido DSTRADE, nos vemos en el proximo episodio."
+    else:
+        puntos = [
+            { "numero": "01", "titulo": "LA LIQUIDEZ ATRAE AL PRECIO", "detalle": "Los bloques pasivos en el DOM actuan como imanes donde los participantes de gran tamano ejecutan sin deslizamiento." },
+            { "numero": "02", "titulo": "EL DESEQUILIBRIO CONFIRMA LA INTENCION", "detalle": "Una ruptura sin volumen agresivo en el Footprint suele derivar en fallo de subasta y regreso al rango." },
+            { "numero": "03", "titulo": "LA ABSORCIÓN ANUNCIA EL GIRO", "detalle": "Mucho volumen en un extremo sin avance de precio indica que la liquidez pasiva esta frenando el movimiento." }
+        ]
+        llamada = "Guarda este esquema, aplicalo en tu proxima sesion y veras la diferencia. DSTRADE."
+        guion = "Para cerrar, quedate con estas tres reglas antes de abrir tu plataforma manana. Primera: la liquidez pasiva atrae al precio, porque es donde los grandes ejecutan. Segunda: toda ruptura valida necesita desequilibrio agresivo real en el Footprint; sin el, es ruido. Tercera: cuando ves mucho volumen en un extremo sin desplazamiento, estas ante absorcion. Aplica estas tres reglas en tu proxima sesion y veras la diferencia. Esto ha sido DSTRADE, nos vemos en el proximo episodio. Recuerda: el mercado no premia las opiniones, premia la ejecucion basada en la lectura correcta de la estructura. El Order Flow no es una estrategia mas, es la forma de ver lo que realmente pasa. Hasta la proxima."
+
+    return {
+        "id": 10 if episode_type != 'stacked_imbalance' else 11,
+        "tipo": "cierre",
+        "titulo": "TRES REGLAS PARA OPERAR STACKED IMBALANCES" if episode_type == 'stacked_imbalance' else "TRES REGLAS PARA TU OPERATIVA DIARIA",
+        "subtitulo": "Sintesis inquebrantable para aplicar la lectura de desequilibrios apilados desde la apertura." if episode_type == 'stacked_imbalance' else "Sintesis práctica para aplicar la mecánica de subasta desde la apertura.",
+        "datos": {
+            "puntos": puntos,
+            "llamada": llamada
+        },
+        "guion_teleprompter": guion
+    }
+
+
+def count_teleprompter_words(parsed_json):
+    total = 0
+    slides = parsed_json.get("diapositivas", [])
+    for slide in slides:
+        guion = slide.get("guion_teleprompter", "")
+        words = len(guion.split())
+        total += words
+    return total
+
+
+def tiene_texto_repetitivo(guion: str, umbral_similitud: float = 0.8) -> bool:
+    """Detecta si el guion tiene párrafos repetidos o muy similares."""
+    parrafos = [p.strip() for p in guion.split('\n') if p.strip()]
+    if len(parrafos) < 2:
+        return False
+    
+    for i in range(len(parrafos)):
+        for j in range(i + 1, len(parrafos)):
+            # Calcular similitud simple basada en palabras comunes
+            palabras_i = set(parrafos[i].lower().split())
+            palabras_j = set(parrafos[j].lower().split())
+            if not palabras_i or not palabras_j:
+                continue
+            interseccion = palabras_i & palabras_j
+            union = palabras_i | palabras_j
+            similitud = len(interseccion) / len(union) if union else 0
+            if similitud > umbral_similitud:
+                return True
+    return False
+
+
+def validate_episode(parsed_json):
+    print(">>> VALIDATE_EPISODE ENTRY <<<", file=sys.stderr, flush=True)
+    errors = []
+    warnings = []
+
+    slides = parsed_json.get("diapositivas", [])
+
+    if len(slides) < MIN_SLIDES:
+        errors.append(f"Demasiadas pocas diapositivas: {len(slides)} (minimo {MIN_SLIDES})")
+    elif len(slides) > MAX_SLIDES:
+        warnings.append(f"Muchas diapositivas: {len(slides)} (recomendado maximo {MAX_SLIDES})")
+    elif len(slides) < TARGET_SLIDES:
+        warnings.append(f"Pocas diapositivas: {len(slides)} (objetivo {TARGET_SLIDES})")
+
+    if slides:
+        if slides[0].get("tipo") != "portada":
+            errors.append("La primera diapositiva debe ser tipo 'portada'")
+        if slides[-1].get("tipo") != "cierre":
+            errors.append("La ultima diapositiva debe ser tipo 'cierre'")
+
+    for i, slide in enumerate(slides):
+        guion = slide.get("guion_teleprompter", "")
+        if not guion or len(guion.strip()) < 50:
+            errors.append(f"Diapositiva {i+1} ({slide.get('tipo', 'unknown')}): guion_teleprompter demasiado corto o ausente")
+        if not slide.get("tipo"):
+            errors.append(f"Diapositiva {i+1}: falta campo 'tipo'")
+        
+        # Verificar texto repetitivo en el teleprompter
+        if tiene_texto_repetitivo(guion):
+            errors.append(f"Diapositiva {i+1} ({slide.get('tipo', 'unknown')}): guion_teleprompter contiene párrafos repetidos o muy similares")
+        
+        # Verificar longitud mínima por diapositiva
+        words = len(guion.split())
+        if words < MIN_WORDS_PER_SLIDE:
+            warnings.append(f"Diapositiva {i+1} ({slide.get('tipo', 'unknown')}): teleprompter corto ({words} palabras, minimo {MIN_WORDS_PER_SLIDE})")
+
+    total_words = count_teleprompter_words(parsed_json)
+    if total_words < MIN_TELEPROMPTER_WORDS:
+        errors.append(f"Teleprompter demasiado corto: {total_words} palabras (minimo {MIN_TELEPROMPTER_WORDS}, objetivo {TARGET_TELEPROMPTER_WORDS})")
+    elif total_words > MAX_TELEPROMPTER_WORDS:
+        warnings.append(f"Teleprompter muy largo: {total_words} palabras (maximo {MAX_TELEPROMPTER_WORDS}, objetivo {TARGET_TELEPROMPTER_WORDS})")
+    elif total_words < TARGET_TELEPROMPTER_WORDS:
+        warnings.append(f"Teleprompter por debajo del objetivo: {total_words} palabras (objetivo {TARGET_TELEPROMPTER_WORDS})")
+
+    full_text = json.dumps(parsed_json, ensure_ascii=False).lower()
+    if "institucional" in full_text or "institucionales" in full_text:
+        errors.append("Contiene palabra prohibida: 'institucional/es'")
+
+    if slides:
+        cierre = slides[-1]
+        llamada = cierre.get("datos", {}).get("llamada", "").lower()
+        marketing_keywords = ["suscribete", "suscribete", "like", "comenta", "comparte", "campana", "notificaciones", "dale like"]
+        for kw in marketing_keywords:
+            if kw in llamada:
+                errors.append(f"Cierre contiene CTA de marketing prohibido: '{kw}'")
+
+    return errors, warnings, count_teleprompter_words(parsed_json)
+
+
+def generate_fallback_episode(tema: str, research_content: str = "") -> dict:
+    research = parse_research(research_content)
+    episode_type = determine_episode_type(research)
+    return build_episode(tema, research, episode_type)
+
+
+def main():
+    check_auth()
+
+    parser = argparse.ArgumentParser(description="Generar episodio para YouTube en DSTRADE")
+    parser.add_argument("--tema", type=str, required=True, help="Idea o título del episodio")
+    parser.add_argument("--archivo", type=str, help="Ruta opcional a .md o .txt con investigación/transcripción")
+    parser.add_argument("--nombre", type=str, help="Nombre de la carpeta independiente para el episodio")
+    parser.add_argument("--force", action="store_true", help="Forzar sobrescritura si la carpeta ya existe")
+    parser.add_argument("--fallback", action="store_true", help="Usar generador local de respaldo (sin API)")
+
+    args = parser.parse_args()
+
+    if args.nombre:
+        target_dir = os.path.join(EPISODIOS_DIR, args.nombre)
+        if os.path.exists(target_dir) and not args.force:
+            print(f"Error: La carpeta '{target_dir}' ya existe. Deteniendo para evitar sobrescribir.")
+            sys.exit(1)
+        output_js = os.path.join(target_dir, "episodio_actual.js")
+    else:
+        output_js = EPISODIO_ACTUAL_PATH
+
+    if not os.path.exists(EPISODIO_ACTUAL_PATH):
+        print(f"Error: No existe el archivo base {EPISODIO_ACTUAL_PATH} para usar como referencia.")
+        sys.exit(1)
+
+    with open(EPISODIO_ACTUAL_PATH, "r", encoding="utf-8") as f:
+        reference_js = f.read()
+
+    extra_context = ""
+    if args.archivo:
+        if os.path.exists(args.archivo):
+            with open(args.archivo, "r", encoding="utf-8") as f:
+                extra_context = f"\n\nINVESTIGACIÓN Y TRANSCRIPCIÓN DISPONIBLE ({args.archivo}):\n" + f.read()
+        else:
+            print(f"Advertencia: El archivo de investigacion {args.archivo} no existe. Se ignorará.")
+
+    prompt_lines = [
+        "Genera una estructura completa en formato JSON para un episodio de presentacion en YouTube de DSTRADE.",
+        "",
+        f"TEMA PRINCIPAL: {args.tema}",
+        extra_context,
+        "",
+        "ESTRUCTURA DE REFERENCIA (Usa exactamente la misma estructura de objetos, tipos de diapositiva y esquemas de 'datos' y 'guion_teleprompter'):",
+        "[[CODE_START]]javascript",
+        reference_js,
+        "[[CODE_END]]",
+        "",
+        "REGLAS ESTRICTAS  -  CUALQUIER INCUMPLIMIENTO HACE INVALIDO EL EPISODIO:",
+        "",
+        f"1. **CANTIDAD DE DIAPOSITIVAS**: Objetivo {TARGET_SLIDES} diapositivas. Rango normal: {MIN_SLIDES}-{MAX_SLIDES}. Minimo absoluto: {MIN_SLIDES}. Primera obligatoriamente 'portada', ultima obligatoriamente 'cierre'. La cantidad debe depender de los apartados, conceptos, ejemplos y explicaciones que realmente necesite el tema. No dividir una misma explicacion en varias diapositivas solo para alcanzar el numero.",
+        "",
+        "2. **TIPOS DE DIAPOSITIVA PERMITIDOS** (usa variedad, no repitas el mismo mas de 2 veces salvo 'proceso' o 'analysis-card'):",
+        "   - 'portada' (obligatoria, primera): {{ etiqueta, mercado, enfoque }}",
+        "   - 'concept-card': definiciones y conceptos clave (campos: conceptos[] con titulo, descripcion, icono, tags[])",
+        "   - 'key-points-card': listas de puntos clave comparados (campos: izquierda/derecha con etiqueta, titulo, items[])",
+        "   - 'diagram-card': diagramas y relaciones (campos: svg, leyenda[], caption)",
+        "   - 'chart-card': graficos explicativos (campos: svg, titulo, descripcion, metrics[])",
+        "   - 'analysis-card': analisis e insights (campos: titulo, points[], quote)",
+        "   - 'definition-card': glosario tecnico (campos: definiciones[] con termino, descripcion, ejemplo)",
+        "   - 'comparativa': comparativa lado a lado (campos: izquierda/derecha con etiqueta, titulo, items[])",
+        "   - 'proceso': secuencia paso a paso (campos: pasos[] con numero, titulo, descripcion)",
+        "   - 'dom': profundidad de mercado (campos: instrumento, nota_accion, niveles[])",
+        "   - 'footprint': grafico footprint (campos: vela_1, vela_2, explicacion)",
+        "   - 'volume_profile': perfil de volumen (campos: poc, vah, val, niveles[])",
+        "   - 'cierre' (obligatoria, ultima): resumen (campos: puntos[], llamada)",
+        "",
+        f"3. **TELEPROMPTER - REQUISITO CRITICO**:",
+        "   - Cada diapositiva DEBE tener 'guion_teleprompter' desarrollado y profundo.",
+        f"   - Longitud por diapositiva: {MIN_WORDS_PER_SLIDE}-250 palabras (natural, para leer en voz alta sin prisas).",
+        f"   - TOTAL del episodio: MINIMO {MIN_TELEPROMPTER_WORDS} palabras, OBJETIVO {TARGET_TELEPROMPTER_WORDS} palabras (rango {MIN_TELEPROMPTER_WORDS}-{MAX_TELEPROMPTER_WORDS}).",
+        "   - NO contar palabras de titulos, etiquetas, instrucciones visuales.",
+        "   - NO rellenar con repeticiones, muletillas, frases vacias.",
+        "   - Si el tema necesita mas, desarrollar mas contenido (sin limite artificial superior).",
+        "",
+        "   ESTRUCTURA EDUCATIVA SUGERIDA (adaptar segun tematica, no plantilla rigida):",
+        "   1. Introduccion y planteamiento del problema",
+        "   2. Contexto y fundamentos",
+        "   3. Explicacion de los conceptos principales",
+        "   4. Desarrollo tecnico profundo",
+        "   5. Ejemplos y situaciones practicas",
+        "   6. Interpretacion y aplicacion operativa",
+        "   7. Errores habituales y matices",
+        "   8. Conclusiones y sintesis",
+        "",
+        "   ESTRUCTURA DEL TELEPROMPTER POR DIAPOSITIVA (adaptar segun necesidad):",
+        "   - Introduccion al concepto y por que es relevante",
+        "   - Explicacion tecnica profunda (que, como, por que)",
+        "   - Como identificarlo en la practica (que buscar en pantalla)",
+        "   - Como interpretarlo (que significa para tu operativa)",
+        "   - Ejemplos practicos y situaciones de mercado reales",
+        "   - Aplicaciones reales en tu operativa diaria",
+        "   - Diferencias vs conceptos relacionados / matices importantes",
+        "   - Errores habituales y como evitarlos",
+        "   - Excepciones y casos limite",
+        "   - Transicion natural hacia la siguiente diapositiva",
+        "",
+        "   ESTILO PARA LEER EN VOZ ALTA:",
+        "   - Lenguaje natural, frases fluidas, parrafos bien organizados",
+        "   - Explicaciones progresivas (de lo simple a lo complejo)",
+        "   - NO definiciones de diccionario, NO enumeraciones interminables",
+        "   - NO muletillas, NO repeticiones artificiales",
+        "   - Escrito por alguien que DOMINA Order Flow, no por un traductor",
+        "",
+        "4. **LA TRANSCRIPCION DEL VIDEO ORIGINAL ES LA FUENTE PRINCIPAL**:",
+        "   - Cuando se proporcione investigacion con transcripcion, USA ESA TRANSCRIPCION como base principal.",
+        "   - Identifica las ideas, explicaciones, razonamientos, ejemplos y conclusiones importantes del creador.",
+        "   - Reorganiza ese material para construir una clase educativa coherente y progresiva.",
+        "   - Redacta con palabras propias, sin copiar literalmente el discurso.",
+        "   - Conserva aproximadamente el 60% del contenido relevante del video original (ideas y explicaciones importantes, no palabras).",
+        "   - Condensa repeticiones, introducciones innecesarias y partes sin valor educativo.",
+        "   - Mantiene la esencia tecnica y el razonamiento del creador.",
+        "   - NO te limites a detectar el titulo y escribir una clase generica.",
+        "",
+        "5. **COMPLEMENTOS EDUCATIVOS** (solo cuando aporten valor real):",
+        "   - Contexto tecnico que ayude a comprender el concepto",
+        "   - Ejemplos adicionales no cubiertos en el video",
+        "   - Aclaraciones de terminologia",
+        "   - Conexiones con otros conceptos de Order Flow",
+        "   - Matices importantes que el video no desarrolle suficientemente",
+        "   - Estas aportaciones deben COMPLEMENTAR el contenido original, NO sustituirlo.",
+        "   - NO atribuyas al creador afirmaciones que no aparezcan en la transcripcion.",
+        "",
+        "6. **QUE HACER SIN TRANSCRIPCION**:",
+        "   - Si el archivo de investigacion indica 'SIN TRANSCRIPCION DISPONIBLE' o la transcripcion esta vacia:",
+        "     * NO inventes contenido del video ni se lo atribuyas al autor.",
+        "     * Genera una clase independiente SOLO si la investigacion disponible (descripcion, tags, metadatos) proporciona informacion suficiente y fiable.",
+        "     * Indica claramente en el teleprompter cuando el contenido es desarrollo propio vs. basado en la fuente.",
+        "   - Si hay error de descarga (HTTP 429, timeout, etc.), no lo interpretes como ausencia de transcripcion.",
+        "",
+        "7. **RELACION GUION-DIAPOSITIVAS**:",
+        "   - El teleprompter contiene TODO el contenido que se explica.",
+        "   - Las diapositivas acompanan y representan visualmente las explicaciones correspondientes.",
+        "   - Cada diapositiva debe tener relacion clara con su segmento del guion.",
+        "   - No introducir conceptos visuales que no se expliquen.",
+        "   - No dejar explicaciones importantes sin apoyo visual cuando sea posible.",
+        "",
+        "8. **TERMINOLOGIA TECNICA - OBLIGATORIO**:",
+        "   - MANTENER en ingles los terminos habituales de Order Flow:",
+        "      Order Flow, Footprint, Volume Profile, DOM, Delta, Bid/Ask, Stacked Imbalance, POC, VAH/VAL, Absorption, Stacked Imbalances, CVD, CVD Divergence, VWAP, TPO, Single Prints, Failed Auction, Exhaustion, Liquidity Sweep, Liquidity Pool, Smart Money, Market Maker, Liquidity Provider, Aggressive vs Passive, Market Order, Limit Order, Stop Order, Iceberg Order, Spoofing, Layering, Quote Stuffing, Tick, Tick Size, Tick Value, Contract, Contract Size, Margin, Leverage, Position, Entry, Exit, Stop Loss, Take Profit, Risk/Reward, R-Multiple, Drawdown, Winrate, Profit Factor, Expectancy",
+        "   - NUNCA traducir: \"Order Flow\"  ->  \"Flujo de ordenes\", \"Footprint\"  ->  \"Huella\", \"Volume Profile\"  ->  \"Perfil de volumen\", \"Stacked Imbalance\"  ->  \"Desequilibrio apilado\"",
+        "   - Se pueden anadir explicaciones en espanol, pero el termino tecnico permanece en ingles",
+        "",
+        "9. **CIERRE PROFESIONAL**:",
+        "   - La ultima diapositiva tipo 'cierre' debe tener 'llamada' en datos.",
+        "   - PROHIBIDO: \"Suscribete\", \"Like\", \"Comenta\", \"Comparte\", \"Campana\", \"Notificaciones\", \"Dale like\", \"Siguenos\", \"Sigueme\", \"Apoyanos\", \"Patreon\", \"Donaciones\", \"Curso\", \"Mentoria\", \"Comunidad\", \"Discord\", \"Telegram\", \"WhatsApp\", \"Enlace en descripcion\", \"Enlace en bio\", \"Link en bio\"",
+        "   - PERMITIDO: Resumen tecnico, reglas practicas, recordatorio de conceptos clave, aplicacion inmediata",
+        "   - Ejemplo: \"Guarda estas tres reglas: la liquidez atrae al precio, el desequilibrio confirma la intencion, la absorcion anuncia el giro. Aplicalas en tu proxima sesion.\"",
+        "",
+        "10. **RIGOR TECNICO ABSOLUTO**:",
+        "    - Order Flow / Microestructura sin errores",
+        "    - Sin promesas de rentabilidad",
+        "    - Sin lenguaje sensacionalista (\"secreto\", \"milagro\", \"infalible\", \"garantizado\", \"100%\", \"siempre\", \"nunca\")",
+        "    - PROHIBIDO: \"institucional\" o \"institucionales\"  ->  usar \"participantes de gran tamano\", \"manos fuertes\", \"operadores profesionales\", \"liquidez pasiva\"",
+        "",
+        "11. **FORMATO DE SALIDA**:",
+        "    - SOLO el objeto JSON puro (valor de window.EPISODIO_EXTERNO)",
+        "    - NO incluir \"window.EPISODIO_EXTERNO =\"",
+        "    - NO markdown, NO bloques de codigo, NO texto explicativo adicional",
+        "",
+        "Genera UNICAMENTE el JSON valido."
+    ]
+
+    prompt = "\n".join(prompt_lines).replace("[[CODE_START]]", "```").replace("[[CODE_END]]", "```")
+
+    if args.fallback:
+        print("Modo fallback activado: generando episodio localmente sin API...")
+        parsed_json = generate_fallback_episode(args.tema, extra_context)
+        print("Episodio generado localmente (fallback).")
+        # Validar también en modo fallback explícito
+        errors, warnings, word_count = validate_episode(parsed_json)
+        if errors:
+            print(f"Validación fallida en modo fallback ({len(errors)} errores):")
+            for err in errors:
+                print(f"  - {err}")
+            sys.exit(1)
+        if warnings:
+            for w in warnings:
+                print(f"  Advertencia: {w}")
+    else:
+        models = get_available_models()
+        if not models:
+            print("No se encontraron modelos disponibles en la API Local LLM. Asegurate de que el servidor este activo y la API_KEY sea correcta.")
+            sys.exit(1)
+
+        print(f"Modelos detectados: {models}")
+
+        attempts = 0
+        parsed_json = None
+        last_word_count = 0
+
+        selected_models = []
+        first_choice = select_model(models)
+        selected_models.append(first_choice)
+        for m in models:
+            if m not in selected_models:
+                selected_models.append(m)
+
+        base_prompt = prompt
+
+        for model in selected_models[:5]:
+            for retry in range(3):
+                attempts += 1
+                print(f"Intento {attempts}/5 con el modelo: {model}" + (f" (reintento {retry+1}/3)" if retry > 0 else ""))
+
+                current_prompt = base_prompt
+                if retry > 0 and last_word_count > 0:
+                    current_prompt = base_prompt + f"\n\n--- FEEDBACK OBLIGATORIO ---\nEl intento anterior produjo solo {last_word_count} palabras (minimo {MIN_TELEPROMPTER_WORDS}, objetivo {TARGET_TELEPROMPTER_WORDS}).\nDEBES generar MAS contenido: 150-250 palabras POR diapositiva.\nDesarrolla CADA concepto en PROFUNDIDAD: ejemplos concretos, matices tecnicos, aplicaciones practicas, diferencias con conceptos relacionados, errores habituales, casos limite.\nEScribe PARRAFOS COMPLETOS y DESARROLLADOS. NO uses frases cortas ni enumeraciones simples.\nOBJETIVO: {MIN_TELEPROMPTER_WORDS}-{MAX_TELEPROMPTER_WORDS} palabras TOTALES. Si tienes 20 slides, necesitas ~{MIN_TELEPROMPTER_WORDS//20}-{MAX_TELEPROMPTER_WORDS//20} palabras POR slide.\nNO TE CORTE, ESCRIBE MAS.\nUSA LA TRANSCRIPCION COMO FUENTE PRINCIPAL: extrae ideas, razonamientos, ejemplos del video original y desarrollelos."
+
+                raw_response = call_llm(model, current_prompt)
+                if raw_response:
+                    cleaned = clean_json_string(raw_response)
+                    json_match = re.search(r'(\{.*\})', cleaned, re.DOTALL)
+                    if json_match:
+                        cleaned = json_match.group(1)
+
+                    try:
+                        parsed_json = json.loads(cleaned)
+
+                        errors, warnings, word_count = validate_episode(parsed_json)
+
+                        if errors:
+                            print(f"  Validacion fallida ({len(errors)} errores):")
+                            for err in errors:
+                                print(f"  - {err}")
+                            if warnings:
+                                for w in warnings:
+                                    print(f"  Advertencia: {w}")
+                            last_word_count = word_count
+                            parsed_json = None
+                            if any("palabras" in err.lower() or "word" in err.lower() for err in errors):
+                                if retry < 2:
+                                    print(f"  -> Reintentando MISMO modelo con feedback agresivo...")
+                                    continue
+                            parsed_json = None
+                            continue
+
+                        if warnings:
+                            for w in warnings:
+                                print(f"  Advertencia: {w}")
+
+                        print(f"  [OK] JSON generado y validado correctamente ({word_count} palabras teleprompter)")
+                        break
+                    except json.JSONDecodeError as e:
+                        print(f"  Error al parsear JSON devuelto por {model}: {e}")
+                        parsed_json = None
+
+                if parsed_json:
+                    break
+
+            if parsed_json:
+                break
+
+        if not parsed_json:
+            print("Advertencia: API no disponible o modelos fallando. Generando episodio de respaldo local...")
+            parsed_json = generate_fallback_episode(args.tema, extra_context)
+            print("Episodio de respaldo generado localmente.")
+            # Validar episodio de respaldo
+            errors, warnings, word_count = validate_episode(parsed_json)
+            if errors:
+                print(f"Validación fallida en modo fallback ({len(errors)} errores):")
+                for err in errors:
+                    print(f"  - {err}")
+                sys.exit(1)
+            if warnings:
+                for w in warnings:
+                    print(f"  Advertencia: {w}")
+
+    if not args.nombre:
+        if not os.path.exists(HISTORIAL_DIR):
+            os.makedirs(HISTORIAL_DIR)
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        backup_filename = f"episodio_{timestamp}.js"
+        backup_path = os.path.join(HISTORIAL_DIR, backup_filename)
+        shutil.copyfile(EPISODIO_ACTUAL_PATH, backup_path)
+        print(f"Copia de seguridad guardada en: {backup_path}")
+
+    if args.nombre:
+        os.makedirs(target_dir, exist_ok=True)
+        shutil.copy2(os.path.join(PLANTILLA_DIR, "presentacion_yt.html"), target_dir)
+        shutil.copy2(os.path.join(PLANTILLA_DIR, "teleprompter_yt.html"), target_dir)
+        print(f"Carpeta de episodio creada y plantillas copiadas en: {target_dir}")
+
+    new_content = f"window.EPISODIO_EXTERNO = {json.dumps(parsed_json, indent=2, ensure_ascii=False)};\n"
+    with open(output_js, "w", encoding="utf-8") as f:
+        f.write(new_content)
+
+    print(f"Nuevo episodio guardado en: {output_js}")
+    print(f"Total palabras teleprompter: {count_teleprompter_words(parsed_json)}")
+
+
+if __name__ == "__main__":
+    main()

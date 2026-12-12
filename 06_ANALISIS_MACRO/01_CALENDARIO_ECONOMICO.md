@@ -1,3 +1,11 @@
+## Semana del 2026-12-14
+
+- **Lunes 14/12:** Sin datos macro de alto impacto (día Pre-PPI). Digestión tras FOMC y CPI; finaliza el *blackout period* de la Fed y vuelven los discursos de miembros. Prudencia por ser víspera del PPI.
+- **Martes 15/12:** **PPI de noviembre** (general y subyacente) e **Índice Manufacturero Empire State** (08:30 NY / 14:30 ESP). Dato rey de la semana: confirma o desmiente la presión inflacionaria vista en el CPI y define si el Bono a 10 años cede el 5,00 % (alivio para el NQ) o repunta. No operar la vela de las 14:30.
+- **Miércoles 16/12:** **Inventarios de Petróleo Crudo EIA** (crudo, Cushing, gasolina y destilados) a las 10:30 NY / 16:30 ESP, coincidiendo con el vencimiento de opciones LOF7 sobre el crudo CLF7. Evalúa si continúa la racha de acumulación de oferta en EE. UU.
+- **Jueves 17/12:** **Peticiones semanales de subsidio por desempleo** y **Fed de Filadelfia** (08:30 NY / 14:30 ESP), junto a **Inventarios de Gas Natural EIA** (10:30 NY / 16:30 ESP). Seguimiento semanal del empleo y la actividad industrial regional.
+- **Viernes 18/12:** **Vencimiento Trimestral de Opciones y Futuros (Triple Witching / OpEx)** en apertura (09:30 NY / 15:30 ESP) y cierre (16:00 NY / 22:00 ESP), además del **Índice Líder (CB Leading Index)** (10:00 NY / 16:00 ESP). Alto riesgo de barridas en niveles clave por reajuste de *dealers* y roll de contratos antes de Navidad.
+
 ---
 fecha: "2026-12-07"
 activo: "NQ / ES"

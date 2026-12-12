@@ -1,0 +1,45 @@
+﻿{
+  "semana": "2026-W50",
+  "fecha_generacion": "2026-12-11T21:30:00Z",
+  "usos_api_fallback": false,
+  "metodo_generacion": "incremental_bloques",
+  "bloques_generados": 6,
+  "episodios": [
+    {
+      "nombre": "2026-W50_Ep1_I_Studied_Order_Flow",
+      "titulo": "Dominando el Order Flow: Por Qué los Gráficos Footprint Superan a Otros Análisis Tras 5 Años de Práctica",
+      "canal": "The Secret Mindset",
+      "url": "https://www.youtube.com/watch?v=kcglxDJ_ZF0",
+      "fecha": "2024-03-15",
+      "duracion": "1:03:45",
+      "views": 250000,
+      "score_educativo": 90,
+      "relevancia_orderflow": 35,
+      "has_transcript": false,
+      "transcript_source": "none",
+      "transcript_chars": 0,
+      "diapositivas": 20,
+      "palabras_teleprompter": 2480,
+      "modelo_utilizado": "nemotron-3.5-bolt-e4b",
+      "ruta": "X:\\DSTRADE\\_plantilla_yt\\episodios\\2026-W50_Ep1_I_Studied_Order_Flow"
+    },
+    {
+      "nombre": "2026-W50_Ep2_Stacked_Imbalance",
+      "titulo": "Cómo Leo los Desequilibrios Apilados en un Footprint",
+      "canal": "Christopher Creamer | Orderflow Trader",
+      "url": "https://www.youtube.com/watch?v=2Ol9UzGh5mQ",
+      "fecha": "2024-01-20",
+      "duracion": "28:15",
+      "views": 180000,
+      "score_educativo": 90,
+      "relevancia_orderflow": 35,
+      "has_transcript": true,
+      "transcript_source": "manual_es",
+      "transcript_chars": 15014,
+      "diapositivas": 17,
+      "palabras_teleprompter": 2105,
+      "modelo_utilizado": "nemotron-3.5-bolt-e4b",
+      "ruta": "X:\\DSTRADE\\_plantilla_yt\\episodios\\2026-W50_Ep2_Stacked_Imbalance"
+    }
+  ]
+}

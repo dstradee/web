@@ -1,0 +1,103 @@
+﻿============================================================
+DSTRADE - Buscador Automático de Episodios YouTube
+Semana: 2026-W52
+============================================================
+[OK] yt-dlp encontrado en PATH: 2026.12.06
+Episodios existentes cargados: 4
+
+Buscando vídeos en YouTube...
+  [1/9] order flow trading
+  Ejecutando: yt-dlp --no-warnings --flat-playlist --print-json ytsearch15:order flow trading
+  [2/9] footprint chart
+  Ejecutando: yt-dlp --no-warnings --flat-playlist --print-json ytsearch15:footprint chart
+  [3/9] volume profile
+  Ejecutando: yt-dlp --no-warnings --flat-playlist --print-json ytsearch15:volume profile
+  [4/9] market depth
+  Ejecutando: yt-dlp --no-warnings --flat-playlist --print-json ytsearch15:market depth
+  [5/9] delta trading
+  Ejecutando: yt-dlp --no-warnings --flat-playlist --print-json ytsearch15:delta trading
+  [6/9] liquidity trading
+  Ejecutando: yt-dlp --no-warnings --flat-playlist --print-json ytsearch15:liquidity trading
+  [7/9] absorption trading
+  Ejecutando: yt-dlp --no-warnings --flat-playlist --print-json ytsearch15:absorption trading
+  [8/9] order book
+  Ejecutando: yt-dlp --no-warnings --flat-playlist --print-json ytsearch15:order book
+  [9/9] price discovery
+  Ejecutando: yt-dlp --no-warnings --flat-playlist --print-json ytsearch15:price discovery
+[OK] Total vídeos únicos encontrados: 127
+
+Analizando candidatos...
+  Analizando 1/30: Once You Understand These 3 Order Flow Tricks, Trading Becom
+  Analizando 2/30: Complete Orderflow Trading Course (AR Model)
+  Analizando 3/30: The ONLY Orderflow Guide You'll EVER NEED
+  Analizando 4/30: How To Trade Order Flow In 2026 (4 Hours)
+  Analizando 5/30: Master ORDER FLOW TRADING in Less than ONE HOUR!
+  Analizando 6/30: The Only Orderflow Guide You'll Ever Need
+  Analizando 7/30: Order Flow Explained
+  Analizando 8/30: The Complete Orderflow Trading Course (Beginner to Advanced)
+  Analizando 9/30: 2 Hours Order Flow Trading Course (FREE)
+  Analizando 10/30: ORDER FLOW Bootcamp 2027 (2-Hour Intensive)
+  Analizando 11/30: How to Master Order Flow Trading (ULTIMATE In-Depth Guide)
+  Analizando 12/30: I Make A Living Day Trading This ONE Orderflow Strategy (202
+  Analizando 13/30: Trading LIVE with TWO World Class Order Flow Scalpers (FT Fa
+  Analizando 14/30: MASTER Order Flow Trading in 83 Minutes (Complete OFT Course
+  Analizando 15/30: Once you master ORDERFLOW, trading becomes ridiculously simp
+  Analizando 16/30: The 2 Footprint Charts That Changed My Trading
+  Analizando 17/30: The Only Orderflow Footprint Chart Guide You'll Ever Need [T
+  Analizando 18/30: Tradingview Footprint Charts - Everything you need to know i
+  Analizando 19/30: How Absorption Actually Works on a Footprint Chart
+  Analizando 20/30: How to read Footprint Charts [Order Flow Explained]
+  Analizando 21/30: I Studied Order Flow Trading for 5 Years — Footprint Charts 
+  Analizando 22/30: How I Read Stacked Imbalances on a Footprint
+  Analizando 23/30: TradingView's New Volume Footprint Chart: Tutorial
+  Analizando 24/30: The ULTIMATE Trading Tool (Footprint Charts Mastery)
+  Analizando 25/30: ULTIMATE Guide To PROFITING From Footprint Charts
+  Analizando 26/30: Complete Footprint Course | Beginner to Pro in 37 Mins
+  Analizando 27/30: Best Footprint Chart Settings in TradingView (Quick Setup Gu
+  Analizando 28/30: Gold Footprint Live Trading  XAUUSD Futures (GC) M1/5 For Sc
+  Analizando 29/30: Order Flow SIMPLIFIED | Master Footprint Charts & CVD in 15 
+  Analizando 30/30: MASTER Volume Profile Trading in 71 Minutes (The Complete Co
+
+Seleccionando temas para la semana...
+  Seleccionado: I Studied Order Flow Trading for 5 Years — Footprint Charts Beat Everything (Score: 90, OF: 35)
+  Seleccionado: How I Read Stacked Imbalances on a Footprint (Score: 90, OF: 35)
+
+Temas seleccionados:
+  1. I Studied Order Flow Trading for 5 Years — Footprint Charts Beat Everything
+     Canal: The Secret Mindset | Score: 90 | OF: 35
+     URL: https://www.youtube.com/watch?v=kcglxDJ_ZF0
+  2. How I Read Stacked Imbalances on a Footprint
+     Canal: Christopher Creamer | Orderflow Trader | Score: 90 | OF: 35
+     URL: https://www.youtube.com/watch?v=2Ol9UzGh5mQ
+
+Investigando temas seleccionados (metadatos + subtítulos)...
+  Investigando: I Studied Order Flow Trading for 5 Years — Footprint Charts 
+    Descargando subtítulos para kcglxDJ_ZF0...
+    Error yt-dlp (subs): ERROR: Unable to download video subtitles for 'es': HTTP Error 429: Too Many Requests
+    [RATE LIMIT] YouTube bloqueó la descarga - reintentar más tarde
+    [WARN] Sin transcripción usable (manual: False, auto: False)
+  [WARN] Tema 1: Sin transcripción (manual: False, auto: False)
+      Idiomas: Ninguno
+  Investigando: How I Read Stacked Imbalances on a Footprint
+    Descargando subtítulos para 2Ol9UzGh5mQ...
+    Error yt-dlp (subs): ERROR: Unable to download video subtitles for 'es': HTTP Error 429: Too Many Requests
+    [RATE LIMIT] YouTube bloqueó la descarga - reintentar más tarde
+    [WARN] Sin transcripción usable (manual: False, auto: False)
+  [WARN] Tema 2: Sin transcripción (manual: False, auto: False)
+      Idiomas: Ninguno
+
+Generando episodios con contexto de investigación...
+  Generando: C:\Users\Samsung\AppData\Local\Programs\Python\Python312\python.exe X:\DSTRADE\_scripts\generar_episodio_yt.py --tema I Studied Order Flow Trading for 5 Years — Footprint Charts Beat Everything --archivo investigacion.md --nombre 2026-W52_Ep1_I_Studied_Order_Flow_Trading_for_5_Years_Footprint
+  Generator stdout: Error: La carpeta 'X:\DSTRADE\_plantilla_yt\episodios\2026-W52_Ep1_I_Studied_Order_Flow_Trading_for_5_Years_Footprint' ya existe. Deteniendo para evitar sobrescribir.
+
+  Generator stderr: 
+  Error generador: 
+  [ERROR] Fallo generando episodio 1
+  Generando: C:\Users\Samsung\AppData\Local\Programs\Python\Python312\python.exe X:\DSTRADE\_scripts\generar_episodio_yt.py --tema How I Read Stacked Imbalances on a Footprint --archivo investigacion.md --nombre 2026-W52_Ep2_How_I_Read_Stacked_Imbalances_on_a_Footprint
+  Generator stdout: Error: La carpeta 'X:\DSTRADE\_plantilla_yt\episodios\2026-W52_Ep2_How_I_Read_Stacked_Imbalances_on_a_Footprint' ya existe. Deteniendo para evitar sobrescribir.
+
+  Generator stderr: 
+  Error generador: 
+  [ERROR] Fallo generando episodio 2
+
+[ERROR] No se generaron episodios.

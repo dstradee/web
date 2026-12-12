@@ -1,0 +1,84 @@
+{
+  "titulo": "Interpretación Avanzada de Desequilibrios Apilados (Stacked Imbalances) en Footprint Charts",
+  "objetivo_educativo": "Capacitar al trader para identificar, interpretar y actuar estratégicamente sobre los desequilibrios apilados en gráficos de Footprint, mejorando la precisión en la toma de decisiones de Order Flow.",
+  "bloques": [
+    {
+      "numero": 1,
+      "nombre": "Fundamentos del Footprint y Order Flow",
+      "conceptos_clave": [
+        "Definición de Footprint",
+        "Bid/Ask vs. Volumen Transaccionado",
+        "Concepto de Presión de Compra/Venta"
+      ],
+      "diapositivas_estimadas": 2,
+      "ejemplos_sugeridos": [
+        "Visualización básica de un tick en Footprint"
+      ]
+    },
+    {
+      "numero": 2,
+      "nombre": "Definición y Tipos de Desequilibrios",
+      "conceptos_clave": [
+        "Desequilibrio (Imbalance)",
+        "Desequilibrio de Volumen (Volume Imbalance)",
+        "Diferencia entre Imbalance y Absorción"
+      ],
+      "diapositivas_estimadas": 3,
+      "ejemplos_sugeridos": [
+        "Gráfico simple mostrando un claro desequilibrio unidireccional"
+      ]
+    },
+    {
+      "numero": 3,
+      "nombre": "Análisis de Desequilibrios Apilados (Stacked Imbalances)",
+      "conceptos_clave": [
+        "Definición de 'Stacked'",
+        "Concentración de órdenes en niveles específicos",
+        "Identificación de zonas de interés (POI)"
+      ],
+      "diapositivas_estimadas": 3,
+      "ejemplos_sugeridos": [
+        "Zoom en un nivel donde múltiples órdenes se apilan en un rango estrecho"
+      ]
+    },
+    {
+      "numero": 4,
+      "nombre": "Implicaciones Estratégicas de los Stacked Imbalances",
+      "conceptos_clave": [
+        "Potencial de reversión o continuación",
+        "Validación de sesgo direccional",
+        "Uso como puntos de entrada/salida"
+      ],
+      "diapositivas_estimadas": 2,
+      "ejemplos_sugeridos": [
+        "Escenario de entrada basado en la resolución del desequilibrio"
+      ]
+    },
+    {
+      "numero": 5,
+      "nombre": "Contextualización: Timeframe y Estructura del Mercado",
+      "conceptos_clave": [
+        "Relación entre desequilibrios en M1 vs. M15",
+        "Validación con estructura de mercado (HH/LL)",
+        "Evitar falsas señales por contexto débil"
+      ],
+      "diapositivas_estimadas": 3,
+      "ejemplos_sugeridos": [
+        "Comparación de un desequilibrio en M1 que contradice la tendencia M15"
+      ]
+    },
+    {
+      "numero": 6,
+      "nombre": "Plan de Acción y Gestión de Riesgo",
+      "conceptos_clave": [
+        "Definición de Stop Loss y Take Profit basados en el desequilibrio",
+        "Ratio Riesgo/Recompensa óptimo",
+        "Práctica y Backtesting riguroso"
+      ],
+      "diapositivas_estimadas": 2,
+      "ejemplos_sugeridos": [
+        "Plantilla de trade con SL y TP definidos por la zona de desequilibrio"
+      ]
+    }
+  ]
+}

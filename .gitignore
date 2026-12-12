@@ -70,3 +70,4 @@ out/
 *.bak
 backup/
  backups/
+_scripts/yt_dlp_lib/

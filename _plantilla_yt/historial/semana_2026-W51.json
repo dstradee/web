@@ -1,0 +1,38 @@
+{
+  "semana": "2026-W51",
+  "fecha_generacion": "2026-12-10T14:14:28.220594",
+  "episodios": [
+    {
+      "nombre": "2026-W51_Ep1_I_Studied_Order_Flow_Trading_for_5_Years_Footprint",
+      "titulo": "I Studied Order Flow Trading for 5 Years — Footprint Charts Beat Everything",
+      "canal": "The Secret Mindset",
+      "url": "https://www.youtube.com/watch?v=kcglxDJ_ZF0",
+      "fecha": "",
+      "duracion": "16:01",
+      "views": 377154,
+      "score_educativo": 90,
+      "relevancia_orderflow": 35,
+      "has_transcript": false,
+      "transcript_source": "none",
+      "transcript_chars": 0,
+      "ruta": "X:\\DSTRADE\\_plantilla_yt\\episodios\\2026-W51_Ep1_I_Studied_Order_Flow_Trading_for_5_Years_Footprint",
+      "guion": "Bienvenidos a DSTRADE. Después de cinco años estudiando el flujo de órdenes, he confirmado algo crucial: los gráficos Footprint revelan patrones invisibles que otros ignoran. No se trata solo de números; cada vela cuenta la historia de quién compra, quién vende y dónde actúan los operadores profesionales. Hoy te muestro cómo leer esa narrativa."
+    },
+    {
+      "nombre": "2026-W51_Ep2_How_I_Read_Stacked_Imbalances_on_a_Footprint",
+      "titulo": "How I Read Stacked Imbalances on a Footprint",
+      "canal": "Christopher Creamer | Orderflow Trader",
+      "url": "https://www.youtube.com/watch?v=2Ol9UzGh5mQ",
+      "fecha": "",
+      "duracion": "17:00",
+      "views": 14137,
+      "score_educativo": 90,
+      "relevancia_orderflow": 35,
+      "has_transcript": false,
+      "transcript_source": "none",
+      "transcript_chars": 0,
+      "ruta": "X:\\DSTRADE\\_plantilla_yt\\episodios\\2026-W51_Ep2_How_I_Read_Stacked_Imbalances_on_a_Footprint",
+      "guion": "Bienvenidos a DSTRADE. Hoy abordamos un concepto avanzado: los desequilibrios apilados en Footprint. Muchos interpretan esto como una victoria unilateral, lo cual es un error común. Un desequilibrio no es solo un lado ganando; es la interacción compleja entre la agresión y la liquidez pasiva. Vamos a ver cómo leer la verdadera historia detrás de cada vela."
+    }
+  ]
+}

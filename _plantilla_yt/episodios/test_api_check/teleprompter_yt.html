@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DSTRADE — Teleprompter Sincronizado</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="./episodio_actual.js"></script>
+    <style>
+      :root {
+        --bg-outer: #0B0E14;
+        --bg-stage: #151B26;
+        --bg-card: #1E2636;
+        --border-card: rgba(255, 255, 255, 0.12);
+        --text-primary: #FFFFFF;
+        --text-secondary: rgba(255, 255, 255, 0.65);
+        --accent: #E06E47;
+        --accent-soft: rgba(224, 110, 71, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+        background: var(--bg-outer);
+        color: var(--text-primary);
+        font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      .tp-app {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100vw;
+        background: var(--bg-outer);
+      }
+
+      /* Top Bar */
+      .tp-topbar {
+        background: var(--bg-stage);
+        border-bottom: 1px solid var(--border-card);
+        padding: 16px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+      }
+
+      .tp-meta {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .tp-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .tp-brand-mark {
+        width: 10px;
+        height: 24px;
+        border-radius: 3px;
+        background: var(--accent);
+      }
+
+      .tp-brand-text {
+        font-size: 19px;
+        font-weight: 900;
+        letter-spacing: 0.14em;
+        color: var(--text-primary);
+      }
+
+      .tp-counter {
+        font-size: 19px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.06em;
+        padding: 6px 14px;
+        border-radius: 10px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-card);
+      }
+
+      .tp-counter .current {
+        color: var(--accent);
+      }
+
+      .tp-counter .total {
+        color: var(--text-secondary);
+      }
+
+      .tp-type-badge {
+        padding: 7px 14px;
+        border-radius: 10px;
+        background: rgba(224, 110, 71, 0.16);
+        border: 1px solid rgba(224, 110, 71, 0.4);
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .tp-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .tp-btn {
+        appearance: none;
+        border: 1px solid var(--border-card);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 11px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      }
+
+      .tp-btn:hover:not(:disabled) {
+        background: #273247;
+        border-color: rgba(255, 255, 255, 0.28);
+      }
+
+      .tp-btn:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .tp-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      .tp-btn.active {
+        background: rgba(224, 110, 71, 0.22);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .tp-btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #FFFFFF;
+      }
+
+      .tp-btn.primary:hover:not(:disabled) {
+        background: #eb7c56;
+        border-color: #eb7c56;
+      }
+
+      .tp-divider {
+        width: 1px;
+        height: 26px;
+        background: var(--border-card);
+        margin: 0 4px;
+      }
+
+      /* Reading Stage */
+      .tp-stage {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        background: var(--bg-stage);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 16px 40px 24px 40px;
+      }
+
+      .tp-mirror-wrap {
+        width: 100%;
+        max-width: 1040px;
+        margin: auto 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        transition: transform 0.2s ease;
+      }
+
+      .tp-mirror-wrap.mirrored {
+        transform: scaleX(-1);
+      }
+
+      .tp-slide-title {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--accent);
+        line-height: 1.3;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      /* Paragraph-based script rendering */
+      .tp-script-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+      }
+
+      .tp-paragraph {
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--text-primary);
+        letter-spacing: -0.002em;
+        text-align: justify;
+        text-justify: inter-word;
+        hyphens: auto;
+        word-break: normal;
+        overflow-wrap: break-word;
+      }
+
+      /* Technical term highlighting */
+      .tp-script-container strong {
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      /* Highlight technical terms */
+      .tp-highlight {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      /* Reading progress indicator for long texts */
+      .tp-reading-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent), #ff8c5a);
+        z-index: 1000;
+        transform-origin: left;
+        transform: scaleX(0);
+        transition: transform 0.1s linear;
+        pointer-events: none;
+      }
+
+      /* Scroll indicator for long content */
+      .tp-scroll-hint {
+        position: fixed;
+        bottom: 80px;
+        right: 32px;
+        padding: 10px 16px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-card);
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+        z-index: 100;
+      }
+
+      .tp-scroll-hint.visible {
+        opacity: 1;
+      }
+
+      /* Bottom Next Preview Bar */
+      .tp-bottombar {
+        background: var(--bg-outer);
+        border-top: 1px solid var(--border-card);
+        padding: 18px 32px;
+        flex-shrink: 0;
+      }
+
+      .tp-next-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-card);
+        border-radius: 18px;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        transition: transform 0.2s ease;
+      }
+
+      .tp-next-card.mirrored {
+        transform: scaleX(-1);
+      }
+
+      .tp-next-label {
+        flex-shrink: 0;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .tp-next-preview {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .tp-progress-line {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.08);
+        width: 100%;
+        flex-shrink: 0;
+      }
+
+      .tp-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        transition: width 0.35s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="tp-app">
+      <header class="tp-topbar">
+        <div class="tp-meta">
+          <div class="tp-brand">
+            <span class="tp-brand-mark"></span>
+            <span class="tp-brand-text" id="tp-brand">DSTRADE</span>
+          </div>
+          <div class="tp-counter" aria-live="polite">
+            <span class="current" id="tp-current">01</span>
+            <span class="total" id="tp-total">/ 07</span>
+          </div>
+          <span class="tp-type-badge" id="tp-type">PORTADA</span>
+        </div>
+
+        <div class="tp-controls">
+          <button type="button" class="tp-btn" id="btn-mirror" aria-pressed="false">ESPEJO</button>
+          <span class="tp-divider"></span>
+          <button type="button" class="tp-btn" id="btn-prev">ANTERIOR</button>
+          <button type="button" class="tp-btn primary" id="btn-next">SIGUIENTE</button>
+        </div>
+      </header>
+
+      <div class="tp-progress-line">
+        <div class="tp-progress-fill" id="tp-progress-fill"></div>
+      </div>
+
+      <!-- Reading progress bar (top) -->
+      <div class="tp-reading-progress" id="tp-reading-progress"></div>
+
+      <main class="tp-stage" id="tp-stage">
+        <div class="tp-mirror-wrap" id="tp-mirror-wrap">
+          <h1 class="tp-slide-title" id="tp-slide-title"></h1>
+          <div class="tp-script-container" id="tp-script-container"></div>
+        </div>
+      </main>
+
+      <!-- Scroll hint for long content -->
+      <div class="tp-scroll-hint" id="tp-scroll-hint">↓ Desplázate para leer más</div>
+
+      <footer class="tp-bottombar">
+        <div class="tp-next-card" id="tp-next-card">
+          <span class="tp-next-label" id="tp-next-label">SIGUIENTE</span>
+          <p class="tp-next-preview" id="tp-next-preview"></p>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var FALLBACK_EPISODIO = {
+          titulo: "DSTRADE · RESPALDO TELEPROMPTER",
+          marca: "DSTRADE",
+          diapositivas: [
+            {
+              id: 1,
+              tipo: "portada",
+              titulo: "EPISODIO NO CARGADO",
+              subtitulo: "",
+              datos: {},
+              guion_teleprompter: "No se encontró el archivo episodio_actual.js en la misma carpeta que este teleprompter. Verifica la ruta del archivo y vuelve a cargar la página."
+            }
+          ]
+        };
+
+        var episodio = (window.EPISODIO_EXTERNO && Array.isArray(window.EPISODIO_EXTERNO.diapositivas) && window.EPISODIO_EXTERNO.diapositivas.length > 0)
+          ? window.EPISODIO_EXTERNO
+          : FALLBACK_EPISODIO;
+
+        var slides = episodio.diapositivas;
+        var totalSlides = slides.length;
+        var currentIndex = 0;
+
+        var CHANNEL_NAME = "dstrade_yt_sync";
+        var STORAGE_KEY = "dstrade_yt_sync_state";
+        var MIRROR_KEY = "dstrade_tp_mirror";
+
+        var senderId = "tp_" + Math.random().toString(36).slice(2, 10);
+        var lastSyncTs = 0;
+        var bc = null;
+
+        try {
+          if (typeof BroadcastChannel !== "undefined") {
+            bc = new BroadcastChannel(CHANNEL_NAME);
+          }
+        } catch (err) {
+          bc = null;
+        }
+
+        var brandEl = document.getElementById("tp-brand");
+        var currentEl = document.getElementById("tp-current");
+        var totalEl = document.getElementById("tp-total");
+        var typeEl = document.getElementById("tp-type");
+        var progressFillEl = document.getElementById("tp-progress-fill");
+        var mirrorWrapEl = document.getElementById("tp-mirror-wrap");
+        var nextCardEl = document.getElementById("tp-next-card");
+        var titleEl = document.getElementById("tp-slide-title");
+        var scriptContainerEl = document.getElementById("tp-script-container");
+        var nextLabelEl = document.getElementById("tp-next-label");
+        var nextPreviewEl = document.getElementById("tp-next-preview");
+        var stageEl = document.getElementById("tp-stage");
+
+        var btnMirror = document.getElementById("btn-mirror");
+        var btnPrev = document.getElementById("btn-prev");
+        var btnNext = document.getElementById("btn-next");
+
+        brandEl.textContent = episodio.marca || "DSTRADE";
+
+        var TYPE_LABELS = {
+          portada: "PORTADA",
+          comparativa: "COMPARATIVA",
+          proceso: "PROCESO",
+          dom: "DOM",
+          footprint: "FOOTPRINT",
+          volume_profile: "VOLUME PROFILE",
+          cierre: "CIERRE",
+          "concept-card": "CONCEPTO",
+          "key-points-card": "PUNTOS CLAVE",
+          "diagram-card": "DIAGRAMA",
+          "chart-card": "GRÁFICO",
+          "analysis-card": "ANÁLISIS",
+          "definition-card": "DEFINICIÓN"
+        };
+
+        var fontSize = 22;
+
+        var isMirrored = false;
+        try {
+          isMirrored = localStorage.getItem(MIRROR_KEY) === "true";
+        } catch (e) {}
+
+        function pad2(n) {
+          return n < 10 ? "0" + n : String(n);
+        }
+
+        function applyFontSize() {
+          var scriptContainer = document.getElementById("tp-script-container");
+          if (scriptContainer) {
+            scriptContainer.style.fontSize = fontSize + "px";
+          }
+        }
+
+        function applyMirror() {
+          var mirrorWrapEl = document.getElementById("tp-mirror-wrap");
+          var nextCardEl = document.getElementById("tp-next-card");
+          var btnMirror = document.getElementById("btn-mirror");
+          if (mirrorWrapEl) mirrorWrapEl.classList.toggle("mirrored", isMirrored);
+          if (nextCardEl) nextCardEl.classList.toggle("mirrored", isMirrored);
+          var btnMirrorEl = document.getElementById("btn-mirror");
+          if (btnMirrorEl) {
+            btnMirrorEl.classList.toggle("active", isMirrored);
+            btnMirrorEl.setAttribute("aria-pressed", isMirrored ? "true" : "false");
+          }
+          try {
+            localStorage.setItem(MIRROR_KEY, isMirrored ? "true" : "false");
+          } catch (e) {}
+        }
+
+        // Technical terms to highlight
+        var TECHNICAL_TERMS = [
+          "ORDER FLOW", "FOOTPRINT", "VOLUME PROFILE", "DOM", "DELTA",
+          "BID", "ASK", "POC", "VAH", "VAL", "ABSORPTION", "STACKED IMBALANCE",
+          "SINGLE PRINTS", "CVD", "CVD DIVERGENCE", "VWAP", "TPO",
+          "SINGLE PRINTS", "FAILED AUCTION", "EXHAUSTION", "LIQUIDITY SWEEP",
+          "LIQUIDITY POOL", "MARKET MAKER", "LIQUIDITY PROVIDER", "AGGRESSIVE",
+          "PASSIVE", "MARKET ORDER", "LIMIT ORDER", "STOP ORDER", "ICEBERG ORDER",
+          "SPOOFING", "LAYERING", "QUOTE STUFFING", "TICK", "TICK SIZE",
+          "TICK VALUE", "CONTRACT", "CONTRACT SIZE", "MARGIN", "LEVERAGE",
+          "POSITION", "ENTRY", "EXIT", "STOP LOSS", "TAKE PROFIT", "RISK/REWARD",
+          "R-MULTIPLE", "DRAWDOWN", "WINRATE", "PROFIT FACTOR", "EXPECTANCY",
+          "SHARPE", "SORTINO", "MAX DRAWDOWN", "EQUITY CURVE", "MONTE CARLO",
+          "BACKTEST", "FORWARD TEST", "WALK FORWARD", "OVERFITTING", "CURVE FITTING",
+          "ROBUSTNESS", "PARAMETER STABILITY", "WALK-FORWARD EFFICIENCY", "K-RATIO",
+          "ULCER INDEX", "CALMAR", "STERLING", "BURKE", "PAIN INDEX",
+          "RECOVERY FACTOR", "PAYOFF RATIO", "AVERAGE WIN", "AVERAGE LOSS",
+          "LARGEST WIN", "LARGEST LOSS", "CONSECUTIVE WINS", "CONSECUTIVE LOSSES",
+          "LONGEST WINNING STREAK", "LONGEST LOSING STREAK", "AVERAGE HOLDING TIME",
+          "TIME IN MARKET", "TRADING FREQUENCY", "TRADE DURATION", "MARKET EXPOSURE",
+          "CAPITAL EFFICIENCY", "KELLY CRITERION", "OPTIMAL F", "POSITION SIZING",
+          "FIXED FRACTIONAL", "VOLATILITY SIZING", "ATR SIZING", "KELLY FRACTION",
+          "RISK OF RUIN", "PROBABILITY OF RUIN", "MONTE CARLO RUIN", "EDGE",
+          "ALPHA", "BETA", "CORRELATION", "COVARIANCE", "VARIANCE", "STANDARD DEVIATION",
+          "SKEWNESS", "KURTOSIS", "JARQUE-BERA", "NORMALITY TEST", "STATIONARITY",
+          "COINTEGRATION", "MEAN REVERSION", "TREND FOLLOWING", "MOMENTUM",
+          "BREAKOUT", "PULLBACK", "REVERSAL", "CONTINUATION", "RANGE", "TREND",
+          "CYCLE", "SEASONALITY", "INTRADAY", "SESSION", "ASIAN", "LONDON", "NEW YORK",
+          "RTH", "ETH", "GLOBEX", "CME", "CBOT", "NYMEX", "COMEX", "EUREX", "ICE",
+          "LME", "SGX", "HKEX", "TSE", "ASX", "B3", "BM&F", "JSE", "SSE", "SZSE",
+          "TWSE", "KRX", "SET", "IDX", "PSE", "TAIEX", "KOSPI", "NIFTY", "SENSEX",
+          "HSI", "STI", "KLSE", "JCI", "VNINDEX", "PCOMP", "IHSG", "JKSE", "KLSE",
+          "SET", "PSE", "VNI", "HNX", "HNX30", "VN30", "VN100", "VNALL", "VNSML",
+          "VNMID", "VNLARGE", "VN30F", "VN30M", "VN30Q", "VN30Y", "VN30H", "VN30D",
+          "VN30W", "VN30M1", "VN30M3", "VN30M6", "VN30M12", "VN30Y1", "VN30Y3",
+          "VN30Y5", "VN30Y10", "VN30Y20", "VN30Y30"
+        ];
+
+        function pad2(n) {
+          return n < 10 ? "0" + n : String(n);
+        }
+
+        function escapeHtml(value) {
+          return String(value === undefined || value === null ? "" : value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function applyMirror() {
+          var mirrorWrapEl = document.getElementById("tp-mirror-wrap");
+          var nextCardEl = document.getElementById("tp-next-card");
+          var btnMirrorEl = document.getElementById("btn-mirror");
+          if (mirrorWrapEl) mirrorWrapEl.classList.toggle("mirrored", isMirrored);
+          if (nextCardEl) nextCardEl.classList.toggle("mirrored", isMirrored);
+          var btnMirrorEl = document.getElementById("btn-mirror");
+          if (btnMirrorEl) {
+            btnMirrorEl.classList.toggle("active", isMirrored);
+            btnMirrorEl.setAttribute("aria-pressed", isMirrored ? "true" : "false");
+          }
+          try {
+            localStorage.setItem(MIRROR_KEY, isMirrored ? "true" : "false");
+          } catch (e) {}
+        }
+
+        function highlightTechnicalTerms(text) {
+          var result = escapeHtml(text);
+          // Sort terms by length descending to match longer terms first
+          var sortedTerms = TECHNICAL_TERMS.slice().sort(function(a, b) {
+            return b.length - a.length;
+          });
+
+          sortedTerms.forEach(function(term) {
+            var escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            var regex = new RegExp('\\b(' + escapedTerm + ')\\b', 'gi');
+            result = result.replace(regex, '<span class="tp-highlight">$1</span>');
+          });
+          return result;
+        }
+
+        function splitIntoParagraphs(text) {
+          // Split by double newlines or single newlines that look like paragraph breaks
+          var paragraphs = text.split(/\n\s*\n/);
+          // If no double newlines, try splitting by single newlines that end with punctuation
+          if (paragraphs.length === 1) {
+            paragraphs = text.split(/\n(?=\S)/);
+          }
+          // Filter empty paragraphs
+          return paragraphs.filter(function(p) { return p.trim().length > 0; });
+        }
+
+        function renderScript(teleprompterText) {
+          var container = document.getElementById("tp-script-container");
+          if (!container) return;
+
+          var paragraphs = splitIntoParagraphs(teleprompterText);
+          var html = '';
+
+          paragraphs.forEach(function(para, idx) {
+            var highlighted = highlightTechnicalTerms(para.trim());
+            html += '<p class="tp-paragraph" data-para="' + idx + '">' + highlighted + '</p>';
+          });
+
+          container.innerHTML = html;
+        }
+
+        function renderSlide(index) {
+          if (index < 0) index = 0;
+          if (index >= totalSlides) index = totalSlides - 1;
+          currentIndex = index;
+
+          var slide = slides[currentIndex];
+          var tipoLabel = TYPE_LABELS[slide.tipo] || String(slide.tipo || "").toUpperCase();
+
+          var currentEl = document.getElementById("tp-current");
+          var totalEl = document.getElementById("tp-total");
+          var typeEl = document.getElementById("tp-type");
+          var progressFillEl = document.getElementById("tp-progress-fill");
+          var titleEl = document.getElementById("tp-slide-title");
+          var scriptContainerEl = document.getElementById("tp-script-container");
+          var nextLabelEl = document.getElementById("tp-next-label");
+          var nextPreviewEl = document.getElementById("tp-next-preview");
+          var stageEl = document.getElementById("tp-stage");
+          var progressFillEl = document.getElementById("tp-progress-fill");
+
+          if (currentEl) currentEl.textContent = pad2(currentIndex + 1);
+          if (totalEl) totalEl.textContent = "/ " + pad2(totalSlides);
+          if (typeEl) typeEl.textContent = tipoLabel;
+          if (titleEl) titleEl.textContent = slide.titulo || "";
+          if (progressFillEl) progressFillEl.style.width = (((currentIndex + 1) / totalSlides) * 100) + "%";
+
+          var btnPrev = document.getElementById("btn-prev");
+          var btnNext = document.getElementById("btn-next");
+          if (btnPrev) btnPrev.disabled = currentIndex === 0;
+          if (btnNext) btnNext.disabled = currentIndex === totalSlides - 1;
+
+          // Render title
+          if (titleEl) titleEl.textContent = slide.titulo || "";
+
+          // Render script with paragraphs
+          if (slide.guion_teleprompter) {
+            renderScript(slide.guion_teleprompter);
+          } else if (scriptContainerEl) {
+            scriptContainerEl.innerHTML = '';
+          }
+
+          // Progress
+          if (progressFillEl) progressFillEl.style.width = (((currentIndex + 1) / totalSlides) * 100) + "%";
+
+          var btnPrev = document.getElementById("btn-prev");
+          var btnNext = document.getElementById("btn-next");
+          if (btnPrev) btnPrev.disabled = currentIndex === 0;
+          if (btnNext) btnNext.disabled = currentIndex === totalSlides - 1;
+
+          // Next slide preview
+          var nextLabelEl = document.getElementById("tp-next-label");
+          var nextPreviewEl = document.getElementById("tp-next-preview");
+          if (currentIndex < totalSlides - 1) {
+            var nextSlideObj = slides[currentIndex + 1];
+            var nextTipo = TYPE_LABELS[nextSlideObj.tipo] || String(nextSlideObj.tipo || "").toUpperCase();
+            var nextLabelEl = document.getElementById("tp-next-label");
+            var nextPreviewEl = document.getElementById("tp-next-preview");
+            if (nextLabelEl) nextLabelEl.textContent = "PRÓXIMA · " + pad2(currentIndex + 2) + " " + nextTipo;
+            if (nextPreviewEl) nextPreviewEl.textContent = nextSlideObj.guion_teleprompter || "";
+          } else {
+            var nextLabelEl = document.getElementById("tp-next-label");
+            var nextPreviewEl = document.getElementById("tp-next-preview");
+            if (nextLabelEl) nextLabelEl.textContent = "FIN DEL EPISODIO";
+            if (nextPreviewEl) nextPreviewEl.textContent = "Última diapositiva alcanzada. Cierre del episodio DSTRADE.";
+          }
+
+          if (stageEl) stageEl.scrollTop = 0;
+
+          updateReadingProgress();
+        }
+
+        // Elements for progress
+        var readingProgressEl = document.getElementById("tp-reading-progress");
+        var scrollHintEl = document.getElementById("tp-scroll-hint");
+        var stageEl = document.getElementById("tp-stage");
+
+        function updateReadingProgress() {
+          if (!readingProgressEl || !scrollHintEl || !stageEl) return;
+
+          var scrollTop = stageEl.scrollTop;
+          var scrollHeight = stageEl.scrollHeight - stageEl.clientHeight;
+
+          if (scrollHeight > 0) {
+            var progress = scrollTop / scrollHeight;
+            readingProgressEl.style.transform = "scaleX(" + progress + ")";
+
+            if (progress < 0.95) {
+              scrollHintEl.classList.add("visible");
+            } else {
+              scrollHintEl.classList.remove("visible");
+            }
+          } else {
+            readingProgressEl.style.transform = "scaleX(0)";
+            scrollHintEl.classList.remove("visible");
+          }
+        }
+
+        stageEl.addEventListener("scroll", function () {
+          updateReadingProgress();
+        }, { passive: true });
+
+        function publishSync(index) {
+          var payload = {
+            index: index,
+            ts: Date.now(),
+            sender: senderId
+          };
+          lastSyncTs = payload.ts;
+
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch (e) {}
+
+          if (bc) {
+            try {
+              bc.postMessage(payload);
+            } catch (e) {}
+          }
+        }
+
+        function applyRemoteState(payload) {
+          if (!payload || typeof payload.index !== "number") return;
+          if (payload.sender === senderId) return;
+          if (payload.ts && payload.ts <= lastSyncTs) return;
+
+          lastSyncTs = payload.ts || Date.now();
+          var targetIndex = Math.max(0, Math.min(totalSlides - 1, payload.index));
+          if (targetIndex !== currentIndex) {
+            renderSlide(targetIndex);
+          }
+        }
+
+        function goToSlide(nextIndex, shouldBroadcast) {
+          var clamped = Math.max(0, Math.min(totalSlides - 1, nextIndex));
+          if (clamped === currentIndex) return;
+          renderSlide(clamped);
+          if (shouldBroadcast) {
+            publishSync(clamped);
+          }
+        }
+
+        function nextSlide() {
+          goToSlide(currentIndex + 1, true);
+        }
+
+        function prevSlide() {
+          goToSlide(currentIndex - 1, true);
+        }
+
+        var btnMirror = document.getElementById("btn-mirror");
+        var btnPrev = document.getElementById("btn-prev");
+        var btnNext = document.getElementById("btn-next");
+
+
+        btnMirror.addEventListener("click", function () {
+          isMirrored = !isMirrored;
+          applyMirror();
+          btnMirror.blur();
+        });
+
+        btnPrev.addEventListener("click", function () {
+          prevSlide();
+          btnPrev.blur();
+        });
+
+        btnNext.addEventListener("click", function () {
+          nextSlide();
+          btnNext.blur();
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.code === "ArrowRight" || e.code === "Space" || e.code === "PageDown") {
+            e.preventDefault();
+            nextSlide();
+          } else if (e.code === "ArrowLeft" || e.code === "PageUp") {
+            e.preventDefault();
+            prevSlide();
+          }
+        });
+
+        if (bc) {
+          bc.onmessage = function (ev) {
+            applyRemoteState(ev.data);
+          };
+        }
+
+        window.addEventListener("storage", function (ev) {
+          if (ev.key === STORAGE_KEY && ev.newValue) {
+            try {
+              applyRemoteState(JSON.parse(ev.newValue));
+            } catch (e) {}
+          }
+        });
+
+        setInterval(function () {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              applyRemoteState(JSON.parse(raw));
+            }
+          } catch (e) {}
+        }, 250);
+
+        var initialIndex = 0;
+        try {
+          var stored = localStorage.getItem(STORAGE_KEY);
+          if (stored) {
+            var parsed = JSON.parse(stored);
+            if (typeof parsed.index === "number") {
+              initialIndex = Math.max(0, Math.min(totalSlides - 1, parsed.index));
+              lastSyncTs = parsed.ts || 0;
+            }
+          }
+        } catch (e) {}
+
+        applyFontSize();
+        applyMirror();
+        renderSlide(initialIndex);
+      })();
+    </script>
+  </body>
+</html>

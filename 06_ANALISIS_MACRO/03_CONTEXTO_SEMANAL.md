@@ -1,3 +1,5 @@
+# Contexto Semanal
+
 ## Semana del 2026-12-14
 
 **Resumen de la semana anterior:**
@@ -14,19 +16,8 @@
   - **CL (Crudo WTI) — Bajista / Rango:** Rango de referencia entre **79.07 $ y 86.60 $** (extensión implícita por OVX en **78.30 $ – 88.00 $**). Acumulación de inventarios (422,2 M de barriles) y producción récord en EE. UU. frente al riesgo geopolítico en Ormuz; vigilancia al roll de volumen hacia el vencimiento del futuro CLF7 el lunes 21/12.
 
 ---
-fecha: "2026-12-07"
-activo: "NQ / ES"
-tipo: "contexto_semanal"
-setup: ""
-bias_dia: "NEUTRAL"
-resultado_r: "N/A"
-autor: "DSTRADE"
-tags: ["macro", "contexto_semanal", "analisis"]
----
 
-# Contexto Semanal
-
-## Semana del 7 al 11 de Diciembre de 2026
+## Semana del 2026-12-07
 
 📋 **RESUMEN MACRO Y POSICIONAMIENTO · SEMANA 7 – 11 DIC**
 
@@ -48,13 +39,13 @@ Semana clave con dos platos fuertes en menos de 24 horas (**Fed + CPI**):
 
 🎯 **En resumen:** Posicionamiento muy plano a la espera de que la Fed el miércoles y el CPI el jueves marquen el rumbo de la semana.
 
-## Contexto — 2026-12-07
-**Resumen de la semana anterior:** - Recta final marcada por la caída de Nvidia (-7,81%) y un dato de empleo (NFP) negativo, dejando dudas en el sector tecnológico antes de la reunión de la Reserva Federal. **Contexto y sesgo para esta semana:** - Semana clave concentrada en menos de 24 horas con la decisión de tipos de la Fed el miércoles y el dato de CPI el jueves.
+---
 
-## Semana del 2026-12-07
-
-**Resumen de la semana anterior:**
-- Recta final marcada por la caída de Nvidia (-7,81%) y un dato de empleo (NFP) negativo, dejando dudas en el sector tecnológico antes de la reunión de la Reserva Federal.
-
-**Contexto y sesgo para esta semana:**
-- Semana clave concentrada en menos de 24 horas con la decisión de tipos de la Fed el miércoles y el dato de CPI el jueves.
+fecha: "2026-12-14"
+activo: "NQ / ES"
+tipo: "contexto_semanal"
+setup: ""
+bias_dia: "NEUTRAL"
+resultado_r: "N/A"
+autor: "DSTRADE"
+tags: ["macro", "contexto_semanal", "analisis", "ppi", "micron", "triple_witching"]

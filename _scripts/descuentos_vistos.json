@@ -7,7 +7,8 @@
     "enlace": "https://fundednext.com/futures",
     "fecha": "09 DIC 2026",
     "timestamp_utc": "2026-12-09T11:04:13.298935+00:00",
-    "ausencias_seguidas": 2
+    "ausencias_seguidas": 3,
+    "activo": false
   },
   "MyFundedFutures_40_CLUB": {
     "empresa": "MyFundedFutures",

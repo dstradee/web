@@ -6,7 +6,8 @@
     "condiciones": "Aplicable a la cuenta Flex de 50K con un solo pago.",
     "enlace": "https://fundednext.com/futures",
     "fecha": "09 DIC 2026",
-    "timestamp_utc": "2026-12-09T11:04:13.298935+00:00"
+    "timestamp_utc": "2026-12-09T11:04:13.298935+00:00",
+    "ausencias_seguidas": 1
   },
   "MyFundedFutures_40_CLUB": {
     "empresa": "MyFundedFutures",
@@ -16,5 +17,18 @@
     "enlace": "https://myfundedfutures.com/",
     "fecha": "09 DIC 2026",
     "timestamp_utc": "2026-12-09T11:04:34.353980+00:00"
+  },
+  "Funded Next Futures_47_FN": {
+    "empresa": "Funded Next Futures",
+    "porcentaje": 47,
+    "descuento": "47% OFF",
+    "codigo": "FN",
+    "condiciones": "Aplica al modelo Flex, permite ahorrar hasta el 47% en la cuenta de 50K.",
+    "url": "https://fundednext.com/futures",
+    "enlace": "https://fundednext.com/futures",
+    "fecha": "15 DIC 2026",
+    "activo": true,
+    "ausencias_seguidas": 0,
+    "timestamp_utc": "2026-12-15T11:34:04.675972+00:00"
   }
 }

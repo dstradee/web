@@ -29,7 +29,20 @@
     "enlace": "https://fundednext.com/futures",
     "fecha": "15 DIC 2026",
     "activo": true,
-    "ausencias_seguidas": 1,
+    "ausencias_seguidas": 2,
     "timestamp_utc": "2026-12-15T11:34:04.675972+00:00"
+  },
+  "Funded Next Futures_47_FNFBOGO": {
+    "empresa": "Funded Next Futures",
+    "porcentaje": 47,
+    "descuento": "47% OFF",
+    "codigo": "FNFBOGO",
+    "condiciones": "Descuento del 47% y oferta BOGO en cuentas Flex de futuros.",
+    "url": "https://fundednext.com/futures",
+    "enlace": "https://fundednext.com/futures",
+    "fecha": "21 DIC 2026",
+    "activo": true,
+    "ausencias_seguidas": 0,
+    "timestamp_utc": "2026-12-21T12:03:58.978188+00:00"
   }
 }
